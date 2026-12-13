@@ -1470,9 +1470,10 @@ void main() {
     { t: 'share your garden', s: 'save a short video of what you made.', t2: 'enter', s2: "aska's work is this way.",   // t2, s2: when there is nothing to share yet
       at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false, quiet: true },
   ];
+  const LAST_STAYS = 6000;                                // ms the last step stays before the guide closes itself
   function guideShow(i) {
     if (i >= GUIDE.length) return guideEnd();
-    GD.i = i; GD.doneAt = 0; GD.moved = false;
+    GD.i = i; GD.doneAt = 0; GD.moved = false; GD.at = performance.now();
     const st = GUIDE[i], q = c => GD.el.querySelector(c);
     const bare = st.t2 && !document.querySelector('.arec:not(.off)');
     q('.g-t').textContent = bare ? st.t2 : st.t; q('.g-s').textContent = bare ? st.s2 : st.s;
@@ -1494,6 +1495,11 @@ void main() {
     ring.style.width = ring.style.height = 2 * R + 'px';
     ring.style.transform = `translate(${(a.x - R).toFixed(1)}px,${(a.y - R).toFixed(1)}px)`;
     ring.style.setProperty('--d', (R + 14).toFixed(0) + 'px');           // how far the hand slides when it shows a stone being moved
+    if (st.quiet) {                                       // the last step asks for nothing: after a few seconds the hand gets out of the way by itself (Francesco, 13.12.2026)
+      const waited = performance.now() - GD.at;
+      if (waited > LAST_STAYS) GD.el.classList.add('out');
+      if (waited > LAST_STAYS + 600) return guideEnd();
+    }
     if (!GD.doneAt && st.done()) { GD.doneAt = now; GD.el.classList.add('ok'); }
     if (GD.doneAt && now - GD.doneAt > 1500) GD.el.classList.add('out');
     if (GD.doneAt && now - GD.doneAt > 2100) guideShow(GD.i + 1);
