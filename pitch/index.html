@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>a garden you can play · aska matsumiya</title>
+<meta name="robots" content="noindex, nofollow">
+<!--
+  The pitch for a physical garden at a festival (Francesco, 13.12.2026: "like the big song pitch, interactive,
+  on Aska's site"). Not linked from anywhere. The garden behind it is the real one, the landing of the site
+  (../index.html) in a frame: same sounds, same code. The pitch only talks over it, chapter by chapter, and a
+  chapter that asks for something (touch a stone, move it, the rain) goes on by itself once it has been done.
+  It reads the garden through window.askaGarden (same origin) and never changes it.
+-->
+<style>
+  @font-face { font-family: H; src: url(../fonts/HankenGrotesk-Light.ttf); font-weight: 300; font-display: swap; }
+  @font-face { font-family: H; src: url(../fonts/HankenGrotesk-Regular.ttf); font-weight: 400; font-display: swap; }
+  @font-face { font-family: H; src: url(../fonts/HankenGrotesk-Medium.ttf); font-weight: 500; font-display: swap; }
+  :root { --ink: #6d5d7c; --haze: #85779a; --milk: #faf7f5; --line: rgba(109,93,124,.25); --gold: #b89b4a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--milk); color: var(--ink); overflow: hidden; font: 500 12px/1.5 H, system-ui, sans-serif;
+    letter-spacing: .01em; text-transform: lowercase; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; opacity: 0; transition: opacity 2.4s ease; }
+  .in iframe { opacity: 1; }
+  a, button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; text-transform: inherit; }
+  a:hover, button:hover { color: var(--gold); }
+  a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+
+  /* the way in: milk, a few words, one button (like the big song: headphones first) */
+  #door { position: fixed; inset: 0; z-index: 5; background: var(--milk); display: flex; flex-direction: column; justify-content: center;
+    padding: 0 max(36px, 9vw); transition: opacity 1.6s ease, visibility 0s 1.6s; }
+  .in #door { opacity: 0; visibility: hidden; }
+  #door .k { color: var(--haze); font-size: 13px; }
+  #door h1 { margin: 14px 0 0; font-weight: 300; font-size: clamp(40px, 6.4vw, 88px); line-height: 1.02; letter-spacing: -.035em; }
+  #door p { margin: 22px 0 0; max-width: 440px; font-size: 15px; line-height: 1.5; color: var(--haze); font-weight: 400; }
+  #door .rule { margin-top: 34px; width: min(440px, 100%); height: 1px; background: var(--line); position: relative; }
+  #door .rule::before { content: ""; position: absolute; left: 0; top: -1px; width: 7%; height: 3px; border-radius: 2px; background: var(--gold); }
+  #enter { margin-top: 26px; align-self: flex-start; font-size: clamp(21px, 1.9vw, 26px); letter-spacing: -.01em; }
+  #enter::after { content: " \2192"; }
+
+  /* over the garden: a mark at the top, the chapter at the foot, the way on in the middle of the foot */
+  .top { position: fixed; top: 0; left: 0; right: 0; z-index: 6; display: flex; justify-content: space-between;
+    padding: max(26px, env(safe-area-inset-top)) 36px 0; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .top .r { color: var(--haze); display: flex; gap: 24px; }
+  #cap { position: fixed; z-index: 3; left: 36px; bottom: calc(72px + env(safe-area-inset-bottom)); max-width: min(420px, calc(100vw - 72px));
+    pointer-events: none; transition: opacity .5s ease; }
+  #cap.out { opacity: 0; }
+  #cap p { margin: 0; }
+  #cap .n { color: var(--haze); font-size: 12px; margin-bottom: 8px; }
+  #cap .t { font-size: clamp(22px, 2.6vw, 32px); font-weight: 400; letter-spacing: -.025em; line-height: 1.12; }
+  #cap .s { margin-top: 10px; font-size: 14.5px; line-height: 1.5; font-weight: 400; color: var(--haze); text-transform: none; }
+  #cap .do { margin-top: 14px; font-size: 13px; color: var(--ink); }
+  #cap .do::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ink); margin-right: 9px; vertical-align: 1px; }
+  #cap.done .do::before { background: var(--gold); border-color: var(--gold); }
+  .foot { position: fixed; z-index: 6; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 20px; pointer-events: none; }
+  .foot button { pointer-events: auto; padding: 6px; font-size: 15px; line-height: 1; }
+  .foot button[disabled] { opacity: .3; cursor: default; color: var(--ink); }
+  #dots { display: flex; gap: 6px; }
+  #dots b { width: 5px; height: 5px; border-radius: 50%; background: var(--line); transition: background .4s; }
+  #dots b.on { background: var(--ink); }
+  #dots b.now { background: var(--gold); }
+
+  /* a hairline circle round the thing the chapter is about, as in the garden's own guide */
+  #ring { position: fixed; left: 0; top: 0; z-index: 2; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; pointer-events: none;
+    opacity: 0; transition: opacity .5s, border-color .4s; will-change: transform; }
+  #ring.on { opacity: 1; }
+  #ring.ok { border-color: var(--gold); }
+  #ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; opacity: 0; animation: pulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
+  #ring.ok i { animation: none; }
+  @keyframes pulse { 0%, 32% { transform: scale(1); opacity: 0; } 34% { opacity: .75; } 100% { transform: scale(1.34); opacity: 0; } }
+
+  /* the sheets that cover the garden for a moment: the plan of the real one, and the close */
+  .sheet { position: fixed; inset: 0; z-index: 4; background: rgba(250,247,245,.94); display: flex; align-items: center; justify-content: center;
+    padding: 90px 36px 120px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+  .sheet.on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+  .plan { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 330px); gap: 56px; align-items: center; width: 100%; max-width: 940px; }
+  .plan svg { width: 100%; height: auto; overflow: visible; }
+  .plan svg * { vector-effect: non-scaling-stroke; }
+  .ph { margin: 0 0 22px; font-weight: 300; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.08; letter-spacing: -.03em; }
+  .plan dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 12px 20px; font-size: 13.5px; line-height: 1.45; }
+  .plan dt { color: var(--haze); font-weight: 400; }
+  .plan dd { margin: 0; font-weight: 400; text-transform: none; }
+  .plan .note { grid-column: 1 / -1; color: var(--haze); font-size: 12px; margin-top: 8px; }
+  .close { max-width: 560px; }
+  .close h2 { margin: 0; font-weight: 300; font-size: clamp(30px, 4.2vw, 54px); line-height: 1.05; letter-spacing: -.03em; }
+  .close p { margin: 22px 0 0; font-size: 15px; line-height: 1.55; font-weight: 400; color: var(--haze); text-transform: none; }
+  .close .links { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 14px 28px; font-size: 15px; color: var(--ink); text-transform: lowercase; }
+  .close .links a::after { content: " \2192"; }
+  @media (max-width: 760px) {
+    .plan { grid-template-columns: 1fr; gap: 28px; }
+    .sheet { align-items: flex-start; overflow: auto; padding-top: 80px; }
+    #cap { left: 24px; max-width: calc(100vw - 48px); }
+    .top { padding-left: 24px; padding-right: 24px; }
+    .top .r .wide { display: none; }
+    .foot { bottom: 0; padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(250,247,245,0), rgba(250,247,245,.92) 40%); }
+    .sheet { padding-bottom: 110px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #ring i { animation: none; } }
+</style>
+</head>
+<body>
+<iframe id="g" title="the garden: touch a stone to hear one of aska's crystal bowls" src="../index.html?noguide" allow="autoplay"></iframe>
+
+<div id="door">
+  <span class="k">aska matsumiya · an installation proposal</span>
+  <h1>a garden<br>you can play</h1>
+  <p>A zen garden at the edge of a festival. People walk in, move the stones, and the music changes with them.<br><br>Headphones on, then enter: what follows is the garden itself.</p>
+  <div class="rule"></div>
+  <button id="enter" type="button">enter</button>
+</div>
+
+<div class="top" hidden>
+  <span>aska matsumiya</span>
+  <span class="r"><span class="wide">a garden you can play</span><button id="again" type="button">from the start</button></span>
+</div>
+
+<div id="ring"><i></i></div>
+
+<div id="cap" hidden role="status" aria-live="polite">
+  <p class="n"></p><p class="t"></p><p class="s"></p><p class="do"></p>
+</div>
+
+<div class="sheet" id="sheet-plan" aria-hidden="true">
+  <div class="plan">
+    <svg viewBox="0 0 520 520" role="img" aria-label="plan of the garden: a square of raked sand about twelve metres a side, eight stones, a rain chain in one corner, a small pond on one edge, speakers under the sand">
+      <g fill="none" stroke="#6d5d7c" stroke-width="1">
+        <rect x="20" y="20" width="480" height="480" />
+        <rect x="34" y="34" width="452" height="452" stroke-opacity=".35" />
+      </g>
+      <g stroke="#6d5d7c" stroke-opacity=".16" stroke-width="1">
+        <path id="rake" d="M48 70H472M48 100H472M48 130H472M48 160H472M48 190H472M48 220H472M48 250H472M48 280H472M48 310H472M48 340H472M48 370H472M48 400H472M48 430H472M48 460H472" />
+      </g>
+      <g fill="#faf7f5" stroke="#6d5d7c" stroke-width="1">
+        <ellipse cx="150" cy="150" rx="34" ry="27" />
+        <ellipse cx="272" cy="118" rx="19" ry="16" />
+        <ellipse cx="350" cy="220" rx="27" ry="22" />
+        <ellipse cx="208" cy="262" rx="44" ry="35" />
+        <ellipse cx="118" cy="348" rx="22" ry="18" />
+        <ellipse cx="300" cy="352" rx="31" ry="25" />
+        <ellipse cx="410" cy="392" rx="16" ry="13" />
+        <ellipse cx="214" cy="418" rx="15" ry="12" />
+      </g>
+      <g fill="none" stroke="#6d5d7c" stroke-opacity=".35" stroke-width="1">
+        <circle cx="208" cy="262" r="60" /><circle cx="208" cy="262" r="84" stroke-opacity=".2" />
+        <circle cx="350" cy="220" r="44" /><circle cx="350" cy="220" r="64" stroke-opacity=".2" />
+      </g>
+      <path d="M500 150 C 452 156, 436 186, 444 214 C 452 244, 476 258, 500 262" fill="#faf7f5" stroke="#6d5d7c" stroke-width="1" />
+      <g fill="#faf7f5" stroke="#6d5d7c" stroke-width="1"><circle cx="472" cy="190" r="5" /><circle cx="484" cy="226" r="4" /></g>
+      <g stroke="#b89b4a" stroke-width="1" fill="#faf7f5">
+        <line x1="66" y1="20" x2="66" y2="60" /><circle cx="66" cy="66" r="9" />
+      </g>
+      <g fill="#b89b4a">
+        <circle cx="20" cy="20" r="3" /><circle cx="500" cy="20" r="3" /><circle cx="20" cy="500" r="3" /><circle cx="500" cy="500" r="3" />
+        <circle cx="260" cy="20" r="3" /><circle cx="260" cy="500" r="3" /><circle cx="20" cy="260" r="3" />
+      </g>
+      <g font-family="H, system-ui, sans-serif" font-size="11" fill="#85779a" style="text-transform:none">
+        <text x="20" y="10">about 12 m</text>
+        <text x="84" y="70">rain chain</text>
+        <text x="452" y="282">pond</text>
+        <text x="22" y="516">speakers under the edge</text>
+      </g>
+    </svg>
+    <div>
+    <h2 class="ph">the real one, life size</h2>
+    <dl>
+      <dt>sand</dt><dd>A square of pale raked sand, about 12 by 12 metres, with a low wooden edge to step over.</dd>
+      <dt>stones</dt><dd>Eight stones, light enough to slide, heavy enough to stay where they are put. Bigger stones sing lower.</dd>
+      <dt>water</dt><dd>A rain chain over a stone basin, and a small pond with a few pebbles in it.</dd>
+      <dt>sound</dt><dd>Speakers buried under the sand and in the edge, so the music rises from the ground.</dd>
+      <dt>sensing</dt><dd>Cameras overhead see where each stone is and when a hand touches it. Nothing visible in the garden.</dd>
+      <dt>light</dt><dd>The rings drawn on the sand from above, thin and flat. Colour gathers as more stones play.</dd>
+      <dt>people</dt><dd>About thirty inside at once, many more watching from the edge. One host keeps the sand raked.</dd>
+      <p class="note">a first sketch, to be sized with the festival.</p>
+    </dl>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-close" aria-hidden="true">
+  <div class="close">
+    <h2>the quiet corner of the festival</h2>
+    <p>Festivals are built to be loud, and people go looking for the quiet corners anyway. This garden gives them one, and asks one thing back: to slow down enough to hear what a moved stone does.</p>
+    <p>It runs for the whole festival without repeating. Thirty strangers can play it at once with no one leading, and every visitor walks into the garden the last one left behind.</p>
+    <p>It grows from the same instinct as WAVY, Aska's app of generative, spatial compositions: music that is never finished, shaped by whoever is listening.</p>
+    <div class="links"><a href="../index.html">the garden online</a><a href="../works/index.html">aska's work</a><a href="mailto:askamatsumiya@gmail.com">write to aska</a></div>
+  </div>
+</div>
+
+<div class="foot" hidden>
+  <button id="prev" type="button" aria-label="previous">&larr;</button>
+  <span id="dots" aria-hidden="true"></span>
+  <button id="next" type="button" aria-label="next">&rarr;</button>
+</div>
+
+<script>
+(() => {
+  const frame = document.getElementById('g'), cap = document.getElementById('cap'), ring = document.getElementById('ring');
+  const q = s => cap.querySelector(s);
+  let G = null;                                            // the garden, once its frame has loaded
+  const playing = () => G ? G.stones.filter(b => b.held && !b.off) : [];
+  const stone = (pick) => { if (!G) return null; const on = G.stones.filter(b => !b.off); return pick(on) || on[0]; };
+  const spot = b => b && b.sr > 0 && { x: b.sx, y: b.sy, r: b.sr };
+
+  // the chapters. t = the line, s = the sentence under it, do = what to try (the chapter waits for it),
+  // at = what the circle is drawn round, done = when the garden shows it has been tried, sheet = a page over the garden
+  let A = null, B = null;
+  const CH = [
+    { t: 'imagine a garden at the edge of a festival',
+      s: 'Pale sand, eight stones, no stage. The music is made by whoever is standing in it.',
+      do: 'touch a stone', at: () => spot(A || (A = stone(on => on.find(b => b.i === 1)))), done: () => playing().length > 0 },
+    { t: 'every stone is an instrument',
+      s: "Each one plays Aska's crystal bowls, the seven quartz bowls she recorded with Spitfire Audio, tuned to 432 Hz. Its loop is slow, sparse, and never the same twice.",
+      do: 'touch another', at: () => spot(B || (B = stone(on => on.find(b => !b.held && b.i === 3) || on.find(b => !b.held)))), done: () => playing().length > 1 },
+    { t: 'move a stone, move the music',
+      s: 'Carry a stone toward the top of the garden and its voice rises; bring it down and it sinks. Its pattern changes on the way.',
+      do: 'slide one across the sand', start: () => { if (G) G.guide.moved = false; },
+      at: () => spot(playing()[0] || A), done: () => G && G.guide.moved },
+    { t: 'rain and tide',
+      s: 'A rain chain drips onto her tuning forks, one note per drop. A small pond breathes with her ocean drum, coming in and going out.',
+      do: 'touch the basin, or the water', at: () => G && G.chain.R > 0 && { x: G.chain.px, y: G.chain.py, r: G.chain.R * 0.84 },
+      done: () => G && (G.chain.on || G.oceanState.on) },
+    { t: 'no wrong notes',
+      s: 'Everything stays inside a major pentatonic scale, in the spirit of Music for Airports: long tones, wide gaps, loops of different lengths drifting in and out of phase. A child and a composer play the same instrument.',
+      do: 'listen for a while' },
+    { t: 'the real one', s: 'The same garden, life size.', sheet: 'plan' },
+    { t: 'why a festival', s: '', sheet: 'close' },
+  ];
+
+  let i = -1, doneAt = 0;
+  const dots = document.getElementById('dots');
+  dots.innerHTML = CH.map(() => '<b></b>').join('');
+  function show(k) {
+    k = Math.max(0, Math.min(CH.length - 1, k));
+    const c = CH[k];
+    cap.classList.add('out');
+    setTimeout(() => {
+      i = k; doneAt = 0; cap.classList.remove('done');
+      q('.n').textContent = c.sheet ? '' : 'the garden, as it is online';
+      q('.n').hidden = k > 0;
+      q('.t').textContent = c.t; q('.s').textContent = c.s; q('.s').hidden = !c.s;
+      q('.do').textContent = c.do || ''; q('.do').hidden = !c.do;
+      if (c.start) c.start();
+      ['plan', 'close'].forEach(n => { const el = document.getElementById('sheet-' + n), on = c.sheet === n; el.classList.toggle('on', on); el.setAttribute('aria-hidden', on ? 'false' : 'true'); });
+      cap.style.display = c.sheet ? 'none' : '';
+      [...dots.children].forEach((d, j) => { d.className = j < k ? 'on' : j === k ? 'now' : ''; });
+      document.getElementById('prev').disabled = k === 0;
+      document.getElementById('next').disabled = k === CH.length - 1;
+      ring.classList.remove('ok');
+      cap.classList.remove('out');
+    }, i < 0 ? 0 : 380);
+  }
+
+  // every frame: keep the circle on its stone, and go on by itself once the garden shows it has been done
+  function tick(now) {
+    requestAnimationFrame(tick);
+    try { G = frame.contentWindow && frame.contentWindow.askaGarden || null; } catch (e) { G = null; }
+    const c = CH[i];
+    if (!c) return;
+    const a = c.at && !c.sheet ? c.at() : null;
+    if (a) {
+      const R = a.r + 13;
+      ring.style.width = ring.style.height = 2 * R + 'px';
+      ring.style.transform = `translate(${(a.x - R).toFixed(1)}px,${(a.y - R).toFixed(1)}px)`;
+    }
+    ring.classList.toggle('on', !!a && !doneAt);
+    if (c.done && !doneAt && c.done()) { doneAt = now; cap.classList.add('done'); ring.classList.add('ok'); }
+    if (doneAt && now - doneAt > 2600 && i === CH.indexOf(c)) show(i + 1);
+  }
+
+  // the garden's own corners (name, credits, guide, share) step aside: the pitch speaks for it here
+  frame.addEventListener('load', () => {
+    try {
+      const d = frame.contentDocument, st = d.createElement('style');
+      st.textContent = '.corner, #guide, #hint, .hint, #lbar, #looks, .arec { display: none !important; }';
+      d.head.appendChild(st);
+    } catch (e) {}
+  });
+
+  function enter() {
+    document.body.classList.add('in');
+    document.querySelector('.top').hidden = false; document.querySelector('.foot').hidden = false; cap.hidden = false;
+    show(0); requestAnimationFrame(tick);
+    try { frame.focus(); } catch (e) {}
+  }
+  document.getElementById('enter').addEventListener('click', enter);
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('again').addEventListener('click', () => { A = B = null; show(0); });
+  addEventListener('keydown', e => {
+    if (!document.body.classList.contains('in')) { if (e.key === 'Enter') enter(); return; }
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+})();
+</script>
+</body>
+</html>
