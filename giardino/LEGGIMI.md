@@ -133,3 +133,8 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   (`gdrag`, corsa `--d`); a cosa fatta il cerchio diventa d'oro (`#guide.ok`). In basso pallini, freccia (avanti),
   croce (chiudi). I testi dei passi restano solo per i lettori di schermo (`.g-cap` nascosta). Veduta del video:
   onde piu' lunghe, lente e basse (`uVw`, `UP.calm`).
+- 13.12.2026, guida con la mano (chiesta da Francesco: "un indice o una mano stilizzata che ti guida"). Al posto del
+  pallino d'oro una mano a filo (`.g-hand`, SVG nel `#guide`, contorno dall'icona "pointer" di Lucide, licenza ISC,
+  riempita color latte): arriva da sotto a destra, posa l'indice al centro del cerchio, preme (`ghand`) e il cerchio
+  risponde con l'anello; per spostare preme e scivola su e giu' fra le frecce (`ghdrag`); sull'ultimo passo sta sopra
+  la parola e la indica dall'alto senza coprirla (`#guide.nodot`, `ghpoint`). Grandezza `--h`: 46 px, 38 sul telefono.
