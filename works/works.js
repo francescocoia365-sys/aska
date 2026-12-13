@@ -1470,16 +1470,13 @@ const WORKS=[
 "meta": "with spitfire audio",
 "img": 24,
 "role": "music",
-"plot": "A library of expansive, otherworldly textures made from seven quartz crystal singing bowls, curated by Aska and recorded in the resonant acoustics of the Round Chapel in Hackney, London. Released with Spitfire Audio.",
+"plot": "Seven quartz crystal bowls, played by Aska in a London chapel and turned into an instrument anyone can play.",
 "quote": "The essence and magic of crystal bowls lies in their unique vibrations — intrinsically linked to nature, their frequencies resonate at a cellular level, producing intense physical reactions.",
-"facts": [["instrument", "seven quartz crystal singing bowls"], ["tuning", "c d e f g a b · 432 hz"], ["recorded at", "round chapel, hackney, london"], ["played with", "mallets, brushes, sticks, hot rods, tuning forks"], ["warps", "windbells, memories, mega space, icicles, cd skip, snowfall"], ["released with", "spitfire audio"]],
 "videos": [
-"yt:BZq1fwm6-jw",
-"yt:T82swgKynfQ"
+"yt:BZq1fwm6-jw"
 ],
 "thumbs": [
-"crystal-bowls",
-"crystal-bowls-2"
+"crystal-bowls"
 ],
 "link": [
 "spitfire audio",

@@ -43,6 +43,17 @@ nav .pill{opacity:1}
 .wt ul{list-style:none;margin:16px 0 22px;font-size:12px;line-height:1.9}.wt ul span{color:var(--mute)}
 .wt .go{display:inline-block;background:var(--ink);color:var(--milk);border-radius:24px;padding:9px 18px;font-size:12px;margin-right:14px}
 .wt .go:hover{opacity:.85}.wt .micro a:hover{text-decoration:underline;text-underline-offset:3px}
+.wt.big{font-size:clamp(18px,2.7vh,23px);line-height:1.45;width:min(78vw,430px)}
+.wt .orn{display:block;width:100%;height:auto;margin-top:34px;opacity:.9}
+.wt .ic{height:54px;width:auto;margin:0 22px 26px 0;opacity:.85}
+.art{flex:none;height:58vh;pointer-events:none}.art img{height:100%;width:auto;display:block}
+.play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border:1px solid rgba(255,255,255,.9);border-radius:50%}
+.play::after{content:'';position:absolute;left:23px;top:19px;border-left:15px solid rgba(255,255,255,.95);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.gapz{flex:none;width:60px}
+#row{position:relative;z-index:0}
+.zone{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+#z-bowls{background:radial-gradient(55% 70% at 28% 38%,rgba(142,120,205,.46),transparent 72%),radial-gradient(50% 65% at 74% 68%,rgba(96,140,222,.36),transparent 72%),linear-gradient(180deg,rgba(226,214,242,.75),rgba(198,190,234,.7))}
+#z-wavy{background:radial-gradient(50% 65% at 24% 30%,rgba(255,186,150,.5),transparent 72%),radial-gradient(48% 62% at 62% 74%,rgba(146,200,236,.46),transparent 72%),radial-gradient(40% 55% at 88% 28%,rgba(170,216,182,.42),transparent 72%),linear-gradient(180deg,rgba(255,240,228,.75),rgba(228,240,246,.7))}
 .wv{flex:none;user-select:none;-webkit-user-drag:none}
 .wv .ph{border-radius:22px;width:calc(49vh*471/1024)}.wv.wide .ph{border-radius:3px;width:calc(49vh*1.5)}
 .wv .ph.sq{width:49vh}
@@ -103,19 +114,19 @@ function draw(){
  // crystal bowls: sezione sua (la scheda resta, ci si arriva dalla locandina e dai video)
  const CB=W.find(x=>x.slug==='crystal-bowls'),SF='https://www.spitfireaudio.com/aska-matsumiya-crystal-bowls';
  if(CB)html+=`<div class="sec" id="s-bowls"><span class="k" aria-hidden="true">静音</span><h2>crystal<br>bowls</h2><div class="micro">with spitfire audio</div></div>
- <a class="w" href="${Aska.url(CB)}" data-s="${CB.slug}"><div class="ph"><img src="img/${CB.img}.jpg" alt="" loading="lazy" decoding="async" width="600" height="900"></div><div class="cap micro"><span><span class="t">crystal bowls</span><br><span class="m">the sample library</span></span></div></a>
- <div class="wt"><p>${esc(CB.plot)}</p>
- <ul>${CB.facts.slice(0,5).map(f=>`<li><span>${esc(f[0])} —</span> ${esc(f[1])}</li>`).join('')}</ul>
- <a class="go" href="${SF}" target="_blank" rel="noopener">spitfire audio ↗</a><span class="micro"><a href="${Aska.url(CB)}">watch →</a></span></div>
- <div class="wt" style="font-size:19px;line-height:1.5;width:min(78vw,400px)"><p>“${esc(CB.quote)}”</p><p class="micro" style="margin-top:14px;color:var(--mute)">aska matsumiya</p></div>
- <div class="wv wide"><div class="ph"><img src="wavy/aska-bowls.jpg" alt="aska matsumiya recording crystal bowls" loading="lazy" decoding="async" width="1024" height="683"></div><div class="cap micro"><span>recording the bowls, round chapel, london<br><span class="m">courtesy of wavy</span></span></div></div>
- ${CB.videos.map((v,i)=>`<a class="wv wide" href="${Aska.url(CB)}"><div class="ph"><img src="work/t/${CB.thumbs[i]}.jpg" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div class="cap micro"><span>video ${i?'two':'one'}<br><span class="m">watch</span></span></div></a>`).join('')}`;
+ <div class="art"><img src="bowls/bowl.png" alt="" loading="lazy" decoding="async" width="1100" height="1146"></div>
+ <div class="wt big"><p>“${esc(CB.quote)}”</p><p class="micro" style="margin-top:14px;color:var(--mute)">aska matsumiya</p>
+ <img class="orn" src="bowls/beaters.png" alt="" loading="lazy" decoding="async" width="1000" height="113"></div>
+ <a class="wv wide" href="${Aska.url(CB)}" data-s="${CB.slug}"><div class="ph"><img src="bowls/aska.jpg" alt="aska matsumiya, crystal bowls" loading="lazy" decoding="async" width="1440" height="960"><i class="play" aria-hidden="true"></i></div><div class="cap micro"><span>${jp?'フィルムを見る':'watch the film'}<br><span class="m">spitfire audio</span></span></div></a>
+ <div class="wt"><img class="ic" src="bowls/icon-bowl.png" alt="" loading="lazy" decoding="async" width="240" height="260"><img class="ic" src="bowls/icon-brushes.png" alt="" loading="lazy" decoding="async" width="300" height="249">
+ <p>${esc(CB.plot)}</p><p style="margin-top:22px"><a class="go" href="${SF}" target="_blank" rel="noopener">spitfire audio ↗</a></p></div>`;
  // l'app di aska: WAVY, con il rimando al download
  const AS='https://apps.apple.com/app/wavy-deep-listening/id6749898891';
  html+=`<div class="sec" id="s-wavy"><span class="k" aria-hidden="true">波</span><h2>wavy</h2><div class="micro">${jp?'アプリ':'the app'} · ios</div></div>
- <div class="wt"><p>${jp?'松宮あすかによるディープリスニングのアプリ。':'Deep listening, by aska matsumiya. Real bowls, gongs and ocean drums in a sound that never repeats.'}</p>
- <p style="margin-top:22px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'App Storeでダウンロード':'download on the app store'} ↗</a></p></div>
- ${[['yoru','sleep'],['komorebi','calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}`;
+ ${[['yoru','sleep'],['komorebi','calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
+ <div class="wt big"><p>${jp?'松宮あすかによるディープリスニングのアプリ。':'Deep listening, by aska matsumiya. A sound that never repeats.'}</p>
+ <p style="margin-top:26px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'App Storeでダウンロード':'download on the app store'} ↗</a></p></div>
+ <div class="gapz" id="s-zend"></div>`;
  html+=`<div class="sec" id="s-about"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
  <div class="wv"><div class="ph sq" style="border-radius:3px"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><div class="cap micro"><span>aska matsumiya<br><span class="m">photo by cara stricker</span></span></div></div>
  <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div>`;
@@ -146,7 +157,8 @@ addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag')});
 let ticking=0;strip.addEventListener('scroll',()=>{if(!raf)cur=target=strip.scrollLeft;if(!ticking){ticking=1;requestAnimationFrame(()=>{ticking=0;bar()})}},{passive:true});
 const bs=document.querySelector('#bar span'),hint=document.getElementById('hint'),navb=[...document.querySelectorAll('[data-go]')];
 const pad=()=>innerWidth<=760?16:36;
-function measure(){const bio=document.getElementById('bio');if(bio){bio.style.width='';bio.style.width=bio.scrollWidth+'px'}secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);bar()}
+function zones(){const L=id=>{const e=document.getElementById('s-'+id);return e?e.offsetLeft:0};[['bowls','wavy'],['wavy','zend']].forEach(([a,b])=>{let z=document.getElementById('z-'+a);if(!z){z=document.createElement('div');z.className='zone';z.id='z-'+a;row.appendChild(z)}const m=innerWidth*.14;z.style.left=(L(a)-m)+'px';z.style.width=(L(b)-L(a)+m*1.6)+'px'})}
+function measure(){const bio=document.getElementById('bio');if(bio){bio.style.width='';bio.style.width=bio.scrollWidth+'px'}secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);zones();bar()}
 let lastOn='';
 function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
  hint.style.opacity=x>40?0:1;let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;
