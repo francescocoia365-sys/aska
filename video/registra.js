@@ -60,7 +60,7 @@
     const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';   // la scritta nel video usa il carattere della pagina
     let focus = null, fx = 0.5, fy = 0.5, raf = 0, blob = null, prevAlways = false;
     let ms = null, dest = null, an = null, abuf = null;
-    let slots = [], live = false, quietFor = 0, lastT = 0, fadeEnd = 0, fadeIn = 0, exporting = false;
+    let slots = [], live = false, quietFor = 0, fadeEnd = 0, fadeIn = 0, exporting = false;
 
     window.addEventListener('pointermove', e => { const r = g.canvas.getBoundingClientRect(); focus = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }, { passive: true });
 
@@ -77,18 +77,14 @@
       const a = Math.max(fadeIn ? 1 - (now - fadeIn) / (FADE * 1000) : 0, fadeEnd ? 1 - (fadeEnd - now) / (FADE * 1000) : 0);
       if (a > 0) { c2.globalAlpha = Math.min(1, a); c2.fillStyle = bg; c2.fillRect(0, 0, W, H); }
     }
-    function loop(now) {
-      const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-      draw(now);
-      if (live && !exporting) {
-        slots.forEach(sl => { sl.age += dt; });
-        // il primo giro e' a meta': parte il secondo; chi arriva a SEG ricomincia
-        if (slots.length === 1 && slots[0].age >= o.seconds / 2) slots.push(newSlot());
-        slots.forEach((sl, i) => { if (sl.age >= o.seconds) { drop(sl); slots[i] = newSlot(); } });
-      }
-      raf = requestAnimationFrame(loop);
+    function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+    // eta' di una registrazione = tempo vero registrato (orologio, non i fotogrammi: in una scheda nascosta rallentano)
+    const age = sl => (sl.pausedAt || performance.now()) - sl.t0 - sl.paused;
+    function rotate() {                              // il primo giro e' a meta': parte il secondo; chi arriva a SEG ricomincia
+      if (!live || exporting) return;
+      if (slots.length === 1 && age(slots[0]) >= o.seconds * 500) slots.push(newSlot());
+      slots.forEach((sl, i) => { if (age(sl) >= o.seconds * 1000) { drop(sl); slots[i] = newSlot(); } });
     }
-
     function setup() {                               // una volta sola, dopo il primo suono
       if (ms || !g.ctx || !g.out) return false;
       dest = g.ctx.createMediaStreamDestination(); g.out.connect(dest);
@@ -98,7 +94,7 @@
       return true;
     }
     function newSlot() {
-      const sl = { rec: new MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3 }), chunks: [], age: 0 };
+      const sl = { rec: new MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3 }), chunks: [], t0: performance.now(), paused: 0, pausedAt: 0 };
       sl.rec.ondataavailable = e => e.data.size && sl.chunks.push(e.data);
       sl.rec.start(1000);
       return sl;
@@ -112,6 +108,7 @@
     }
     function listen() {                              // suona -> registra; silenzio lungo -> pausa
       if (exporting || sheet.classList.contains('open')) return;
+      rotate();
       const loud = level() > QUIET_DB;
       quietFor = loud ? 0 : quietFor + 0.15;
       if (loud && !live) wake();
@@ -121,23 +118,24 @@
       live = true; ui.classList.remove('off'); ui.classList.add('live');
       prevAlways = !!g.alwaysDraw; g.alwaysDraw = true;
       if (!slots.length) { fadeIn = performance.now(); slots.push(newSlot()); }
-      else slots.forEach(sl => sl.rec.state === 'paused' && sl.rec.resume());
-      lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+      else slots.forEach(sl => { if (sl.rec.state === 'paused') sl.rec.resume(); if (sl.pausedAt) { sl.paused += performance.now() - sl.pausedAt; sl.pausedAt = 0; } });
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     }
     function sleep() {
       live = false; ui.classList.remove('live');
-      slots.forEach(sl => sl.rec.state === 'recording' && sl.rec.pause());
+      slots.forEach(sl => { if (sl.rec.state === 'recording') { sl.rec.pause(); sl.pausedAt = performance.now(); } });
       cancelAnimationFrame(raf); g.alwaysDraw = prevAlways;
     }
 
     function exportNow() {
       if (!slots.length || exporting) return;
       exporting = true;
-      const keep = slots.reduce((a, b) => (b.age > a.age ? b : a));
+      const keep = slots.reduce((a, b) => (age(b) > age(a) ? b : a)), keepS = age(keep) / 1000;
       slots.forEach(sl => { if (sl !== keep) drop(sl); });
       slots = [];
       if (keep.rec.state === 'paused') keep.rec.resume();
-      if (!raf || !live) { lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+      keep.pausedAt = 0;
+      if (!live) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
       fadeEnd = performance.now() + FADE * 1000;         // dissolvenza nel fondo, poi si chiude il file
       setTimeout(() => {
         keep.rec.onstop = () => {
@@ -150,7 +148,7 @@
           sheet.querySelector('[data-a=sound]').textContent = 'sound on';
           sheet.querySelector('[data-a=share]').hidden = !canShare();
           sheet.classList.add('open');
-          window.dispatchEvent(new CustomEvent('askarec', { detail: { blob, type, seconds: keep.age } }));
+          window.dispatchEvent(new CustomEvent('askarec', { detail: { blob, type, seconds: keepS } }));
         };
         keep.rec.stop();
       }, FADE * 1000 + 60);
@@ -171,7 +169,7 @@
     });
 
     if (!setup() && g.onAudio) g.onAudio(() => setup());
-    return { exportNow, type, get blob() { return blob; }, get seconds() { return slots.reduce((m, s) => Math.max(m, s.age), 0); }, get live() { return live; } };
+    return { exportNow, type, get blob() { return blob; }, get seconds() { return slots.reduce((m, s) => Math.max(m, age(s)), 0) / 1000; }, get live() { return live; } };
   }
   window.AskaRec = { attach, pickType };
 })();
