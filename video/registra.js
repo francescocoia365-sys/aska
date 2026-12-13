@@ -31,6 +31,7 @@
   .arec-sheet.open{opacity:1;pointer-events:auto}
   .arec-sheet button{all:unset;cursor:pointer;color:var(--mute,#87837c)} .arec-sheet button:hover,.arec-sheet button.on{color:var(--ink,#2a2826)}
   .arec-sheet [hidden]{display:none!important}
+  .arec-sheet>*{transition:opacity .5s} .arec-sheet.wait>:not(.hint){opacity:.18;pointer-events:none}
   .arec-sheet .fm{display:flex;align-items:flex-end;gap:28px}
   .arec-sheet .fm figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;opacity:.42;transition:opacity .3s}
   .arec-sheet .fm figure.on{opacity:1}
@@ -292,14 +293,15 @@
     const key = () => (st8.audio ? ['audio', st8.a.toFixed(2), st8.b.toFixed(2)] : [st8.f, topOf(st8.f), st8.a.toFixed(2), st8.b.toFixed(2), st8.name]).join('|');
 
     async function openPanel() {
-      const m = await ready; if (!m) return;
+      sheet.classList.add('open', 'wait'); ui.classList.add('off'); hint.textContent = 'one moment';   // si apre subito: il tocco si vede
+      const m = await ready; if (!m) { sheet.classList.remove('wait'); return closePanel(); }
       if (vid.src) URL.revokeObjectURL(vid.src);
       vid.src = URL.createObjectURL(m);
       await new Promise(r => { vid.onloadedmetadata = r; setTimeout(r, 3000); });
       dur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : await realDuration(m);
       st8.a = 0; st8.b = dur; made = null;
       sizePreviews(); paintControls(); readPeaks(m);
-      sheet.classList.add('open'); ui.classList.add('off'); plan();
+      sheet.classList.remove('wait'); plan();
       vid.currentTime = 0; vid.play().catch(() => {});
       cancelAnimationFrame(praf); praf = requestAnimationFrame(paintPreviews);
     }
