@@ -57,8 +57,18 @@ nav .pill{opacity:1}
 .wv .ph.sq{width:49vh}
 .wv:hover .ph{transform:scale(1.015)}
 /* bio: il testo scorre in colonne, di lato come tutto il resto */
-.bio{flex:none;height:min(66vh,660px);column-width:min(76vw,330px);column-gap:36px;column-fill:auto;white-space:normal;font-size:14.5px;line-height:1.62;font-weight:400}
-.bio p{margin-bottom:1em}.bio a{border-bottom:1px solid var(--gold)}.bio a:hover{color:var(--gold)}
+.abt{flex:none;display:grid;grid-template-columns:var(--a,320px) auto;column-gap:48px;align-items:stretch;padding-right:26px}
+.abt .side{display:flex;flex-direction:column;min-height:0}
+.abt .k{display:block;font-size:clamp(54px,10vh,92px);line-height:1;margin-bottom:10px;white-space:nowrap}
+.abt h2{font-weight:500;font-size:clamp(72px,13vh,118px);letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.abt .hd{align-self:flex-start}
+.abt figure{flex:1;min-height:150px;margin-top:28px;position:relative;display:flex}
+.abt .pho{flex:1;position:relative;border-radius:3px;overflow:hidden;background:#e6dfea;box-shadow:0 14px 36px rgba(80,60,100,.14)}
+.abt .pho img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;pointer-events:none}
+.abt figcaption{position:absolute;top:100%;left:0;margin-top:12px;white-space:nowrap}.abt figcaption .m{color:var(--mute)}
+.bio{flex:none;column-gap:36px;white-space:normal;font-size:14.5px;line-height:1.62;font-weight:400;orphans:3;widows:3;align-self:start}
+.bio p:last-child{margin-bottom:0}.bio.flow p{break-inside:auto}
+.bio p{margin-bottom:1em;break-inside:avoid}.bio a{border-bottom:1px solid var(--gold)}.bio a:hover{color:var(--gold)}
 .end{flex:none;padding-left:20px;padding-right:8vw}
 .end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:32px;line-height:1.7}
 .end .micro b{font-weight:500;color:var(--mute);display:block}
@@ -75,6 +85,11 @@ footer{position:absolute;left:36px;right:36px;bottom:16px;height:22px;z-index:5}
  #row{gap:18px;padding:0 16px}
  .sec h2,.end h2{font-size:19vw}.sec .k,.end .k{display:block;font-size:14vw}
  .sec{padding-right:28px}
+ .abt{display:flex;align-items:center;gap:18px;height:100%;padding-right:0}
+ .abt .side{flex-direction:row;align-items:center;gap:18px}.abt .hd{align-self:center;padding-right:28px}
+ .abt h2{font-size:19vw}.abt .k{font-size:14vw}
+ .abt figure{flex:none;margin:0;width:87vw;height:87vw}
+ .bio{height:min(66vh,660px);column-width:76vw;column-fill:auto;align-self:center}
  .end{width:86vw;padding-left:0;padding-right:0}.end .micro{grid-template-columns:1fr 1fr;gap:18px}
  #chips{display:flex}
 }
@@ -127,9 +142,9 @@ function draw(){
  <p style="margin-top:22px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'ダウンロード':'download wavy'} ↗</a></p></div>
  ${[['yoru','sleep'],['komorebi','calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
  <div class="gapz" id="s-zend"></div>`;
- html+=`<div class="sec" id="s-about"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
- <div class="wv"><div class="ph sq" style="border-radius:3px"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><div class="cap micro"><span>aska matsumiya<br><span class="m">photo by cara stricker</span></span></div></div>
- <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div>`;
+ html+=`<div class="abt" id="s-about"><div class="side"><div class="hd"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
+  <figure><div class="pho"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><figcaption class="micro">aska matsumiya &nbsp;<span class="m">photo by cara stricker</span></figcaption></figure></div>
+ <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div></div>`;
  html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
  <span><b>${esc(t('film'))}</b>wme entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
  <span><b>${esc(t('management'))}</b>atc management<br>toby donnelly<br><a href="mailto:Toby@ATCManagement.com">toby@atcmanagement.com</a></span>
@@ -159,7 +174,17 @@ function map(){const mp=document.getElementById('map');if(!mp.offsetWidth)return
  for(let i=1;i<bs.length;i++)xs[i]=Math.max(xs[i],xs[i-1]+bs[i-1].offsetWidth+g);
  for(let i=bs.length-1;i>=0;i--)xs[i]=Math.min(xs[i],(i==bs.length-1?W:xs[i+1]-g)-bs[i].offsetWidth);
  bs.forEach((b,i)=>b.style.left=Math.max(0,xs[i])+'px')}
-function measure(){const bio=document.getElementById('bio');if(bio){const sw=()=>{bio.style.width='';return bio.scrollWidth};bio.style.height='';const H=bio.clientHeight,w0=sw();let lo=H*.5,hi=H;for(let i=0;i<8;i++){const m=(lo+hi)/2;bio.style.height=m+'px';if(sw()>w0+2)lo=m;else hi=m}bio.style.height=Math.ceil(hi)+'px';bio.style.width=sw()+'px'}secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);zones();map();bar()}
+// bio: titolo e foto a sinistra, testo in colonne bilanciate; si sceglie quante colonne e quanto larghe perche' stia in uno schermo e la foto resti quasi quadrata
+function layBio(){const ab=document.getElementById('s-about'),bio=document.getElementById('bio');if(!ab||!bio)return;const st=bio.style,G=36;
+ if(innerWidth<=760){ab.style.removeProperty('--a');st.cssText='';bio.classList.add('flow');const sw=()=>{st.width='';return bio.scrollWidth};const H=bio.clientHeight,w0=sw();let lo=H*.5,hi=H;for(let i=0;i<8;i++){const m=(lo+hi)/2;st.height=m+'px';if(sw()>w0+2)lo=m;else hi=m}st.height=Math.ceil(hi)+'px';st.width=sw()+'px';return}
+ const hd=ab.querySelector('.hd'),vw=innerWidth,vh=innerHeight,a=Math.round(Math.max(hd.offsetWidth,Math.min(400,Math.max(280,vw*.22))));ab.style.setProperty('--a',a+'px');
+ st.cssText='';st.fontSize=vh<800?'13.5px':'';const T=hd.offsetHeight+28,ideal=T+a,avail=Math.min(700,vh-210),room=vw-72-a-48-26;
+ const h=(n,c)=>{st.columnCount=n;st.width=n*c+(n-1)*G+'px';return bio.offsetHeight};let best=null;
+ // prima coi paragrafi interi in ogni colonna; se cosi' non sta nello schermo, i paragrafi possono spezzarsi
+ for(const flow of [0,1]){if(best)break;bio.classList.toggle('flow',!!flow);for(let n=2;n<=4;n++)for(let c=400;c>=270;c-=10){if(n*c+(n-1)*G>room)continue;const H=h(n,c);if(H>avail)continue;const d=Math.abs(H-ideal)-c*.05;if(!best||d<best[0])best=[d,n,c]}}
+ if(!best)for(let n=2;n<=7&&!best;n++){const c=Math.max(270,Math.min(320,(room-(n-1)*G)/n));if(h(n,c)<=avail||n==7)best=[0,n,Math.round(c)]}
+ h(best[1],best[2])}
+function measure(){layBio();secs=[...document.querySelectorAll('.sec,.end,.abt')].map(s=>[s.offsetLeft,s.id.slice(2)]);zones();map();bar()}
 let lastOn='';
 function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
  let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;if(secs.length&&x>=m-2)on=secs[secs.length-1][1];
