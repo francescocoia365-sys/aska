@@ -501,7 +501,7 @@ void main() {
   // A chain comes down to a small stone basin. Tap the basin and it starts
   // to rain: each drop runs down the chain and rings one of Aska's tuning
   // forks when it lands. Tap again and it stops.
-  const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8', 'B', 'F'];     // the first six come up most often
+  const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8'];     // the same major pentatonic as the stones; the low ones come up a little more often
   const chain = { x: -0.62, y: -0.42, px: 0, py: 0, R: 0, on: false, drop: -1, t: 0, next: 0, hits: [-9, -9, -9], bufs: {}, last: '' };
   const age = k => { const a = clock - chain.hits[k]; return a < 4 ? a : -1; };
   let clock = 0;
@@ -814,17 +814,30 @@ void main() {
     if (oceanAt(e.clientX, e.clientY)) { fingers.set(e.pointerId, ocean); oceanHold(); seaChange(lakeRockAt(e.clientX, e.clientY)); return; }
     const b = stoneAt(e.clientX, e.clientY);
     if (!b) return;
-    const f = { b, was: !!b.held, rolled: false, timer: 0 };
+    const f = { b, was: !!b.held, rolled: false, timer: 0, drag: false, x0: e.clientX, y0: e.clientY, dx: b.px - e.clientX, dy: b.py - e.clientY };
     fingers.set(e.pointerId, f);
     if (!f.was) hold(b);
     else f.timer = setTimeout(() => { f.rolled = true; reroll(b); }, 450);     // keep a finger on a running stone: a new pattern
   });
-  const drop = f => { if (f === ocean) return oceanLetGo(); clearTimeout(f.timer); if (f.was && !f.rolled) letGo(f.b); };
+  const drop = f => { if (f === ocean) return oceanLetGo(); clearTimeout(f.timer); if (f.was && !f.rolled && !f.drag) letGo(f.b); };
   const lift = e => { const f = fingers.get(e.pointerId); if (f) { fingers.delete(e.pointerId); drop(f); } };
   addEventListener('pointerup', lift);
   addEventListener('pointercancel', e => { const f = fingers.get(e.pointerId); if (f) { fingers.delete(e.pointerId); if (f === ocean) oceanLetGo(); else clearTimeout(f.timer); } });
   addEventListener('blur', () => { for (const f of fingers.values()) { if (f === ocean) oceanLetGo(); else clearTimeout(f.timer); } fingers.clear(); });
 
+  // A stone can be carried somewhere else: its rings, its waves and its place in the stereo go with it.
+  addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId);
+    if (!f || f === ocean) return;
+    if (!f.drag && Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 8) return;
+    f.drag = true; clearTimeout(f.timer);
+    const b = f.b;
+    b.px = Math.max(b.rock, Math.min(W - b.rock, e.clientX + f.dx));
+    b.py = Math.max(b.rock, Math.min(H - b.rock, e.clientY + f.dy));
+    b.wx = (b.px - W / 2) / unit * METERS; b.wz = (b.py - H / 2) / unit * METERS;
+    if (b.panner) place(b.panner, b.wx, b.wz);
+    redraw = true;
+  });
   canvas.addEventListener('pointermove', e => {
     me.tx = e.clientX; me.ty = e.clientY;
     canvas.style.cursor = stoneAt(e.clientX, e.clientY) || basinAt(e.clientX, e.clientY) || oceanAt(e.clientX, e.clientY) ? 'pointer' : 'default';

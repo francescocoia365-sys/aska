@@ -57,3 +57,5 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   tanto silenzio; ogni tanto un loop cambia poco (`evolve`). Note in pentatonica maggiore su tre ottave
   (C grave, C D E G A, C e E un'ottava sopra con `rate: 2`); F e B non si usano piu'. Tasti 1-8 = accendi / spegni.
   Onde del lago: rilievo morbido a cerchi attorno alla pietra piu' vicina, niente linee che si incrociano.
+- 13.12.2026: le pietre si possono trascinare (onde e posizione stereo le seguono; un trascinamento non accende ne'
+  spegne). Tuning fork della pioggia: solo le note della pentatonica (C D E G A C8), a caso, mai due uguali di fila.
