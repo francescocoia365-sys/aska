@@ -62,3 +62,16 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
 - 13.12.2026 (armonia): spostare una pietra in alto / in basso le cambia la nota di uno scalino alla volta sulla scala
   C D E G A B (`retune`, `semisFor`; la pietra rimpicciolisce salendo), il loop continua con la nota nuova. La
   seconda nota di un loop puo' stare un'ottava o una quinta sopra (`ABOVE`). Tuning fork: tornati B e F, rari.
+- 13.12.2026 (motore audio): la pietra bassa faceva confusione (la ciotola C rallentata di due ottave con il suo
+  rumore): ora ha campioni suoi `L_1 / L_2.mp3` (la ciotola C un'ottava sotto, 129 Hz, tenuti solo i suoi
+  parziali). Tutti i campioni delle pietre ritagliati di nuovo dagli originali (mono 44,1 kHz, stesso volume).
+  Catena in `prepare()`: ogni pietra ha il suo livello (`LEVEL`), poi stanza (`impulse`: riverbero lungo e scuro,
+  niente bassi), due echi a nastro che si rispondono a sinistra e a destra (1,9 e 2,7 s), taglio sotto 32 Hz,
+  compressore leggero e limiter (`out`, dove ascolta il video). Misure su `out`, senza ascolto: pietra bassa sola
+  picco -15,9 dB; tutto acceso per 40 s picco -6,3 dB, RMS -20 dB: non satura.
+- 13.12.2026 (secondo piano): la musica non si ferma piu' quando la pagina non e' davanti (altra scheda, altra app,
+  telefono bloccato). Niente piu' `ctx.suspend()` al cambio di scheda; il battito dei loop (`beat`) arriva da un
+  worker, scrive i loop 3 s in anticipo quando la pagina e' nascosta e li' muove anche la pioggia (che di solito
+  cade col disegno). Su iPhone serve `navigator.audioSession.type = 'playback'` (Safari 16.4 o piu' nuovo).
+  Con tutto spento e pagina nascosta da 40 s il suono si mette a riposo (`napping`) e riparte al ritorno.
+  Schermata di blocco e tasti media: `mediaSession` (titolo, pausa, play). Provato solo in simulazione.

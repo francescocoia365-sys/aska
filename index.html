@@ -373,7 +373,7 @@ void main() {
     { rings: 3 },
   ];
   const STONES = [
-    { note: 'C', rate: 0.25, g: 0, x: -0.56, y:  0.22, r: 0.46 },
+    { note: 'L', g: 0, x: -0.56, y:  0.22, r: 0.46 },
     { note: 'C', g: 1, x:  0.46, y: -0.36, r: 0.33 },
     { note: 'D', g: 2, x:  0.10, y:  0.48, r: 0.27 },
     { note: 'E', g: 3, x: -0.10, y: -0.46, r: 0.22 },
@@ -558,7 +558,7 @@ void main() {
       ocean.g = ctx.createGain(); ocean.g.gain.value = 0;
       ocean.lp = ctx.createBiquadFilter(); ocean.lp.type = 'lowpass'; ocean.lp.frequency.value = 18000; ocean.lp.Q.value = 0.5;
       ocean.hp = ctx.createBiquadFilter(); ocean.hp.type = 'highpass'; ocean.hp.frequency.value = 20; ocean.hp.Q.value = 0.5;
-      ocean.src.connect(ocean.lp); ocean.lp.connect(ocean.hp); ocean.hp.connect(ocean.g); ocean.g.connect(master);
+      ocean.src.connect(ocean.lp); ocean.lp.connect(ocean.hp); ocean.hp.connect(ocean.g); ocean.g.connect(master); { const r = ctx.createGain(); r.gain.value = 0.25; ocean.g.connect(r); r.connect(room); }
       ocean.src.start(0, Math.random() * ocean.buf.duration);
     }
     const t = ctx.currentTime;
@@ -610,16 +610,22 @@ void main() {
     else p.setPosition(x, 0, z);
   }
 
-  function impulse(seconds) {
-    const n = Math.floor(ctx.sampleRate * seconds);
-    const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  // The room: a long soft tail that gets darker as it dies, different in each ear, after a few
+  // faint early reflections. rt = seconds to fall by 60 dB.
+  function impulse(seconds, rt) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * seconds);
+    const buf = ctx.createBuffer(2, n, sr);
     for (let c = 0; c < 2; c++) {
       const d = buf.getChannelData(c);
-      let lp = 0;
+      let lp = 0, lp2 = 0;
       for (let i = 0; i < n; i++) {
-        const t = i / n;
-        lp += (Math.random() * 2 - 1 - lp) * (0.55 - 0.45 * t);   // the tail gets darker
-        d[i] = lp * Math.pow(1 - t, 2.6) * Math.min(1, i / 600);
+        const t = i / sr, k = 0.5 * Math.exp(-t / (rt * 0.33)) + 0.035;        // the cutoff comes down with time
+        lp += (Math.random() * 2 - 1 - lp) * k; lp2 += (lp - lp2) * (k + 0.25);
+        d[i] = lp2 * Math.exp(-6.91 * t / rt) * Math.min(1, i / (sr * 0.04)) * (1 - Math.pow(i / n, 8));
+      }
+      for (let r = 0; r < 7; r++) {                                            // early reflections
+        const at = Math.floor(sr * (0.011 + Math.random() * 0.07));
+        d[at] += (Math.random() < 0.5 ? -1 : 1) * (0.25 - r * 0.025);
       }
     }
     return buf;
@@ -644,8 +650,8 @@ void main() {
     if (ctx && ctx.state !== 'running') { const pr = ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); }
   }
   for (const ev of ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'])
-    addEventListener(ev, () => { prepare(); unlock(); }, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) unlock(); });
+    addEventListener(ev, () => { prepare(); napping = false; unlock(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) { napping = false; quietFor = 0; unlock(); } });
   function startAudio() {
     prepare();
     if (!ctx) return;
@@ -657,34 +663,71 @@ void main() {
     garden.ctx = ctx; garden.out = out;
     audioWaiters.splice(0).forEach(cb => { try { cb(ctx, out); } catch (e) { console.error(e); } });
   }
+  // The sound engine. Every source goes through its own level and its place in the stereo, and
+  // from there three ways: straight out, into the room (a long dark reverb, kept out of the low
+  // end so it never turns to mud) and into two long tape echoes that answer each other left and
+  // right, Music for Airports fashion. At the end a low cut, a gentle compressor that holds many
+  // loops together without pumping, and a limiter so nothing can clip.
+  const LEVEL = [2.1, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
+  let room = null, echo = null;
   function prepare() {
     if (ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
-    out = ctx.createDynamicsCompressor();
-    out.threshold.value = -14; out.ratio.value = 3; out.attack.value = 0.02; out.release.value = 0.4;
-    master = ctx.createGain(); master.gain.value = 1;
-    master.connect(out); out.connect(ctx.destination);
-    const verb = ctx.createConvolver(); verb.buffer = impulse(5.5);
-    wet = ctx.createGain(); wet.gain.value = 0.4;
-    wet.connect(verb); verb.connect(master);
-    for (const b of STONES) {
+    const filt = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q || 0.707; return n; };
+    const gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
+    const link = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); };   // (old Safari's connect returns nothing to chain on)
+
+    // the end of the chain
+    master = gain(1);
+    const lowcut = filt('highpass', 32);
+    const glue = ctx.createDynamicsCompressor();
+    glue.threshold.value = -20; glue.knee.value = 14; glue.ratio.value = 2; glue.attack.value = 0.06; glue.release.value = 0.7;
+    const trim = gain(0.72);                                            // the compressor adds its own make-up gain
+    out = ctx.createDynamicsCompressor();                               // the limiter; the recorder listens here
+    out.threshold.value = -2.5; out.knee.value = 0; out.ratio.value = 20; out.attack.value = 0.002; out.release.value = 0.16;
+    master.connect(lowcut); lowcut.connect(glue); glue.connect(trim); trim.connect(out); out.connect(ctx.destination);
+
+    // the room
+    room = gain(1);
+    const pre = ctx.createDelay(0.2); pre.delayTime.value = 0.028;
+    const verb = ctx.createConvolver(); verb.buffer = impulse(7.5, 6.2);
+    const roomOut = gain(0.62);
+    link(room, pre, filt('highpass', 190), verb, filt('lowpass', 6800), roomOut, master);
+    wet = room;
+
+    // the two echoes: 1.9 s on the left answers 2.7 s on the right, each time darker and fainter
+    echo = gain(1);
+    const dl = ctx.createDelay(4), dr = ctx.createDelay(4); dl.delayTime.value = 1.9; dr.delayTime.value = 2.7;
+    const fl = gain(0.36), fr = gain(0.36), echoOut = gain(0.5);
+    link(echo, filt('highpass', 260), dl);
+    link(dl, filt('lowpass', 2600), fl, dr);
+    link(dr, filt('lowpass', 2600), fr, dl);
+    const side = (node, where) => {
+      if (ctx.createStereoPanner) { const sp = ctx.createStereoPanner(); sp.pan.value = where; node.connect(sp); sp.connect(echoOut); }
+      else node.connect(echoOut);
+    };
+    side(dl, -0.6); side(dr, 0.6);
+    echoOut.connect(master); link(echoOut, gain(0.5), room);    // the echoes sit in the room too
+
+    const strip = (toRoom, toEcho) => {
       const p = ctx.createPanner();
       p.panningModel = 'equalpower';                   // HRTF on eight sources is too heavy for a phone
       p.distanceModel = 'inverse';
       p.refDistance = 1.2; p.rolloffFactor = 0.7; p.maxDistance = 30;
-      place(p, b.wx, b.wz);
-      p.connect(master); p.connect(wet);
-      b.panner = p;
-      b.bus = ctx.createGain(); b.bus.gain.value = b.rate < 1 ? 2.6 : 1.6; b.bus.connect(p);
+      p.connect(master); link(p, gain(toRoom), room); link(p, gain(toEcho), echo);
+      return p;
+    };
+    STONES.forEach((b, i) => {
+      b.panner = strip(0.5, i ? 0.3 : 0.12);          // the low bowl hardly goes to the echoes
+      place(b.panner, b.wx, b.wz);
+      b.bus = gain(1.6 * LEVEL[i]); b.bus.connect(b.panner);
       b.an = ctx.createAnalyser(); b.an.fftSize = 8192; b.bus.connect(b.an);
-    }
-    chain.panner = ctx.createPanner(); chain.panner.panningModel = 'equalpower'; chain.panner.distanceModel = 'inverse';
-    chain.panner.refDistance = 1.2; chain.panner.rolloffFactor = 0.7; chain.panner.maxDistance = 30;
+    });
+    chain.panner = strip(0.5, 0.35);
     place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
-    chain.panner.connect(master); chain.panner.connect(wet);
-    chain.bus = ctx.createGain(); chain.bus.gain.value = 1; chain.bus.connect(chain.panner);
+    chain.bus = gain(1); chain.bus.connect(chain.panner);
     loadForks();
     loadOcean();
     loadSamples();
@@ -731,14 +774,14 @@ void main() {
   // Carrying a stone up the garden raises its note, down lowers it, one step of the scale at a time
   // (C D E G A B: the pentatonic plus the seventh). Its loop goes on with the new note, and the stone
   // shrinks or grows a little, as the higher stones are the smaller ones.
-  const SCALE = [0, 2, 4, 7, 9, 11], DEGREE = { C: 0, D: 1, E: 2, G: 3, A: 4, B: 5 };
+  const SCALE = [0, 2, 4, 7, 9, 11], DEGREE = { L: 0, C: 0, D: 1, E: 2, G: 3, A: 4, B: 5 };
   function semisFor(b, steps) {
     const k = DEGREE[b.note] + steps, oct = Math.floor(k / 6);
     return oct * 12 + SCALE[k - oct * 6] - SCALE[DEGREE[b.note]];
   }
   function retune(b, steps) {
     while (steps > 0 && (b.rate || 1) * Math.pow(2, semisFor(b, steps) / 12) > 2.4) steps--;
-    while (steps < 0 && (b.rate || 1) * Math.pow(2, semisFor(b, steps) / 12) < 0.2) steps++;
+    while (steps < 0 && (b.rate || 1) * Math.pow(2, semisFor(b, steps) / 12) < 0.66) steps++;   // lower than that a bowl turns to mud
     if (steps === b.steps) return false;
     b.steps = steps; b.semi = semisFor(b, steps);
     b.rock = b.rock0 * Math.pow(0.95, steps);
@@ -771,8 +814,12 @@ void main() {
     const src = ctx.createBufferSource();
     src.buffer = b.bufs[b.take++ % b.bufs.length];
     src.playbackRate.value = rate;
+    if (src.detune) {                                   // a little tape wow: every swell drifts a few cents on its own
+      src.detune.setValueAtTime((rnd() - 0.5) * 8, t);
+      src.detune.linearRampToValueAtTime((rnd() - 0.5) * 12, t + L.dur * 1.5);
+    }
     const len = L.dur * (e.up ? 0.75 : 1), att = quick ? 0.35 : Math.min(2.2, len * 0.28);
-    const vel = e.vel * (rate >= 2 ? 0.5 : 1) * (e.up ? 0.7 : 1);
+    const vel = e.vel * (e.up ? 0.6 : 1);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel, t + att);
@@ -811,19 +858,40 @@ void main() {
       try { v.src.stop(t + 14); } catch (e) {}
     }
   }
-  setInterval(() => {
-    if (!ctx || ctx.state !== 'running') return;
-    const t = ctx.currentTime;
+  // The beat that keeps the loops and the rain going. It must not stop when the page is not in
+  // front (another tab, another app, the phone locked): the music goes on in the background.
+  // There the browser slows a page's own timers to about one a second and stops drawing, so the
+  // beat comes from a worker, which is not slowed, the loops are written on the tape a few
+  // seconds ahead, and the rain, which normally falls with the drawing, is moved from here.
+  let beatAt = performance.now(), quietFor = 0, napping = false;
+  function beat() {
+    const now = performance.now(), dt = Math.min(3, (now - beatAt) / 1000); beatAt = now;
+    if (!ctx) return;
+    const away = document.hidden;
+    if (away && awake && !napping) {
+      // nothing left on and the tails gone: let the phone have its sound back until we return
+      const on = STONES.some(b => b.held) || chain.on || chain.drop >= 0 || ocean.held > 0;
+      quietFor = on ? 0 : quietFor + dt;
+      if (quietFor > 40) { napping = true; try { ctx.suspend(); if (hush) hush.pause(); } catch (e) {} return; }
+    } else if (!away) quietFor = 0;
+    if (ctx.state !== 'running') return;
+    if (away) rain(dt);
+    const t = ctx.currentTime, ahead = away ? 3 : 0.3;
     for (const b of STONES) {
       if (!b.held || !b.pat) continue;
       const L = LOOPS[b.i];
       for (const e of b.pat) {
-        if (e.next < t - 1) e.next = t + rnd() * L.len;   // the page was away: fall back in
-        if (e.next < t + 0.3) { swell(b, e, Math.max(e.next, t)); e.next += L.len; }
+        if (e.next < t - 1) e.next = t + rnd() * L.len;   // the sound itself was stopped for a while: fall back in
+        if (e.next < t + ahead) { swell(b, e, Math.max(e.next, t)); e.next += L.len; }
       }
       if (b.turn < t) { b.turn += L.len; if (b.turn < t) b.turn = t + L.len; if (rnd() < 0.4) evolve(b, t); }
     }
-  }, 100);
+  }
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function () { postMessage(0); }, 100);'], { type: 'text/javascript' })));
+    w.onmessage = beat;
+  } catch (e) {}
+  setInterval(beat, 250);                                // where a worker is not allowed
 
   const fingers = new Map();                             // pointer -> the stone it holds
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -888,10 +956,15 @@ void main() {
     soundBtn.textContent = muted ? 'Sound on' : 'Sound off';
   });
 
-  document.addEventListener('visibilitychange', () => {
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else if (!muted) ctx.resume();
-  });
+  // Leaving the page does not stop the music (see the beat above). The lock screen, the keyboard's
+  // media keys and headphones get a name to show and a way to pause it.
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Garden', artist: 'Aska Matsumiya' });
+      navigator.mediaSession.setActionHandler('pause', () => { if (ctx) ctx.suspend(); if (hush) hush.pause(); napping = true; navigator.mediaSession.playbackState = 'paused'; });
+      navigator.mediaSession.setActionHandler('play', () => { napping = false; unlock(); navigator.mediaSession.playbackState = 'playing'; });
+    } catch (e) {}
+  }
 
   // ------------------------------------------------------------- drawing
   let U = null;
@@ -931,9 +1004,9 @@ void main() {
   // locked to a rising zero crossing, so the picture stands still instead of
   // flickering, and then let slip so the waves walk slowly outwards.
   const start0 = (c0, period, slip) => Math.min(2040, Math.round(c0 + period * (1 - slip)));
-  const PITCH = { C: 261.6, D: 293.7, E: 329.6, F: 349.2, G: 392, A: 440, B: 493.9 };
+  const PITCH = { L: 129, C: 258, D: 288.5, E: 325.8, G: 382, A: 432.8 };      // the bowls as they are tuned (A = 432.8)
   function waveRow(b, i) {
-    const step = b.rate < 1 ? 8 : 4;       // the low bowl is drawn at half its length, or its waves would be too flat to see
+    const step = b.note === 'L' ? 8 : 4;       // the low bowl is drawn at half its length, or its waves would be too flat to see
     let c0 = -1, c1 = -1, n = 0, prev = 0, lp = 0;
     for (let k = 0; k < 2040; k++) {
       lp += (scope[k] - lp) * 0.2;
