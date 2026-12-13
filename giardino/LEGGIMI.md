@@ -202,3 +202,9 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   Misure prima / dopo (click trovati): spostamento 99 / 0, stop 13 / 0, cinque pietre lasciate suonare 14 / 0,
   puntatore che gira 0 dopo, tutto insieme 90 s: solo attacchi dei tuning fork. Non ascoltato; i glitch da
   carico del computer o del telefono non si vedono in questa prova.
+- 13.12.2026 sera, "sento ancora click e plop, non e' fluido": misurato sul Mac di Francesco (riquadro browser
+  dell'app, in silenzio). Nel suono del giardino nessun salto (solo attacchi dei tuning fork). Invece l'uscita
+  audio del Mac girava a 24 kHz e si fermava a tratti (0,5 s ogni 40-50 s), allo stesso modo con un suono di
+  prova qualsiasi; poco dopo era tornata a 48 kHz: e' il comportamento di cuffie bluetooth col microfono acceso
+  (modalita' chiamata). Nel giardino: `latencyHint: 'playback'` (piu' margine, 21 ms invece di 5) e, se l'uscita
+  parte sotto 44,1 kHz, il motore gira comunque a 48 kHz.

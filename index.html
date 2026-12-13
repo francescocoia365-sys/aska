@@ -903,7 +903,12 @@ void main() {
     if (ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    ctx = new AC();
+    // 'playback': more room between the engine and the speakers, so a busy computer or phone does not make the
+    // sound stumble (a touch answers about 15 ms later, nothing for notes that come in slowly).
+    try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
+    // An output in telephone mode (bluetooth headphones while their microphone is on) runs at 16 or 24 kHz, and
+    // the engine would stay that dull even after the headphones go back to music: then it runs at 48 kHz anyway.
+    if (ctx.sampleRate < 44100) { try { const full = new AC({ latencyHint: 'playback', sampleRate: 48000 }); ctx.close(); ctx = full; } catch (e) {} }
     const filt = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q || 0.707; return n; };
     const gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
     const link = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); };   // (old Safari's connect returns nothing to chain on)
