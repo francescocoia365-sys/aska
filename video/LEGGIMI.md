@@ -29,4 +29,4 @@ Salvataggio del giardino come video per Instagram (storie, reel).
 - Verificato sul giardino vero (giardino/, Chromium senza schermo): 15 s registrati, mp4 1080x1920 H.264, audio delle pietre presente (-24 dB medi, Opus in quel Chromium); anteprima in anteprima-giardino.png.
   Da provare: iPhone Safari e Instagram, sul sito vero in https.
 
-- "audio only" nel pannello (chiesto da Francesco il 13.12): salva solo il suono in wav (pcm 16 bit), stesso inizio / fine e stessa sfumatura del video; `st8.audio`, `renderAudio()`.
+- "audio" e' la quarta scelta accanto a story / post / square (chiesto da Francesco il 13.12: come voce fra le regolazioni non si capiva): riquadro con la forma del suono a righe sottili (`paintWave`, `readPeaks`), salva solo il suono in wav (pcm 16 bit), stesso inizio / fine e stessa sfumatura del video (`st8.f === "audio"`, `renderAudio()`).
