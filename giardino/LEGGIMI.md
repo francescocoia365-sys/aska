@@ -44,4 +44,4 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
 - 13.12.2026 (acqua): il lago e' piatto, con cerchi sottili attorno alle tre pietre e righe di onda quando suona.
   Quattro colori in prova con `?lake=1..4` (`WATERS`: grigio azzurro, chiaro come la carta, inchiostro, sabbia bagnata).
 - 13.12.2026 (telefono): in verticale (`tall`, H > 1,15 W) il giardino ha una composizione sua (`p: [x, y]` in
-  `PHONE`), meno pietre e piu grandi. Quattro composizioni in prova con `?m=1..4` (attiva la 1).
+  `PHONE`), meno pietre e piu grandi. Quattro composizioni in prova con `?m=1..4` (Francesco ha scelto la 2, 13.12.2026).
