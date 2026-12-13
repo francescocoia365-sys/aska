@@ -75,3 +75,10 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   cade col disegno). Su iPhone serve `navigator.audioSession.type = 'playback'` (Safari 16.4 o piu' nuovo).
   Con tutto spento e pagina nascosta da 40 s il suono si mette a riposo (`napping`) e riparte al ritorno.
   Schermata di blocco e tasti media: `mediaSession` (titolo, pausa, play). Provato solo in simulazione.
+- 13.12.2026 (latte): Francesco: "serve la nuova grafica anche sul giardino". Il giardino parla la lingua dei crediti:
+  look 7 `Latte`, ora quello di partenza (`?v=5` = la Paper di prima; `?looks` per confrontarli). Nello shader: sabbia
+  latte che sfuma al lilla in basso (`uSand2`), velo tenue di strisce orizzontali, ombre viola, pietre nel grigio viola
+  del lettering, acqua lilla (`look.water`, `?lake=` vince ancora), catena della pioggia = filo d'oro (`uLine`); tutto
+  dietro `uE.w`. Nella pagina (`body.latte`, elementi `.lonly`): Hanken Grotesk minuscolo, "aska matsumiya" in alto a
+  sinistra, pillola `credits` in alto a destra, kanji 庭 in contorno (Shippori Mincho) in basso a sinistra, linea
+  sottile con la punta d'oro che cresce con le pietre accese (`gold()`), `enter →`. Screenshot: desktop e telefono.
