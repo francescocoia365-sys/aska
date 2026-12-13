@@ -84,9 +84,11 @@
     // Schermo verticale (telefono): il giardino riempie la storia. Schermo largo: il centro del giardino fa da quadro 4:5
     // in mezzo alla storia, col colore del giardino sopra e sotto (letto dal canvas, cosi' segue i cambi di colore).
     const px = document.createElement('canvas'); px.width = px.height = 1; const pxc = px.getContext('2d', { willReadFrequently: true });
-    let paper = bg, paperN = 0;
-    function readPaper(src) {                        // colore del bordo in alto del giardino, una volta ogni tanto
-      try { pxc.drawImage(src, Math.floor(src.width / 2), 2, 1, 1, 0, 0, 1, 1); const d = pxc.getImageData(0, 0, 1, 1).data; paper = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (_) {}
+    let paperT = bg, paperB = bg, paperN = 0;
+    const rgba = (c, al) => c.replace('rgb(', 'rgba(').replace(')', `,${al})`);
+    function readPaper(src) {                        // colore del giardino in alto e in basso (puo' sfumare), una volta ogni tanto
+      const at = y => { pxc.drawImage(src, Math.floor(src.width / 2), y, 1, 1, 0, 0, 1, 1); const d = pxc.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
+      try { paperT = at(3); paperB = at(src.height - 4); } catch (_) {}
     }
     function cover(src, dx, dy, dw, dh) {            // riempie il rettangolo tagliando il meno possibile, dal centro
       const sw = src.width, sh = src.height, s = Math.max(dw / sw, dh / sh), cw = dw / s, ch = dh / s;
@@ -97,8 +99,14 @@
       if (src.width / src.height < 0.66) cover(src, 0, 0, W, H);
       else {
         if (paperN++ % 20 === 0) readPaper(src);
-        c2.fillStyle = paper; c2.fillRect(0, 0, W, H);
-        cover(src, 0, (H - PIC) / 2, W, PIC);
+        const y0 = (H - PIC) / 2, y1 = y0 + PIC, F = 110;
+        cover(src, 0, y0, W, PIC);
+        c2.fillStyle = paperT; c2.fillRect(0, 0, W, y0);
+        c2.fillStyle = paperB; c2.fillRect(0, y1, W, H - y1);
+        let gr = c2.createLinearGradient(0, y0, 0, y0 + F); gr.addColorStop(0, paperT); gr.addColorStop(1, rgba(paperT, 0));   // il quadro si scioglie nel fondo
+        c2.fillStyle = gr; c2.fillRect(0, y0, W, F);
+        gr = c2.createLinearGradient(0, y1 - F, 0, y1); gr.addColorStop(0, rgba(paperB, 0)); gr.addColorStop(1, paperB);
+        c2.fillStyle = gr; c2.fillRect(0, y1 - F, W, F);
       }
     }
     function loop() { draw(); raf = requestAnimationFrame(loop); }
