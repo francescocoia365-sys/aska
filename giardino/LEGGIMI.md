@@ -51,3 +51,9 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   a ogni gesto (anche touchend), `navigator.audioSession.type = 'playback'` e un <audio> muto in loop per
   l'interruttore del silenzioso. Ocean drum a `OCEAN_MAX` 0,2. Le tre pietre nel lago non suonano: toccate
   cambiano il mare (`SEAS`: grande = scuro e profondo, media = sottile e chiaro, piccola = lento, un'ottava sotto).
+- 13.12.2026 (loop): NON si tiene piu' premuto. Un tocco accende il loop di una pietra, un altro lo spegne (come
+  lanciare una clip); tenere il dito su una pietra accesa le da' un loop nuovo. Modello: Music for Airports di
+  Brian Eno: ogni pietra e' un nastro di lunghezza sua (`LOOPS`, da 6,7 a 19,3 s) con una o due note lunghe e
+  tanto silenzio; ogni tanto un loop cambia poco (`evolve`). Note in pentatonica maggiore su tre ottave
+  (C grave, C D E G A, C e E un'ottava sopra con `rate: 2`); F e B non si usano piu'. Tasti 1-8 = accendi / spegni.
+  Onde del lago: rilievo morbido a cerchi attorno alla pietra piu' vicina, niente linee che si incrociano.
