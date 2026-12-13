@@ -31,3 +31,7 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   Le onde sulla sabbia sono la forma d'onda vera di ogni pietra (analizzatore -> texture `uW`, una riga per pietra,
   agganciata al passaggio per lo zero) e si sommano fra loro. Ocean drum: disco sul bordo destro, `audio/ocean.mp3`
   in loop, sale piano tenendo premuto (`OCEAN_MAX` 0,42), resta un po' e scende in circa 10 s.
+- 13.12.2026 (dopo): tolto il campione basso `L_*`; la pietra grande e' la ciotola C due ottave sotto (`rate: 0.25`).
+  Onde: partono dalla pietra a `SPEED`, ogni anello porta il volume che il suono aveva quando e' partito (storia
+  nel canale blu di `uW`, 30 passi al secondo) e si assottiglia allargandosi; al rilascio gli ultimi anelli si
+  allontanano e vicino alla pietra torna calma. Ocean drum: solo un cerchio nella sabbia, dentro lo schermo.
