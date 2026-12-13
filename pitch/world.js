@@ -307,9 +307,7 @@
       // the names: a note at the rim of each slice, the octaves along one spoke
       g2.globalAlpha = wheel * 1.6 > 1 ? 1 : wheel * 1.6; g2.fillStyle = C.ink; g2.textAlign = 'center'; g2.textBaseline = 'middle';
       g2.font = `400 ${phone ? 10 : 12.5}px H, system-ui, sans-serif`;
-      for (let k = 0; k < 6; k++) { const a = SLICE0 + (k + 0.5) / 6 * Math.PI * 2, [X, Y] = P(Math.cos(a) * (RM - 0.45), y1, Math.sin(a) * (RM - 0.45)); g2.fillText(SOLFA[k] + ' · ' + NOTES[k], X, Y); }
       g2.fillStyle = C.haze; g2.font = `400 ${phone ? 9 : 10.5}px H, system-ui, sans-serif`;
-      ['low', 'mid', 'high'].forEach((t, k) => { const a = SLICE0 + 0.09, r = (k + 0.5) * RINGW, [X, Y] = P(Math.cos(a) * r, y1, Math.sin(a) * r); g2.fillText(t, X, Y); });
     }
     g2.restore(); g2.globalAlpha = 1;
     return { st, y0: e * 0.5 };
