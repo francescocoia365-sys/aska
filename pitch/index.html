@@ -29,7 +29,16 @@
   #door { position: fixed; inset: 0; z-index: 9; background: var(--milk); display: flex; flex-direction: column; justify-content: center; align-items: center;
     text-align: center; padding: 0 24px; transition: opacity 1.6s ease, visibility 0s 1.6s; }
   .in #door { opacity: 0; visibility: hidden; }
-  #door h1 { margin: 0; font-weight: 300; font-size: clamp(44px, 7vw, 96px); line-height: 1; letter-spacing: -.035em; }
+  /* the name, after the word as it stands in the app: WAVY in wide, thin capitals; garden under it. the mark: a dome made of rings */
+  #door .mark { width: clamp(96px, 11vw, 140px); color: var(--ink); margin-bottom: 26px; }
+  .logo { margin: 0; font-weight: 300; line-height: 1; display: inline-flex; flex-direction: column; align-items: center; }
+  .logo .w { font-size: clamp(40px, 6vw, 80px); letter-spacing: .42em; margin-right: -.42em; }
+  .logo .g { margin-top: .5em; font-size: clamp(15px, 1.5vw, 19px); letter-spacing: .32em; margin-right: -.32em; color: var(--haze); font-weight: 400; }
+  .logo.small { flex-direction: row; align-items: baseline; gap: 12px; }
+  .logo.small .w { font-size: 13px; letter-spacing: .38em; margin-right: 0; font-weight: 500; }
+  .logo.small .g { margin: 0; font-size: 12px; letter-spacing: .24em; margin-right: 0; }
+  /* the main pitch, in their words (Francesco, 13.12.2026) */
+  #door .main { margin: 26px 0 0; max-width: 560px; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.55; font-weight: 400; color: var(--ink); }
   #door .by { margin-top: 18px; color: var(--haze); font-size: 14px; font-weight: 400; }
   #door .rule { margin-top: 34px; width: min(320px, 80vw); height: 1px; background: var(--line); position: relative; }
   #door .rule::before { content: ""; position: absolute; left: 50%; top: -1px; width: 24px; margin-left: -12px; height: 3px; border-radius: 2px; background: var(--gold); }
@@ -61,18 +70,20 @@
 </style>
 </head>
 <body>
-<iframe id="g" title="the sound of the garden" src="../index.html?noguide&amp;pitch=4" tabindex="-1" aria-hidden="true"></iframe>
+<iframe id="g" title="the sound of the garden" src="../index.html?noguide&amp;pitch=5" tabindex="-1" aria-hidden="true"></iframe>
 <canvas id="world" role="img" aria-label="WAVY garden at a festival, seen as a model: people walk in, touch and carry the stones, and the garden plays. click a stone to play it, drag it to move it."></canvas>
 
 <div id="door">
-  <h1>WAVY garden</h1>
-  <div class="by">an installation by aska matsumiya</div>
+  <svg class="mark" viewBox="0 0 120 62" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"><path d="M4 60a56 56 0 0 1 112 0"/><path d="M16 60a44 44 0 0 1 88 0" opacity=".75"/><path d="M28 60a32 32 0 0 1 64 0" opacity=".55"/><path d="M40 60a20 20 0 0 1 40 0" opacity=".38"/><path d="M0 60.5h120"/></g><circle cx="60" cy="60" r="3" fill="#b89b4a"/></svg>
+  <h1 class="logo"><span class="w">WAVY</span><span class="g">garden</span></h1>
+  <div class="by">a sound dome by aska matsumiya</div>
+  <p class="main">An interactive sound installation inside an immersive dome, where visitors shape a living soundscape by moving rocks across the ground. Each interaction activates and amplifies different sounds, allowing the audience to collectively compose an ever-evolving musical environment.</p>
   <div class="rule"></div>
   <button id="enter" type="button">enter</button>
   <div class="hp">headphones on</div>
 </div>
 
-<div class="top" hidden><b>WAVY garden</b><span>aska matsumiya</span></div>
+<div class="top" hidden><b class="logo small"><span class="w">WAVY</span><span class="g">garden</span></b><span>aska matsumiya</span></div>
 
 <div class="foot" hidden>
   <p id="say" role="status" aria-live="polite"></p>
@@ -83,13 +94,13 @@
   </div>
 </div>
 
-<script src="world.js?v=7"></script>
+<script src="world.js?v=10"></script>
 <script>
 (() => {
   const SAY = {
-    people: ['people walk in, move the stones, and the music moves with them.', 'touch or drag a stone yourself.'],
-    structure: ['a bed of raked sand, a low edge, a light frame above.', 'about 12 x 12 m, open on every side.'],
-    sound: ['every stone is its own channel.', '10 sound objects (8 stones, rain, pond) · stone positions from the cameras, 30 times a second · spatial renderer · 16 edge + 4 height speakers, 4 subs'],
+    people: ['where a stone lies is the note it plays.', 'each slice of the sand is a note, each ring an octave: low at the centre, high at the edge. drag a stone yourself.'],
+    structure: ['a light dome over a garden of sand.', 'about 19 m across and 9.5 m high, one way in.'],
+    sound: ['a sound dome: every stone is its own channel.', '10 sound objects (8 stones, rain, pond) · 29 speakers in three rings and the top, 4 subs · cameras follow the stones 30 times a second · a spatial processor places each sound'],
   };
   const frame = document.getElementById('g'), say = document.getElementById('say');
   let G = null;

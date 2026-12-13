@@ -17,7 +17,7 @@
   let nextIn = 0, mode = 'people';
   // three views of the same model (Francesco, 13.12.2026): the people, the structure seen from outside, the sound.
   // each is a place for the camera; the camera eases from one to the next
-  const VIEWS = { people: { tilt: 0.66, zoom: 1, spin: 0 }, structure: { tilt: 0.3, zoom: 0.86, spin: 0.09 }, sound: { tilt: 0.98, zoom: 0.8, spin: 0 } };
+  const VIEWS = { people: { tilt: 0.66, zoom: 1, spin: 0 }, structure: { tilt: 0.24, zoom: 0.6, spin: 0.08 }, sound: { tilt: 0.6, zoom: 0.62, spin: 0 } };
   const cam = { tilt: 0.66, zoom: 1, spin: 0 }, fade = { people: 1, structure: 0, sound: 0 };
   const ringClock = {};               // when each singing stone sends its next ring
 
@@ -37,11 +37,33 @@
   // ---------------------------------------------------------------- the garden, read from the real one
   const toW = (px, py) => { const [w, h] = G.size(); return [(px / w - 0.5) * SIDE, (py / h - 0.5) * SIDE]; };
   const toF = (x, z) => [x / SIDE + 0.5, z / SIDE + 0.5];
+  // The map of the garden (Aska and Francesco, 13.12.2026, from their sketch): the sand is cut like a wheel.
+  // Each slice is a note (C D E G A B, the scale of the garden), each ring an octave, low at the centre and
+  // high at the edge. Where a stone lies is what it plays. The bigger stones start nearer the centre.
+  const NOTES = ['C', 'D', 'E', 'G', 'A', 'B'], SOLFA = ['do', 're', 'mi', 'sol', 'la', 'ti'], DEG = { L: 0, C: 0, D: 1, E: 2, G: 3, A: 4, B: 5 };
+  const RINGW = 2, NRING = 3, SLICE0 = -Math.PI / 2;      // ring width in metres, rings, where the first slice starts
+  const POS = {};                                          // where each stone lies in the model
+  const cellOf = (x, z) => ({ ring: Math.min(NRING - 1, Math.floor(Math.hypot(x, z) / RINGW)),
+    slice: Math.floor((((Math.atan2(z, x) - SLICE0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * 6) % 6 });
+  function setPos(i, x, z) {                               // put a stone somewhere: the garden plays the note of that place
+    const m = SIDE / 2 - 0.5; x = Math.max(-m, Math.min(m, x)); z = Math.max(-m, Math.min(m, z));
+    POS[i] = { x, z };
+    const b = G.stones[i], c = cellOf(x, z), [w, h] = G.size(), u = Math.min(w, h) / 2;
+    if (b.hy == null) return;                              // the silent stand-in has no notes
+    const steps = c.slice - (DEG[b.note] || 0) + 6 * (c.ring - 1);
+    G.move(i, x / SIDE + 0.5, (b.hy - steps * u * 0.15) / h);   // across = its place in the stereo; the rest only carries the note
+  }
   function stones() {
     if (!G) return [];
     const [w, h] = G.size(), u = Math.min(w, h) / 2;
-    return G.stones.map((b, i) => b.off ? null : { i, b, x: (b.px / w - 0.5) * SIDE, z: (b.py / h - 0.5) * SIDE,
-      r: Math.max(0.28, (b.rock / u) * SIDE * 0.42), held: !!b.held }).filter(Boolean);
+    const all = G.stones.map((b, i) => b.off ? null : { i, b, r: Math.max(0.28, ((b.rock0 || b.rock) / u) * SIDE * 0.42), held: !!b.held }).filter(Boolean);
+    if (all.some(o => !POS[o.i])) {                        // the first time: the places of the garden online, the biggest stone nearest the centre
+      const places = all.map(o => [(o.b.px / w - 0.5) * SIDE * 0.92, (o.b.py / h - 0.5) * SIDE * 0.92]).sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+      all.slice().sort((p, q) => q.r - p.r).forEach((o, k) => { POS[o.i] = { x: places[k][0], z: places[k][1] }; });
+      all.forEach(o => setPos(o.i, POS[o.i].x, POS[o.i].z));
+    }
+    all.forEach(o => { o.x = POS[o.i].x; o.z = POS[o.i].z; Object.assign(o, cellOf(o.x, o.z)); });
+    return all;
   }
   function chainAt() { const [x, z] = toW(G.chain.px, G.chain.py); return { x, z }; }
   function pondAt() {                                   // the pond sits at the edge of the page: here it comes in from the edge
@@ -51,17 +73,58 @@
   }
   const heldCount = () => G ? G.stones.filter(b => b.held && !b.off).length : 0;
 
-  // ---------------------------------------------------------------- the speakers (a proposal: 16 in the edge, 4 overhead, 4 subs)
+  // ---------------------------------------------------------------- the dome (Francesco, 13.12.2026: "una cupola")
+  // a light geodesic shell over the garden, 19 m across. seen from outside it is closed but for one way in;
+  // from inside (the people) only its lines show; for the sound it carries the speakers
+  const DR = 9.5, RINGS = 6, NAZ = 20, DOOR = 2.35;      // radius, rings, facets round, the way in (azimuth)
+  const DV = [];                                          // vertices, ring by ring, each ring turned half a facet
+  for (let k = 0; k <= RINGS; k++) {
+    const el = k / RINGS * Math.PI / 2 * 0.985, ring = [];
+    for (let j = 0; j < NAZ; j++) { const az = (j + (k % 2) * 0.5) / NAZ * Math.PI * 2;
+      ring.push([Math.cos(el) * Math.cos(az) * DR, Math.sin(el) * DR, Math.cos(el) * Math.sin(az) * DR]); }
+    DV.push(ring);
+  }
+  const DF = [];                                          // facets: triangles between two rings, a fan at the top
+  for (let k = 0; k < RINGS; k++) for (let j = 0; j < NAZ; j++) {
+    const A = DV[k][j], B = DV[k][(j + 1) % NAZ];
+    const tris = k % 2 ? [[A, B, DV[k + 1][j]], [A, DV[k + 1][j], DV[k + 1][(j + NAZ - 1) % NAZ]]]
+                       : [[A, B, DV[k + 1][j]], [B, DV[k + 1][(j + 1) % NAZ], DV[k + 1][j]]];
+    tris.forEach(t => { const az = Math.atan2(t[0][2] + t[1][2] + t[2][2], t[0][0] + t[1][0] + t[2][0]);
+      const dz = Math.abs(((az - DOOR) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+      if (k === 0 && dz < 0.32) return;                    // the way in: an opening in the lowest ring
+      DF.push(t); });
+  }
+  { const top = [0, DR, 0]; for (let j = 0; j < NAZ; j++) DF.push([DV[RINGS][j], DV[RINGS][(j + 1) % NAZ], top]); }
+  function drawDome() {
+    const fill = fade.structure, wire = 0.1 * fade.people + 0.07 * fade.sound + 0.55 * fade.structure;
+    if (fill < 0.02 && wire < 0.02) return;
+    const L = [-0.45, 0.8, -0.4], Ln = Math.hypot(...L);
+    const faces = DF.map(t => { const p = t.map(v => P(v[0], v[1], v[2]));
+      const u = [t[1][0] - t[0][0], t[1][1] - t[0][1], t[1][2] - t[0][2]], v = [t[2][0] - t[0][0], t[2][1] - t[0][1], t[2][2] - t[0][2]];
+      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const c = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3, (t[0][2] + t[1][2] + t[2][2]) / 3];
+      if (n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0) n = n.map(q => -q);
+      const lit = (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / Math.hypot(...n) / Ln;
+      return { p, d: (p[0][2] + p[1][2] + p[2][2]) / 3, lit };
+    }).sort((a, b) => b.d - a.d);
+    for (const f of faces) {
+      if (fill > 0.02) { g2.globalAlpha = fill; poly(f.p, mix('#d6cbdc', '#f7f2f4', Math.max(0, Math.min(1, 0.5 + f.lit * 0.6)))); }
+      g2.globalAlpha = wire; poly(f.p, null, C.ink, 0.7);
+    }
+    g2.globalAlpha = 1;
+  }
+
+  // ---------------------------------------------------------------- the speakers: on the dome, in three rings and the top (a proposal)
   const SPK = [];
-  { const E = SIDE / 2 + 0.35;
-    for (let k = 0; k < 16; k++) { const side = k >> 2, t = ((k & 3) + 0.5) / 4 * 2 - 1;      // four per side, evenly
-      const [x, z] = [[t * E, -E], [E, t * E], [-t * E, E], [-E, -t * E]][side]; SPK.push({ x, z, y: 0.2, kind: 'edge', lv: 0 }); }
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => SPK.push({ x: a * (E - 0.6), z: b * (E - 0.6), y: 3.4, kind: 'high', lv: 0 }));
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => SPK.push({ x: a * (E + 0.7), z: b * (E + 0.7), y: 0, kind: 'sub', lv: 0 })); }
+  { const ring = (n, el, off, kind) => { for (let j = 0; j < n; j++) { const az = (j + off) / n * Math.PI * 2, r = DR - 0.35;
+        SPK.push({ x: Math.cos(el) * Math.cos(az) * r, y: Math.sin(el) * r, z: Math.cos(el) * Math.sin(az) * r, kind, lv: 0 }); } };
+    ring(16, 0.11, 0.5, 'ear'); ring(8, 0.56, 0, 'mid'); ring(4, 1.01, 0.5, 'high');
+    SPK.push({ x: 0, y: DR - 0.35, z: 0, kind: 'top', lv: 0 });
+    [0.25, 0.75, 1.25, 1.75].forEach(a => SPK.push({ x: Math.cos(a * Math.PI) * 8.2, y: 0, z: Math.sin(a * Math.PI) * 8.2, kind: 'sub', lv: 0 })); }
   // each sound is an object at its place in the garden; it is heard from the speakers nearest to it,
   // more from the nearest (here: the three nearest in the edge, and the high ones a little)
   function feeds(x, z, y = 0.3) {
-    const d = SPK.map((sp, k) => ({ k, d: Math.hypot(sp.x - x, sp.z - z, (sp.y - y) * 0.6) })).filter(o => SPK[o.k].kind !== 'sub');
+    const d = SPK.map((sp, k) => ({ k, d: Math.hypot(sp.x - x, sp.z - z, sp.y - y) })).filter(o => SPK[o.k].kind !== 'sub');
     d.sort((a, b) => a.d - b.d);
     const near = d.slice(0, 3), w = near.map(o => 1 / Math.max(0.6, o.d) ** 2), sum = w.reduce((a, b) => a + b, 0);
     return near.map((o, j) => ({ k: o.k, w: w[j] / sum }));
@@ -78,23 +141,35 @@
     const src = sources(), lvl = SPK.map(() => 0);
     src.forEach(o => feeds(o.x, o.z, o.y).forEach(f => { lvl[f.k] += f.w; }));
     SPK.forEach((sp, k) => { sp.lv += (Math.min(1, lvl[k]) - sp.lv) * 0.08; });
-    if (mode === 'sound' && !front) {                    // the lines: from each sound to the speakers that carry it
+    if (fade.sound > 0.05 && !front) {                    // the lines: from each sound to the speakers that carry it
       src.forEach(o => feeds(o.x, o.z, o.y).forEach(f => {
-        const sp = SPK[f.k], [X0, Y0] = P(o.x, y0 + o.y, o.z), [X1, Y1] = P(sp.x, sp.y + 0.3, sp.z);
-        g2.globalAlpha = 0.25 + 0.6 * f.w; g2.strokeStyle = C.gold; g2.lineWidth = 0.6 + 1.6 * f.w;
+        const sp = SPK[f.k], [X0, Y0] = P(o.x, y0 + o.y, o.z), [X1, Y1] = P(sp.x, sp.y, sp.z);
+        g2.globalAlpha = (0.3 + 0.65 * f.w) * fade.sound; g2.strokeStyle = C.gold; g2.lineWidth = 0.6 + 1.6 * f.w;
         g2.setLineDash([3, 4]); g2.lineDashOffset = -now * 18; g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); g2.setLineDash([]);
       }));
       g2.globalAlpha = 1;
     }
   }
-  function drawSpeaker(sp) {
-    const lit = mode === 'sound' ? sp.lv : 0, fill = lit > 0.05 ? mix(C.ink, C.gold, Math.min(1, lit * 1.6)) : C.ink;
-    if (sp.kind === 'high') {                            // on a thin pole, angled down into the garden
-      const [Xb, Yb] = P(sp.x, 0, sp.z), [Xt, Yt] = P(sp.x, sp.y, sp.z);
-      g2.strokeStyle = C.line; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(Xb, Yb); g2.lineTo(Xt, Yt); g2.stroke();
-      box(sp.x, sp.y - 0.1, sp.z, 0.15, 0.22, fill);
-    } else if (sp.kind === 'sub') box(sp.x, 0, sp.z, 0.28, 0.34, mode === 'sound' ? C.haze : C.edgeSide);
-    else box(sp.x, 0.08, sp.z, 0.16, 0.2, fill);
+  function drawSpeakerSet() {
+    const a = fade.sound; if (a < 0.03) return;
+    // the three rings the speakers sit on, and four ribs: the dome reduced to what carries sound
+    const rr = DR - 0.35;
+    g2.globalAlpha = a * 0.55; [0.11, 0.56, 1.01].forEach(el => poly(ringPts(0, 0, Math.cos(el) * rr, Math.sin(el) * rr, 72), null, C.ink, 0.8));
+    g2.globalAlpha = a * 0.22; g2.strokeStyle = C.ink; g2.lineWidth = 0.8;
+    for (let m = 0; m < 4; m++) { const az = m / 4 * Math.PI + 0.39; g2.beginPath();
+      for (let k = 0; k <= 40; k++) { const el = k / 40 * Math.PI, [X, Y] = P(Math.cos(el) * Math.cos(az) * rr, Math.sin(el) * rr, Math.cos(el) * Math.sin(az) * rr); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y); }
+      g2.stroke(); }
+    const order = SPK.map((sp, k) => ({ sp, k, d: P(sp.x, sp.y, sp.z)[2] })).sort((p, q) => q.d - p.d);
+    let n = 0; const num = new Map(); SPK.forEach((sp, k) => { if (sp.kind !== 'sub') num.set(k, ++n); });
+    g2.font = `400 ${phone ? 9 : 10.5}px H, system-ui, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    for (const { sp, k } of order) {
+      g2.globalAlpha = a;
+      const lit = Math.min(1, sp.lv * 1.6), fill = lit > 0.05 ? mix(C.ink, C.gold, lit) : C.ink;
+      if (sp.kind === 'sub') { box(sp.x, 0, sp.z, 0.32, 0.38, C.haze); continue; }
+      const [X, Y] = P(sp.x, sp.y, sp.z), r = Math.max(3.5, s * 0.14) * (1 + lit * 0.5);
+      g2.beginPath(); g2.arc(X, Y, r, 0, 7); g2.fillStyle = fill; g2.fill();
+    }
+    g2.globalAlpha = 1;
   }
   function box(x, y, z, r, h, fill) {
     const b = [[-r, -r], [r, -r], [r, r], [-r, r]];
@@ -162,7 +237,8 @@
       if (!b.held && heldCount() < 5) G.hold(a.stone);
       // carry it two or three metres, mostly toward the far or the near side, so its voice goes up or down
       const st = stones().find(o => o.i === a.stone);
-      const dz = (Math.random() < 0.5 ? -1 : 1) * rnd(1.6, 3.2), dx = rnd(-1.4, 1.4);
+      const ta = Math.atan2(st.z, st.x) + (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 1.1), tr = Math.max(0.9, Math.min(5.2, Math.hypot(st.x, st.z) + rnd(-2.2, 2.2)));
+      const dx = Math.cos(ta) * tr - st.x, dz = Math.sin(ta) * tr - st.z;                 // to the next note, and often another octave
       p.carry = { i: a.stone, ox: p.x - st.x, oz: p.z - st.z, sx: st.x, sz: st.z,
         ex: Math.max(-5, Math.min(5, st.x + dx)), ez: Math.max(-5, Math.min(5, st.z + dz)), t: 0, len: rnd(3.5, 6) };
       p.state = 'carry';
@@ -183,7 +259,7 @@
         const c = p.carry; c.t += dt / c.len;
         const e = c.t < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * c.t) : 1;
         const x = c.sx + (c.ex - c.sx) * e, z = c.sz + (c.ez - c.sz) * e;
-        const [fx, fy] = toF(x, z); G.move(c.i, fx, fy);
+        setPos(c.i, x, z);
         p.x = x + c.ox; p.z = z + c.oz; p.phase += dt * 4;
         if (c.t >= 1) { p.carry = null; p.state = 'pause'; p.wait = now + rnd(1.5, 3); }
       } else if (p.state === 'pause' && now > p.wait) next(p);
@@ -218,18 +294,31 @@
     poly(corners.map(([x, z]) => P(x, e, z)), C.edgeTop, C.line, 0.8);
     poly([[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, z]) => P(x, e * 0.5, z)), C.sand, C.line, 0.8);
     sides.slice(2).forEach(sd => poly(sd.pts, C.edgeSide, C.line, 0.8));
-    // raked lines, bending round each stone as in a real karesansui
-    const st = stones();
-    g2.strokeStyle = C.rake; g2.lineWidth = 1;
-    for (let z = -h + 0.4; z < h; z += 0.42) {
-      g2.beginPath();
-      for (let x = -h + 0.1, k = 0; x <= h - 0.1; x += 0.2, k++) {
-        let zz = z;
-        for (const o of st) { const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.9; if (d < R) zz += (dz >= 0 ? 1 : -1) * (R - d) * 0.55; }
-        const [X, Y] = P(x, e * 0.5, zz); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y);
+    // the sand is raked in rings, and the rings and the slices of the wheel are drawn a little stronger:
+    // a slice is a note, a ring an octave. the cell a singing stone lies in takes a line of gold
+    const st = stones(), y1 = e * 0.5, RM = RINGW * NRING;
+    g2.save(); g2.beginPath(); [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([x, z], k) => { const [X, Y] = P(x, y1, z); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y); }); g2.closePath(); g2.clip();
+    for (let r = 0.4; r < h * 1.42; r += 0.4) poly(ringPts(0, 0, r, y1, 72), null, C.rake, 1);
+    const wheel = 0.5 * fade.people + 0.5 * fade.sound;
+    if (wheel > 0.02) {
+      g2.globalAlpha = wheel; g2.strokeStyle = C.line; g2.lineWidth = 1;
+      for (let k = 1; k <= NRING; k++) poly(ringPts(0, 0, k * RINGW, y1, 96), null, C.line, 1);
+      for (let k = 0; k < 6; k++) { const a = SLICE0 + k / 6 * Math.PI * 2, [X0, Y0] = P(Math.cos(a) * 0.5, y1, Math.sin(a) * 0.5), [X1, Y1] = P(Math.cos(a) * RM, y1, Math.sin(a) * RM);
+        g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); }
+      for (const o of st) if (o.held) {                   // the cell that is singing
+        const a0 = SLICE0 + o.slice / 6 * Math.PI * 2, a1 = a0 + Math.PI / 3, r0 = Math.max(0.5, o.ring * RINGW), r1 = (o.ring + 1) * RINGW, pts = [];
+        for (let k = 0; k <= 16; k++) { const a = a0 + (a1 - a0) * k / 16; pts.push(P(Math.cos(a) * r1, y1, Math.sin(a) * r1)); }
+        for (let k = 16; k >= 0; k--) { const a = a0 + (a1 - a0) * k / 16; pts.push(P(Math.cos(a) * r0, y1, Math.sin(a) * r0)); }
+        g2.globalAlpha = wheel * 0.9; poly(pts, 'rgba(184,155,74,.10)', C.gold, 1.1);
       }
-      g2.stroke();
+      // the names: a note at the rim of each slice, the octaves along one spoke
+      g2.globalAlpha = wheel * 1.6 > 1 ? 1 : wheel * 1.6; g2.fillStyle = C.ink; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+      g2.font = `400 ${phone ? 10 : 12.5}px H, system-ui, sans-serif`;
+      for (let k = 0; k < 6; k++) { const a = SLICE0 + (k + 0.5) / 6 * Math.PI * 2, [X, Y] = P(Math.cos(a) * (RM - 0.45), y1, Math.sin(a) * (RM - 0.45)); g2.fillText(SOLFA[k] + ' · ' + NOTES[k], X, Y); }
+      g2.fillStyle = C.haze; g2.font = `400 ${phone ? 9 : 10.5}px H, system-ui, sans-serif`;
+      ['low', 'mid', 'high'].forEach((t, k) => { const a = SLICE0 + 0.09, r = (k + 0.5) * RINGW, [X, Y] = P(Math.cos(a) * r, y1, Math.sin(a) * r); g2.fillText(t, X, Y); });
     }
+    g2.restore(); g2.globalAlpha = 1;
     return { st, y0: e * 0.5 };
   }
   function drawRings(now, y0) {
@@ -248,9 +337,7 @@
       const c = chainAt(); items.push({ d: P(c.x, 0, c.z)[2], draw: () => drawChain(c, y0, now) });
       const pd = pondAt(); items.push({ d: P(pd.x, 0, pd.z)[2] + 100, draw: () => drawPond(pd, y0, now) });
     }
-    for (const p of people) items.push({ d: P(p.x, 0, p.z)[2], draw: () => drawPerson(p, now) });
-    for (const w of watchers) items.push({ d: P(w.x, 0, w.z)[2], draw: () => drawPerson(w, now) });
-    for (const sp of SPK) items.push({ d: P(sp.x, 0, sp.z)[2], draw: () => drawSpeaker(sp) });
+    if (fade.people > 0.03) for (const p of people) items.push({ d: P(p.x, 0, p.z)[2], draw: () => { g2.globalAlpha = fade.people; drawPerson(p, now); g2.globalAlpha = 1; } });   // people only in their own view
     items.sort((a, b) => b.d - a.d).forEach(it => it.draw());
   }
   function drawStone(o, y0) {
@@ -322,38 +409,18 @@
     cam.tilt += (V.tilt - cam.tilt) * k; cam.zoom += (V.zoom - cam.zoom) * k; cam.spin += V.spin * dt;
     const dtw = Math.min(0.5, now - (frame.lastFade || now)); frame.lastFade = now;   // wall time, so a slow machine fades as fast
     for (const m in fade) fade[m] += ((m === mode ? 1 : 0) - fade[m]) * Math.min(1, dtw * 2.2);
-    tilt = cam.tilt; s = s0 * cam.zoom; cy = cy0 + H * (0.04 * fade.structure - 0.02 * fade.sound);
+    tilt = cam.tilt; s = s0 * cam.zoom; cy = cy0 + H * (0.16 * fade.structure + 0.12 * fade.sound);
     yaw = 0.62 + 0.2 * Math.sin((now - t0) * 0.035) + cam.spin;   // the model turns a little, slowly, as if walked round; seen from outside it goes all the way round
     if (G) try {
       stepPeople(now, dt);
       for (const o of stones()) if (o.held && !(now < ringClock[o.i])) { rings.push({ x: o.x, z: o.z, r0: o.r * 0.9, grow: rnd(1.6, 2.6), t: now, life: rnd(3.5, 5) }); ringClock[o.i] = now + rnd(1.4, 2.4); }
     } catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
-    try { const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0); drawFrame(now, c0.y0); drawLabels(now, c0.y0); }
+    try { const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0); drawDome(); drawSpeakerSet(); drawLabels(now, c0.y0); }
     catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }   // one bad frame must not stop the model
   }
 
-  // ---------------------------------------------------------------- the structure: a light frame above, cameras, and words on the parts
-  const FRAME_Y = 3.75;
-  function drawFrame(now, y0) {
-    const a = fade.structure * 0.9 + fade.sound * 0.35;
-    if (a < 0.02) return;
-    const c = SPK.filter(sp => sp.kind === 'high');
-    g2.globalAlpha = a; g2.strokeStyle = C.ink; g2.lineWidth = 1;
-    g2.beginPath(); c.forEach((sp, k) => { const [X, Y] = P(sp.x, FRAME_Y, sp.z); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y); }); g2.closePath(); g2.stroke();
-    c.forEach(sp => { const [X0, Y0] = P(sp.x, sp.y + 0.12, sp.z), [X1, Y1] = P(sp.x, FRAME_Y, sp.z); g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); });
-    // two cameras on the frame, looking down at the sand
-    CAMS.forEach(([x, z]) => {
-      box(x, FRAME_Y - 0.22, z, 0.13, 0.2, C.ink);
-      g2.globalAlpha = a * 0.5 * fade.structure; g2.setLineDash([2, 5]); g2.strokeStyle = C.ink;
-      const h = SIDE / 2;
-      [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([u, v]) => { const [X0, Y0] = P(x, FRAME_Y - 0.25, z), [X1, Y1] = P((x + u) / 2 + u * 0.5, y0, (z + v) / 2 + v * 0.5);
-        g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); });
-      g2.setLineDash([]); g2.globalAlpha = a;
-    });
-    g2.globalAlpha = 1;
-  }
-  const CAMS = [[-2.2, 0], [2.2, 0]];
+  // ---------------------------------------------------------------- words on the parts
   function label(x, y, z, text, dx, dy, a) {
     if (a < 0.03) return;
     const [X, Y] = P(x, y, z), fs = phone ? 10.5 : 12.5;
@@ -369,31 +436,25 @@
     g2.globalAlpha = 1;
   }
   function drawLabels(now, y0) {
-    const a = fade.structure, b = fade.sound, h = SIDE / 2, E = h + 0.35;
-    if (a > 0.03 && G) {
-      const c = chainAt(), pd = pondAt(), hi = SPK.find(sp => sp.kind === 'high' && P(sp.x, 0, sp.z)[0] < cx) || SPK[16];
-      const sub = SPK.filter(sp => sp.kind === 'sub').sort((p, q) => P(q.x, 0, q.z)[1] - P(p.x, 0, p.z)[1])[0];
-      const edge = SPK.filter(sp => sp.kind === 'edge').sort((p, q) => P(q.x, 0, q.z)[1] - P(p.x, 0, p.z)[1])[1];
-      label(-1.5, y0, 1.8, 'raked sand, about 12 x 12 m', -70, 60, a);
-      label(edge.x, 0.3, edge.z, 'low wooden edge, 16 speakers inside', 60, 46, a);
-      label(hi.x, hi.y, hi.z, '4 height speakers on light poles', -60, -30, a);
-      label(CAMS[1][0], FRAME_Y - 0.2, CAMS[1][1], 'cameras: where each stone is', 60, -40, a);
-      label(sub.x, 0.3, sub.z, '4 subwoofers', 50, 30, a);
-      label(c.x, y0 + 2.2, c.z, 'rain chain: tuning forks', -60, -36, a);
-      label(pd.x, y0, pd.z, 'pond: ocean drum', 50, -50, a);
+    const a = fade.structure, b = fade.sound;
+    if (a > 0.03) {                                    // outside: the shell, its size, the way in
+      const da = DOOR, dx = Math.cos(da) * DR, dz = Math.sin(da) * DR;
+      label(0, DR, 0, 'a light geodesic dome', 70, -40, a);
+      label(Math.cos(da + 1.4) * DR * 0.72, DR * 0.69, Math.sin(da + 1.4) * DR * 0.72, '19 m across, 9.5 m high', -70, -50, a);
+      label(dx, 1.2, dz, 'the way in', 60, 36, a);
+      label(Math.cos(da - 1.6) * DR * 0.93, DR * 0.37, Math.sin(da - 1.6) * DR * 0.93, '29 speakers and 2 cameras in the shell', 60, 40, a);
     }
-    if (b > 0.03) {                                    // every speaker has its channel number
-      g2.globalAlpha = b * 0.9; g2.fillStyle = C.haze; g2.font = `400 ${phone ? 9 : 11}px H, system-ui, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-      let e = 0, hh = 0;
-      SPK.forEach(sp => {
-        const out = 1 + 0.9 / Math.max(0.1, Math.hypot(sp.x, sp.z) / h);
-        const t = sp.kind === 'edge' ? String(++e) : sp.kind === 'high' ? 'h' + (++hh) : 'sub';
-        const [X, Y] = P(sp.x * (sp.kind === 'edge' ? 1.07 : 1), sp.kind === 'high' ? sp.y + 0.55 : 0.1, sp.z * (sp.kind === 'edge' ? 1.07 : 1));
-        g2.fillText(t, X, Y + (sp.kind === 'sub' ? s * 0.75 : sp.kind === 'edge' ? 0 : -2));
-      });
-      g2.globalAlpha = 1;
+    if (b > 0.03) {                                    // the rings of speakers, named once each
+      const pick = kind => SPK.filter(sp => sp.kind === kind).sort((p, q) => P(p.x, p.y, p.z)[0] - P(q.x, q.y, q.z)[0])[0];
+      const e = pick('ear'), m = pick('mid'), h = pick('high'), t = SPK.find(sp => sp.kind === 'top');
+      const sub = SPK.filter(sp => sp.kind === 'sub').sort((p, q) => P(q.x, 0, q.z)[1] - P(p.x, 0, p.z)[1])[0];
+      label(e.x, e.y, e.z, '16 speakers at ear height', -40, 30, b);
+      label(m.x, m.y, m.z, '8 speakers at 32°', -40, -10, b);
+      label(h.x, h.y, h.z, '4 speakers at 58°', -50, -24, b);
+      label(t.x, t.y, t.z, '1 at the top', 60, -26, b);
+      label(sub.x, 0.4, sub.z, '4 subwoofers on the floor', 50, 26, b);
       const st = stones().filter(o => o.held)[0];
-      if (st) label(st.x, y0 + st.r * 0.6, st.z, 'one stone = one channel, to its 3 nearest speakers', -40, -64, b);
+      if (st) label(st.x, y0 + st.r * 0.6, st.z, 'this stone, heard from its 3 nearest speakers', 50, 80, b);
     }
   }
 
@@ -436,8 +497,7 @@
     if (!drag.moved && Math.hypot(X - drag.x0, Y - drag.y0) < 6) return;
     drag.moved = true; cv.style.cursor = 'grabbing';
     const [x, z] = ground(X, Y), h = SIDE / 2 - 0.6;
-    const [fx, fy] = toF(Math.max(-h, Math.min(h, x + drag.dx)), Math.max(-h, Math.min(h, z + drag.dz)));
-    G.move(drag.i, fx, fy);
+    setPos(drag.i, x + drag.dx, z + drag.dz);
   }
   function up() { if (drag && drag.was && !drag.moved) G.letGo(drag.i); drag = null; cv.style.cursor = 'default'; }
 
@@ -447,9 +507,6 @@
       addEventListener('resize', () => on && size());
       cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move);
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-      // a few people who only watch from outside the edge
-      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + 0.4, R = SIDE / 2 + rnd(1.4, 2.6);
-        watchers.push({ x: Math.cos(a) * R, z: Math.sin(a) * R, h: rnd(1.5, 1.85), col: CLOTHES[k % CLOTHES.length], state: 'stand', phase: 0 }); }
     },
     set mode(m) { if (VIEWS[m]) mode = m; },
     get mode() { return mode; },
