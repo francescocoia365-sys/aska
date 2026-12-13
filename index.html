@@ -711,7 +711,7 @@ void main() {
     // headphones), and half of them drift across to the other side while they ring (Francesco, 13.12.2026).
     const ear = chain.ears && chain.ears[chain.ear = ((chain.ear || 0) + 1) % chain.ears.length];
     if (ear) {
-      const t = ctx.currentTime, lx = (me.x - W / 2) / unit * METERS, lz = (me.y - H / 2) / unit * METERS;
+      const t = ctx.currentTime, lx = 0, lz = 0;               // round who listens, in the middle
       const a = (Math.random() * 2 - 1) * 1.4, R = 1.6, x0 = lx + Math.sin(a) * R, z0 = lz - Math.cos(a) * R;   // up to 80 degrees to either side, in front
       if (ear.positionX) {
         for (const q of [ear.positionX, ear.positionZ]) q.cancelScheduledValues(t);
@@ -827,9 +827,16 @@ void main() {
   let ctx = null, master = null, out = null, wet = null, muted = false;
   const audioWaiters = [];
 
-  function place(p, x, z) {
-    if (p.positionX) { p.positionX.value = x; p.positionY.value = 0; p.positionZ.value = z; }
-    else p.setPosition(x, 0, z);
+  // Where a stone sits in the stereo and how near it sounds: left and right as on the page, a little softer
+  // towards the edges. It always glides there: a place that jumps, even by a hair at every move of the finger,
+  // is a click in whatever is sounding (measured 13.12.2026: one pop for every step of a carried stone).
+  const NEAR = 0.75, PAN = 0.8;
+  function place(p, x, z, tau) {
+    const halfW = W / 2 / unit * METERS, halfH = H / 2 / unit * METERS;
+    const pan = Math.max(-1, Math.min(1, x / halfW)) * PAN, level = NEAR * (1 - 0.3 * Math.min(1, Math.hypot(x / halfW, z / halfH) / 1.2));
+    const t = ctx.currentTime, k = tau || 0.09;
+    if (p.pan) p.pan.pan.setTargetAtTime(pan, t, k);
+    p.near.gain.setTargetAtTime(level, t, k);
   }
 
   // The room: a long soft tail that gets darker as it dies, different in each ear, after a few
@@ -890,7 +897,7 @@ void main() {
   // end so it never turns to mud) and into two long tape echoes that answer each other left and
   // right, Music for Airports fashion. At the end a low cut, a gentle compressor that holds many
   // loops together without pumping, and a limiter so nothing can clip.
-  const LEVEL = [1.7, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
+  const LEVEL = [0.95, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
   let room = null, echo = null;
   function prepare() {
     if (ctx) return;
@@ -934,24 +941,22 @@ void main() {
     side(dl, -0.6); side(dr, 0.6);
     echoOut.connect(master); link(echoOut, gain(0.5), room);    // the echoes sit in the room too
 
-    const strip = (toRoom, toEcho) => {
-      const p = ctx.createPanner();
-      p.panningModel = 'equalpower';                   // HRTF on eight sources is too heavy for a phone
-      p.distanceModel = 'inverse';
-      p.refDistance = 1.2; p.rolloffFactor = 0.7; p.maxDistance = 30;
-      p.connect(master); link(p, gain(toRoom), room); link(p, gain(toEcho), echo);
-      return p;
+    const strip = (toRoom, toEcho) => {                 // level, then left / right: two plain controls that can glide (see place)
+      const near = gain(NEAR), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null, last = pan || near;
+      if (pan) near.connect(pan);
+      last.connect(master); link(last, gain(toRoom), room); link(last, gain(toEcho), echo);
+      return { near, pan };
     };
     STONES.forEach((b, i) => {
       b.panner = strip(i ? 0.4 : 0.2, i ? 0.3 : 0.1);  // the low bowl hardly goes to the room and the echoes: that is where the boom was
       place(b.panner, b.wx, b.wz);
-      b.bus = gain(1.6 * LEVEL[i]); b.bus.connect(b.panner);
+      b.bus = gain(1.6 * LEVEL[i]); b.bus.connect(b.panner.near);
       b.an = ctx.createAnalyser(); b.an.fftSize = 8192; b.bus.connect(b.an);
     });
     chain.panner = strip(0.5, 0.35);
     place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
-    chain.bus = gain(1); chain.bus.connect(chain.panner);
-    chain.ears = [0, 1, 2].map(() => {                       // three places for the forks, each heard with two ears (HRTF): a drop takes the next one
+    chain.bus = gain(1); chain.bus.connect(chain.panner.near);
+    chain.ears = [0, 1, 2, 3].map(() => {                       // three places for the forks, each heard with two ears (HRTF): a drop takes the next one
       const p = ctx.createPanner();
       p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1.6; p.rolloffFactor = 0.7; p.maxDistance = 30;
       p.connect(master); link(p, gain(0.45), room); link(p, gain(0.3), echo);
@@ -971,21 +976,14 @@ void main() {
         ? Promise.resolve(Uint8Array.from(atob(inline), c => c.charCodeAt(0)).buffer)
         : fetch('giardino/audio/' + key + '.mp3').then(r => r.arrayBuffer());
       bytes.then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)))
-           .then(buf => { b.bufs.push(buf); if (b.held && !b.live.length) sing(b, 0.8); })
+           .then(buf => { b.bufs.push(buf); if (b.held && !b.live.length) swell(b, { up: 0, vel: 0.6 }, ctx.currentTime, true); /* touched before its sound had arrived: it answers as soon as it can */ })
            .catch(() => {});
     }
   }
 
-  function moveListener() {
-    if (!ctx) return;
-    const L = ctx.listener;
-    const x = (me.x - W / 2) / unit * METERS, z = (me.y - H / 2) / unit * METERS;
-    if (L.positionX) {
-      const t = ctx.currentTime;
-      L.positionX.setTargetAtTime(x, t, 0.05);
-      L.positionZ.setTargetAtTime(z, t, 0.05);
-    } else L.setPosition(x, 0, z);
-  }
+  // (The listener used to follow the pointer. Every move of the mouse, and every tap on a phone, then shifted
+  // all that was sounding in the stereo at once, and with the pointer resting on a sounding stone its side
+  // flipped: steps in the sound, heard as small pops. Now who listens stays in the middle of the garden.)
 
   // ------------------------------------------------------------- loops
   // A touch starts a stone's loop, another touch stops it (like launching a clip). The model is
@@ -995,7 +993,7 @@ void main() {
   // little. The notes are a major pentatonic (C D E G A over three octaves), so whatever is running
   // sounds well together. Holding a running stone for a moment gives it a new loop.
   const LOOPS = [                                       // per stone: seconds in its loop, most swells on it, how long one lasts
-    { len: 19.3, n: 1, dur: 9 },   { len: 16.1, n: 2, dur: 7 },   { len: 13.7, n: 2, dur: 6 },   { len: 11.9, n: 2, dur: 5 },
+    { len: 23.3, n: 1, dur: 6.5 },   { len: 16.1, n: 2, dur: 7 },   { len: 13.7, n: 2, dur: 6 },   { len: 11.9, n: 2, dur: 5 },
     { len: 10.3, n: 2, dur: 4.5 }, { len: 8.9,  n: 2, dur: 4 },   { len: 7.7,  n: 2, dur: 3.5 }, { len: 6.7,  n: 2, dur: 3 },
   ];
   const rnd = Math.random;
@@ -1119,19 +1117,21 @@ void main() {
       src.detune.setValueAtTime((rnd() - 0.5) * 4, t);
       src.detune.linearRampToValueAtTime((rnd() - 0.5) * 6, t + L.dur * 1.5);
     }
-    const len = L.dur * (e.up ? 0.75 : 1), att = quick ? 0.35 : Math.min(2.2, len * 0.28);
+    const len = L.dur * (e.up ? 0.75 : 1), att = quick ? (b.i ? 0.35 : 0.9) : Math.min(2.2, len * 0.28);   // the low stone never comes in fast: a quick low note is a thump
     const vel = e.vel * (up ? 0.6 : 1) * Math.pow(Math.min(1, 1.25 / rate), 0.6);   // the higher a swell is played, the softer: high pure notes are the ones that turn harsh
-    const g = ctx.createGain();
+    const g = ctx.createGain(), rel = ctx.createGain();
+    g.gain.value = 0;                                      // silent until its time: a gain is 1 until told otherwise, and the first sample of a swell written ahead on the tape went through at full level (a one-sample click, measured 13.12.2026)
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel, t + att);
     g.gain.setTargetAtTime(0, t + att + len * 0.15, len * 0.45);
-    src.connect(g); g.connect(b.bus);
+    g.gain.setTargetAtTime(0, t + att + len * 1.9, len * 0.1);          // the very end goes all the way to nothing before the tape stops
+    src.connect(g); g.connect(rel); rel.connect(b.bus);    // rel: the way out when the stone is stopped or changes note; the envelope itself is never cut
     const end = att + len * 2.6;
     src.start(t, rnd() * Math.max(0, src.buffer.duration - end * rate - 1));
     src.stop(t + end);
-    const v = { src, g };
+    const v = { src, g, rel, end: t + end };
     b.live.push(v);
-    src.onended = () => { g.disconnect(); b.live = b.live.filter(o => o !== v); };
+    src.onended = () => { g.disconnect(); rel.disconnect(); b.live = b.live.filter(o => o !== v); };
     setTimeout(() => { if (b.held) { b.tapAt = clock; redraw = true; } }, Math.max(0, (t - ctx.currentTime) * 1000));
   }
   const goldTip = document.querySelector('#lbar span');
@@ -1155,12 +1155,28 @@ void main() {
     if (!b.held) return;
     b.held = 0; gold();
     if (!ctx) return;
+    fade(b, 2.2, 9, 14);
+  }
+  // What a stone is sounding goes out through its own way out (rel), slowly or fast, from wherever it is and
+  // without a jump. (Cutting the envelope instead, while a note was still coming in, sent it to nothing at once:
+  // a pop on stopping a stone, measured 13.12.2026.)
+  function fade(b, tau, faster, gone) {
     const t = ctx.currentTime;
     for (const v of b.live) {
-      v.g.gain.cancelScheduledValues(t);
-      v.g.gain.setTargetAtTime(0, t, 2.2);
-      try { v.src.stop(t + 14); } catch (e) {}
+      v.rel.gain.setTargetAtTime(0, t, tau);
+      v.rel.gain.setTargetAtTime(0, t + faster, tau / 4);
+      v.end = Math.min(v.end, t + gone);
+      try { v.src.stop(v.end); } catch (e) {}
     }
+  }
+  // A carried stone has reached another note: what it was sounding makes way in about a second while the new
+  // note comes in, so one note turns into the next (Francesco, 13.12.2026: moving a stone was not fluid, the old
+  // notes rang on under the new ones).
+  function renote(b) {
+    const t = ctx.currentTime;
+    fade(b, 0.45, 2.2, 4.5);
+    swell(b, { up: 0, vel: 0.4 }, t, true);
+    if (rnd() < 0.5) evolve(b, t);
   }
   // The beat that keeps the loops and the rain going. It must not stop when the page is not in
   // front (another tab, another app, the phone locked): the music goes on in the background.
@@ -1239,10 +1255,7 @@ void main() {
     b.py = Math.max(b.rock, Math.min(H - b.rock, e.clientY + f.dy));
     b.wx = (b.px - W / 2) / unit * METERS; b.wz = (b.py - H / 2) / unit * METERS;
     if (b.panner) place(b.panner, b.wx, b.wz);
-    if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) {
-      swell(b, { up: 0, vel: 0.4 }, ctx.currentTime, true);       // each new note is heard as it is reached
-      if (rnd() < 0.5) evolve(b, ctx.currentTime);
-    }
+    if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) renote(b);       // each new note is heard as it is reached
     redraw = true;
   });
   canvas.addEventListener('pointermove', e => {
@@ -1409,7 +1422,6 @@ void main() {
 
     me.x += (me.tx - me.x) * Math.min(1, dt * 10);
     me.y += (me.ty - me.y) * Math.min(1, dt * 10);
-    moveListener();
 
     let waveDirty = false;
     STONES.forEach((b, i) => {
@@ -1548,7 +1560,7 @@ void main() {
       b.px = Math.max(b.rock, Math.min(W - b.rock, fx * W)); b.py = Math.max(b.rock, Math.min(H - b.rock, fy * H));
       b.wx = (b.px - W / 2) / unit * METERS; b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
-      if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) { swell(b, { up: 0, vel: 0.4 }, ctx.currentTime, true); if (rnd() < 0.5) evolve(b, ctx.currentTime); }
+      if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) renote(b);
       redraw = true; },
     size: () => [W, H],
   };

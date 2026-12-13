@@ -184,3 +184,21 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
 - 13.12.2026, chiesto da Francesco: ocean drum un po' piu' basso (`OCEAN_MAX` da 0,18 a 0,13, circa -3 dB). Non
   ascoltato. "share" nella posizione nuova: provato in Chromium senza schermo prima e dopo lo spostamento
   (/tmp `share3.js`), il pannello si apre uguale; lo spostamento non lo blocca.
+- 13.12.2026, click e pop (Francesco: micro glitch, pop, spostare le pietre non era fluido, nota bassa "troppo").
+  Registrata l'uscita con `giardino/prove/click.js` e trovate tre cause, tutte salti veri nel suono:
+  1. la posizione stereo di una pietra portata saltava a ogni movimento del dito (`place` scriveva il valore di
+     colpo) e chi ascolta seguiva il puntatore, quindi ogni tocco o movimento del mouse spostava tutto: un pop a
+     ogni passo. Ora ogni pietra ha livello + sinistra / destra suoi (`strip`: gain + StereoPanner) che scivolano
+     in 0,09 s, e chi ascolta sta fermo al centro (`moveListener` tolto; tuning fork intorno al centro).
+  2. una nota scritta in anticipo sul nastro faceva passare il primo campione a volume pieno (il gain vale 1
+     finche' non arriva il primo evento): click di un campione, anche a -24 dB. Ora il gain nasce a 0.
+  3. fermare una pietra mentre la nota stava entrando la azzerava di colpo (`cancelScheduledValues` toglieva la
+     rampa). Ora ogni nota ha una seconda uscita (`rel`) che sfuma da dove si trova (`fade`); la fine di ogni nota
+     arriva a zero prima dello stop.
+  Spostamento: arrivando su una nota nuova quello che suonava lascia il posto in circa un secondo (`renote`),
+  prima restava sotto per venti secondi. Pietra bassa: livello da 1,7 a 0,95 (circa -5 dB), note piu' corte e piu'
+  rade (6,5 s ogni 23,3 s, prima 9 ogni 19,3), attacco al tocco 0,9 s. Tolta una chiamata a una funzione che non
+  esisteva (`sing`): una pietra toccata prima che arrivasse il suo campione restava muta fino al giro dopo.
+  Misure prima / dopo (click trovati): spostamento 99 / 0, stop 13 / 0, cinque pietre lasciate suonare 14 / 0,
+  puntatore che gira 0 dopo, tutto insieme 90 s: solo attacchi dei tuning fork. Non ascoltato; i glitch da
+  carico del computer o del telefono non si vedono in questa prova.
