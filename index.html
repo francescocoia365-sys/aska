@@ -369,14 +369,14 @@ void main() {
     { rings: 3 },
   ];
   const STONES = [
-    { note: 'C', rate: 0.25, g: 0, x: -0.56, y:  0.22, r: 0.46, p: [-0.3, 0.3] },
-    { note: 'C', g: 1, x:  0.46, y: -0.36, r: 0.33, p: [0.45, -0.3] },
-    { note: 'D', g: 2, x:  0.10, y:  0.48, r: 0.27, p: [-0.5, 0.78] },
-    { note: 'E', g: 3, x: -0.10, y: -0.46, r: 0.22, p: [0.0, -0.62] },
-    { note: 'F', g: 0, x: -0.28, y:  0.50, r: 0.18, p: [0.15, 0.62] },
-    { note: 'G', g: 2, x:  0.32, y:  0.62, r: 0.14, p: [-0.62, -0.05] },
-    { note: 'A', g: 3, x:  0.08, y: -0.20, r: 0.11, p: [0.62, -0.6] },
-    { note: 'B', g: 1, x:  0.66, y: -0.14, r: 0.085, p: [0.3, 0.05] },
+    { note: 'C', rate: 0.25, g: 0, x: -0.56, y:  0.22, r: 0.46 },
+    { note: 'C', g: 1, x:  0.46, y: -0.36, r: 0.33 },
+    { note: 'D', g: 2, x:  0.10, y:  0.48, r: 0.27 },
+    { note: 'E', g: 3, x: -0.10, y: -0.46, r: 0.22 },
+    { note: 'F', g: 0, x: -0.28, y:  0.50, r: 0.18 },
+    { note: 'G', g: 2, x:  0.32, y:  0.62, r: 0.14 },
+    { note: 'A', g: 3, x:  0.08, y: -0.20, r: 0.11 },
+    { note: 'B', g: 1, x:  0.66, y: -0.14, r: 0.085 },
   ].map((b, i) => ({ ...b, i, seed: 1.3 + i * 2.17, tone: 0.82 + (i * 0.37 % 1) * 0.32,
                      bufs: [], take: 0, live: [], held: 0, timer: 0,
                      energy: 0, depth: 0, front: 0, hist: new Float32Array(512) }));
@@ -412,6 +412,15 @@ void main() {
 
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1;
+  // On a phone held upright the garden is sparser. Four compositions to choose from (?m=1..4):
+  // which stones stay and where, how big they are, and where the water comes in (null: no water).
+  const PHONE = [
+    { s: { 0: [-0.28, 0.42], 1: [0.40, -0.28], 3: [-0.05, -0.62], 5: [0.20, 0.80], 6: [-0.55, 0.02] }, k: 0.44, lake: 0.28 },
+    { s: { 3: [-0.10, -0.70], 1: [-0.25, -0.30], 6: [0.30, 0.02], 0: [-0.20, 0.38], 5: [0.28, 0.76] }, k: 0.44, lake: -0.75 },
+    { s: { 0: [-0.15, 0.42], 1: [0.35, -0.25], 3: [-0.42, -0.08] }, k: 0.56, lake: 0.28 },
+    { s: { 0: [-0.35, 0.50], 4: [0.12, 0.76], 6: [-0.62, 0.18], 1: [0.35, -0.45], 5: [0.02, -0.64] }, k: 0.44, lake: 0 },
+  ];
+  const phone = PHONE[(+new URLSearchParams(location.search).get('m') || 1) - 1] || PHONE[0];
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = innerWidth; H = innerHeight;
@@ -421,7 +430,8 @@ void main() {
     lam = 13 * scale;                                   // one rake, one spacing
     const sx = W / 2 * 0.84, sy = H / 2 * 0.74;
     ocean.px = W / 2 + ocean.x * W / 2; const tall = H > W * 1.15;                           // a phone held upright has its own composition
-    ocean.py = H / 2 + (ocean.y + (tall ? 0.28 : 0)) * H / 2; ocean.R = 0.46 * unit;
+    ocean.py = H / 2 + (ocean.y + (tall ? phone.lake || 0 : 0)) * H / 2;
+    if (tall && phone.lake === null) ocean.R = 0; ocean.R = 0.46 * unit;
     chain.px = W / 2 + chain.x * W / 2 * 0.9; chain.py = H / 2 + chain.y * H / 2; chain.R = Math.max(0.085 * unit, 22);
     // Every visit lays the garden out afresh (the same seed gives the same garden, at any size).
     const rnd = rng(seed + 17), placed = [];
@@ -435,8 +445,11 @@ void main() {
       return placed.every(o => Math.hypot(x - o.px, y - o.py) > (r + o.rock) * 1.15 + unit * 0.07);
     };
     STONES.forEach((b, i) => {
-      b.rock = b.r * unit * (tall ? 0.44 : 0.36);
-      let x = W / 2 + (tall ? b.p[0] : b.x) * sx, y = H / 2 + (tall ? b.p[1] : b.y) * sy - H * 0.02, ok = false;
+      const at = tall ? phone.s[i] : [b.x, b.y];
+      b.off = !at;
+      if (!at) { b.px = b.py = -9999; b.rock = 0; b.wx = b.wz = 0; return; }             // this stone is not in the phone's garden
+      b.rock = b.r * unit * (tall ? phone.k : 0.36);
+      let x = W / 2 + at[0] * sx, y = H / 2 + at[1] * sy - H * 0.02, ok = false;
       // only a little away from where the garden was composed: the same garden, never quite the same
       for (let k = 0; k < 60 && !ok; k++) {
         const tx = x + (rnd() - 0.5) * unit * 0.3, ty = y + (rnd() - 0.5) * unit * 0.24;
@@ -659,7 +672,7 @@ void main() {
 
   // Holding a stone: the bowl swells in and keeps singing.
   function hold(b) {
-    if (b.held++) return;
+    if (b.off || b.held++) return;
     if (b.depth < 0.05) b.front = 0;
     sing(b, 0.35);
   }
