@@ -45,3 +45,9 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   Quattro colori in prova con `?lake=1..4` (`WATERS`: grigio azzurro, chiaro come la carta, inchiostro, sabbia bagnata).
 - 13.12.2026 (telefono): in verticale (`tall`, H > 1,15 W) il giardino ha una composizione sua (`p: [x, y]` in
   `PHONE`), meno pietre e piu grandi. Quattro composizioni in prova con `?m=1..4` (Francesco ha scelto la 2, 13.12.2026).
+- 13.12.2026 (tocco e telefono): fra due pietre resta sempre almeno `GAP` (0,2 unit) di sabbia: si sceglie lo
+  spostamento che lascia piu' respiro e poi le troppo vicine si allontanano (`askaGarden.gap()` per misurarlo).
+  Al tocco parte subito un anello veloce (`tapAt`, `uD.x`) e l'onda non aspetta il suono. iPhone muto: `unlock()`
+  a ogni gesto (anche touchend), `navigator.audioSession.type = 'playback'` e un <audio> muto in loop per
+  l'interruttore del silenzioso. Ocean drum a `OCEAN_MAX` 0,2. Le tre pietre nel lago non suonano: toccate
+  cambiano il mare (`SEAS`: grande = scuro e profondo, media = sottile e chiaro, piccola = lento, un'ottava sotto).

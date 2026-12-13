@@ -175,6 +175,12 @@ float field(vec2 p, out float moss, out float shake) {
   for (int i = 0; i < N; i++) {
     if (uD[i].z > .002) {
       float d = max(length(p - uS[i].xy) - uS[i].z, 0.);
+      // the touch itself: one quick ring leaves the stone at once, before the sound has grown
+      float tp = uD[i].x;
+      if (tp >= 0. && tp < 1.3) {
+        float e = (d - tp * 230. * uScale) / (8. * uScale);
+        waves += exp(-e * e) * (1. - tp / 1.3) * (1. - tp / 1.3) * .8;
+      }
       float x = d * uWk;
       if (x < 509.) {
         // each ring carries the loudness the bowl had when it left the stone, and thins out as it widens
@@ -287,7 +293,7 @@ void main() {
       // sounds they widen and travel, and long lines of swell come in from the open side
       float lines = 0., rocks = 1e3;
       for (int k = 0; k < 3; k++) {
-        vec3 rk = k == 0 ? vec3(-.52, .06, .085) : (k == 1 ? vec3(-.34, .36, .04) : vec3(-.22, -.34, .03));
+        vec3 rk = k == 0 ? vec3(-.52, .06, .11) : (k == 1 ? vec3(-.30, .40, .065) : vec3(-.20, -.36, .05));
         vec2 q = v - rk.xy * R;
         float qa = atan(q.y, q.x);
         float dr = length(q) / (1. + .16 * sin(qa * 2. + float(k) * 2.1) + .08 * sin(qa * 3. + float(k))) - rk.z * R;
@@ -442,25 +448,50 @@ void main() {
       if (Math.hypot(x - ocean.px, y - ocean.py) < ocean.R * 1.22 + r + unit * 0.06) return false;
       if (y > H - 150 - r && (x < 300 + r || x > W - 130 - r)) return false;
       if (y < 90 + r && (x < 140 + r || x > W - 170 - r)) return false;
-      return placed.every(o => Math.hypot(x - o.px, y - o.py) > (r + o.rock) * 1.15 + unit * 0.07);
+      return true;
     };
+    // the sand left between two stones, edge to edge: never less than their rings need
+    const room = (x, y, r) => placed.reduce((m, o) => Math.min(m, Math.hypot(x - o.px, y - o.py) - r - o.rock), 1e9);
+    const GAP = unit * 0.2;
     STONES.forEach((b, i) => {
       const at = tall ? phone.s[i] : [b.x, b.y];
       b.off = !at;
       if (!at) { b.px = b.py = -9999; b.rock = 0; b.wx = b.wz = 0; return; }             // this stone is not in the phone's garden
       b.rock = b.r * unit * (tall ? phone.k : 0.36);
-      let x = W / 2 + at[0] * sx, y = H / 2 + at[1] * sy - H * 0.02, ok = false;
+      let x = W / 2 + at[0] * sx, y = H / 2 + at[1] * sy - H * 0.02;
+      const x0 = x, y0 = y;
       // only a little away from where the garden was composed: the same garden, never quite the same
-      for (let k = 0; k < 60 && !ok; k++) {
-        const tx = x + (rnd() - 0.5) * unit * 0.3, ty = y + (rnd() - 0.5) * unit * 0.24;
-        if (free(tx, ty, b.rock)) { x = tx; y = ty; ok = true; }
+      // of many small moves keep the one that leaves the most even breathing room around the stone
+      let best = Math.min(room(x, y, b.rock), GAP * 1.6) - (free(x, y, b.rock) ? 0 : 1e6);
+      for (let k = 0; k < 40; k++) {
+        const tx = x0 + (rnd() - 0.5) * unit * 0.3, ty = y0 + (rnd() - 0.5) * unit * 0.24;
+        if (!free(tx, ty, b.rock)) continue;
+        const q = Math.min(room(tx, ty, b.rock), GAP * 1.6) + rnd() * GAP * 0.25;     // enough is enough: past that, chance decides
+        if (q > best) { best = q; x = tx; y = ty; }
       }
       b.px = x; b.py = y; placed.push(b);
       b.seed = 1.3 + i * 2.17 + (seed % 97) * 0.61;
       b.wx = (b.px - W / 2) / unit * METERS;
       b.wz = (b.py - H / 2) / unit * METERS;
-      if (b.panner) place(b.panner, b.wx, b.wz);
     });
+    // then ease apart any two that still stand too close, the smaller one giving way
+    for (let it = 0; it < 40; it++) {
+      let moved = false;
+      for (const a of placed) for (const o of placed) {
+        if (a === o || a.rock > o.rock) continue;
+        const dx = a.px - o.px, dy = a.py - o.py, dd = Math.hypot(dx, dy) || 1, lack = GAP - (dd - a.rock - o.rock);
+        if (lack <= 0.5) continue;
+        const nx = a.px + dx / dd * lack * 0.5, ny = a.py + dy / dd * lack * 0.5;
+        if (free(nx, ny, a.rock)) { a.px = nx; a.py = ny; moved = true; }
+        else { const mx = o.px - dx / dd * lack * 0.5, my = o.py - dy / dd * lack * 0.5; if (free(mx, my, o.rock)) { o.px = mx; o.py = my; moved = true; } }
+      }
+      if (!moved) break;
+    }
+    for (const b of placed) {
+      b.wx = (b.px - W / 2) / unit * METERS;
+      b.wz = (b.py - H / 2) / unit * METERS;
+      if (b.panner) place(b.panner, b.wx, b.wz);
+    }
     if (chain.panner) place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     STEPS.forEach((t, i) => Pu.set([W / 2 + t[0] * W / 2, H / 2 + t[1] * H / 2, t[2] * unit * 2 * 0.55, t[3]], i * 4));
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
@@ -514,7 +545,7 @@ void main() {
   // four waters to choose from (?lake=1..4): blue grey, pale like the paper, ink like the stones, wet sand
   const WATERS = [[.55, .6, .63, 1], [.86, .88, .885, .7], [.2, .21, .22, 1.6], [.78, .755, .72, .8]];
   const WATER = WATERS[(+new URLSearchParams(location.search).get('lake') || 1) - 1] || WATERS[0];
-  const OCEAN_MAX = 0.42;
+  const OCEAN_MAX = 0.2;
   const oceanAt = (x, y) => Math.hypot(x - ocean.px, y - ocean.py) <= ocean.R;
   function loadOcean() {
     fetch('giardino/audio/ocean.mp3').then(r => r.arrayBuffer())
@@ -526,16 +557,32 @@ void main() {
     if (!ocean.src) {
       ocean.src = ctx.createBufferSource(); ocean.src.buffer = ocean.buf; ocean.src.loop = true;
       ocean.g = ctx.createGain(); ocean.g.gain.value = 0;
-      ocean.src.connect(ocean.g); ocean.g.connect(master);
+      ocean.lp = ctx.createBiquadFilter(); ocean.lp.type = 'lowpass'; ocean.lp.frequency.value = 18000; ocean.lp.Q.value = 0.5;
+      ocean.hp = ctx.createBiquadFilter(); ocean.hp.type = 'highpass'; ocean.hp.frequency.value = 20; ocean.hp.Q.value = 0.5;
+      ocean.src.connect(ocean.lp); ocean.lp.connect(ocean.hp); ocean.hp.connect(ocean.g); ocean.g.connect(master);
       ocean.src.start(0, Math.random() * ocean.buf.duration);
     }
     const t = ctx.currentTime;
     ocean.g.gain.cancelScheduledValues(t);
     ocean.g.gain.setTargetAtTime(OCEAN_MAX, t, 1.3);                  // a slow way in
   }
+  // The three stones standing in the water make no sound of their own: while one is touched it
+  // changes the sea. The big one makes it deep and dark, the middle one thin and bright, the
+  // small one slow, an octave down.
+  const LAKE_ROCKS = [[-0.52, 0.06, 0.11], [-0.30, 0.40, 0.065], [-0.20, -0.36, 0.05]];
+  const SEAS = [{ lp: 18000, hp: 20, rate: 1 }, { lp: 420, hp: 20, rate: 0.78 }, { lp: 18000, hp: 1500, rate: 1.12 }, { lp: 6000, hp: 20, rate: 0.5 }];
+  const lakeRockAt = (x, y) => LAKE_ROCKS.findIndex(r => Math.hypot(x - ocean.px - r[0] * ocean.R, y - ocean.py - r[1] * ocean.R) <= Math.max(r[2] * ocean.R * 1.5, 20));
+  function seaChange(k) {
+    ocean.rock = k;
+    if (!ctx || !ocean.src) return;
+    const m = SEAS[k + 1], t = ctx.currentTime;
+    ocean.lp.frequency.setTargetAtTime(m.lp, t, 0.5); ocean.hp.frequency.setTargetAtTime(m.hp, t, 0.5);
+    ocean.src.playbackRate.setTargetAtTime(m.rate, t, 0.8);
+  }
   function oceanHold() { if (ocean.held++) return; ocean.target = 1; ocean.since = clock; oceanStart(); redraw = true; }
   function oceanLetGo() {
     if (!ocean.held || --ocean.held) return;
+    seaChange(-1);
     ocean.target = 0;
     if (!ctx || !ocean.g) return;
     const t = ctx.currentTime, stay = Math.max(0.6, 2.5 - (clock - ocean.since));   // even a tap gets its swell
@@ -555,6 +602,7 @@ void main() {
   const me = { x: 0, y: 0, tx: 0, ty: 0 };
 
   // --------------------------------------------------------------- sound
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   let ctx = null, master = null, out = null, wet = null, muted = false;
   const audioWaiters = [];
 
@@ -581,10 +629,28 @@ void main() {
   // The sound is built and the samples decoded as soon as the page opens,
   // so the first touch already plays. The first touch only wakes it.
   let awake = false;
+  // Phones. An iPhone only lets sound start from the end of a touch (not from its beginning), so
+  // every kind of gesture tries again until the sound runs. And with the ring switch on silent it
+  // mutes Web Audio altogether, unless the page says it is playing media: asked for directly where
+  // the browser allows it, and otherwise by keeping a silent <audio> element playing.
+  let hush = null;
+  function unlock() {
+    if (muted) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (!hush) {
+      hush = new Audio('data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+      hush.loop = true; hush.setAttribute('playsinline', ''); hush.preload = 'auto';
+    }
+    if (hush.paused) { const pr = hush.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    if (ctx && ctx.state !== 'running') { const pr = ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
+  for (const ev of ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'])
+    addEventListener(ev, () => { prepare(); unlock(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && awake) unlock(); });
   function startAudio() {
     prepare();
     if (!ctx) return;
-    if (ctx.state === 'suspended' && !muted) ctx.resume();
+    unlock();
     if (awake) return;
     awake = true;
     document.body.classList.add('started');
@@ -673,6 +739,7 @@ void main() {
   // Holding a stone: the bowl swells in and keeps singing.
   function hold(b) {
     if (b.off || b.held++) return;
+    b.tapAt = clock; b.depth = Math.max(b.depth, 0.5);
     if (b.depth < 0.05) b.front = 0;
     sing(b, 0.35);
   }
@@ -700,7 +767,7 @@ void main() {
     startAudio();
     me.tx = e.clientX; me.ty = e.clientY;
     if (basinAt(e.clientX, e.clientY)) { toggleRain(); return; }
-    if (oceanAt(e.clientX, e.clientY)) { fingers.set(e.pointerId, ocean); oceanHold(); return; }
+    if (oceanAt(e.clientX, e.clientY)) { fingers.set(e.pointerId, ocean); oceanHold(); seaChange(lakeRockAt(e.clientX, e.clientY)); return; }
     const b = stoneAt(e.clientX, e.clientY);
     if (b) { fingers.set(e.pointerId, b); hold(b); }
   });
@@ -780,6 +847,7 @@ void main() {
   // locked to a rising zero crossing, so the picture stands still instead of
   // flickering, and then let slip so the waves walk slowly outwards.
   const start0 = (c0, period, slip) => Math.min(2040, Math.round(c0 + period * (1 - slip)));
+  const PITCH = { C: 261.6, D: 293.7, E: 329.6, F: 349.2, G: 392, A: 440, B: 493.9 };
   function waveRow(b, i) {
     const step = b.rate ? 8 : 4;       // the low bowl is drawn at half its length, or its waves would be too flat to see
     let c0 = -1, c1 = -1, n = 0, prev = 0, lp = 0;
@@ -788,12 +856,20 @@ void main() {
       if (prev <= 0 && lp > 0 && k > 4) { if (c0 < 0) c0 = k; c1 = k; n++; }
       prev = lp;
     }
-    const period = n > 1 ? (c1 - c0) / (n - 1) : 200;
+    let period = n > 1 ? (c1 - c0) / (n - 1) : 200;
+    // nothing to hear yet (the bowl is still swelling in, or the phone's sound is waking): draw its note
+    let quiet = 0; for (let k = 0; k < 2048; k += 16) quiet = Math.max(quiet, Math.abs(scope[k]));
+    if (quiet < 0.012) {
+      period = ctx.sampleRate / (PITCH[b.note] * (b.rate || 1));
+      const amp = 0.012 - quiet;
+      for (let k = 0; k < 8192; k++) scope[k] += amp * Math.sin(k / period * 6.2832);
+      c0 = 0;
+    }
     if (c0 < 0) c0 = 0;
     b.slip = ((b.slip || 0) + lastDt * SPEED / (period / step * WPX)) % 1;     // the waves leave the stone at SPEED
     let pk = 0.02; for (let k = start0(c0, period, b.slip), e = k + 512 * step; k < e; k += 4) pk = Math.max(pk, Math.abs(scope[k]));
     b.since = (b.since || 0) + lastDt;
-    while (b.since >= 1 / 30) { b.since -= 1 / 30; b.hist.copyWithin(1, 0); b.env = (b.env || 0) + ((reduced ? 0 : b.energy) - (b.env || 0)) * 0.12; b.hist[0] = b.env; }
+    while (b.since >= 1 / 30) { b.since -= 1 / 30; b.hist.copyWithin(1, 0); const lv = reduced ? 0 : Math.max(b.energy, b.held ? 0.5 : 0); b.env = (b.env || 0) + (lv - (b.env || 0)) * (lv > (b.env || 0) ? 0.45 : 0.12); b.hist[0] = b.env; }   // the finger is felt at once, before the bowl has swelled
     const start = start0(c0, period, b.slip);
     const o = i * 512 * 4;
     for (let k = 0; k < 512; k++) {
@@ -828,7 +904,7 @@ void main() {
         if (b.depth > 0 || b.held) { waveRow(b, i); waveDirty = true; }
       }
       if (b.held) {
-        b.depth += (1 - b.depth) * Math.min(1, dt * 1.5);
+        b.depth += (1 - b.depth) * Math.min(1, dt * 9);
       } else if (b.depth > 0) {
         // after the sound has gone the sand settles, slowly
         if (b.energy < 0.03) b.depth -= dt / 9;
@@ -837,7 +913,8 @@ void main() {
       if (b.depth > 0) b.front += dt * SPEED * scale;
       if (b.held || b.depth > 0 || b.energy > 0.01) busy = true;
       S.set([b.px, b.py, b.rock, b.g], i * 4);
-      D.set([b.front, reduced ? 0 : b.energy, b.depth, b.held ? 1 : 0], i * 4);
+      D.set([reduced || b.tapAt == null ? -1 : clock - b.tapAt, reduced ? 0 : b.energy, b.depth, b.held ? 1 : 0], i * 4);
+      if (b.tapAt != null && clock - b.tapAt < 1.3) busy = true;
       Lu.set([b.seed, b.tone, 0, 0], i * 4);
     });
     GROUPS.forEach((g, i) => Gu.set([g.rings * lam, 0, g.moss || 0, 0], i * 4));
@@ -861,6 +938,7 @@ void main() {
   // for whoever wants to record the garden (canvas + the last audio node)
   const garden = window.askaGarden = {
     canvas, ctx: null, out: null, alwaysDraw: false, seed,
+    gap: () => { const on = STONES.filter(b => !b.off); let m = 1e9; on.forEach((a, i) => on.forEach((b, j) => { if (j > i) m = Math.min(m, Math.hypot(a.px - b.px, a.py - b.py) - a.rock - b.rock); })); return m / unit; },
     onAudio(cb) { if (awake) cb(ctx, out); else audioWaiters.push(cb); },
     pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, ocean: on => { startAudio(); on ? oceanHold() : oceanLetGo(); }, oceanState: ocean, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
   };
