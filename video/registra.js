@@ -64,7 +64,7 @@
     const sheet = document.createElement('div'); sheet.className = 'arec-sheet';
     sheet.innerHTML = `<div class="fm">${['story', 'post', 'square'].map(f => `<figure data-f="${f}"><canvas></canvas><figcaption>${f}</figcaption></figure>`).join('')}</div>
       <div class="tl"><i></i><b></b><u data-h="0"></u><u data-h="1"></u><s></s></div>
-      <div class="row"><span class="t"></span><button data-a="name" title="name and site on the video">name</button><button data-a="sound" title="listen while you choose">sound</button></div>
+      <div class="row"><span class="t"></span><button data-a="name" title="name and site on the video">name</button><button data-a="sound" title="listen while you choose">sound</button><button data-a="audio" title="keep the sound alone, without the picture">audio only</button></div>
       <div class="row"><button class="go" data-a="go">share</button><button data-a="close">close</button></div>
       <div class="hint"></div>`;
     document.body.appendChild(sheet);
@@ -177,7 +177,7 @@
 
     // --- share: un tocco chiude il pezzo e apre il pannello; li' si sceglie il formato e lo si regola
     const FMT = { story: [1080, 1920], post: [1080, 1350], square: [1080, 1080] };
-    const st8 = { f: 'story', y: { story: 0.5, post: 0.5, square: 0.5 }, a: 0, b: 0, name: true };  // y = dove sta il ritaglio (0 su, 1 giu')
+    const st8 = { f: 'story', y: { story: 0.5, post: 0.5, square: 0.5 }, a: 0, b: 0, name: true, audio: false };  // y = dove sta il ritaglio (0 su, 1 giu')
     let master = null, ready = null, dur = 0, made = null, madeKey = '', busy = false, praf = 0;
     const figs = [...sheet.querySelectorAll('figure')], tl = sheet.querySelector('.tl');
     const hint = sheet.querySelector('.hint'), go = sheet.querySelector('[data-a=go]');
@@ -259,11 +259,13 @@
       sheet.querySelector('.t').textContent = `${t(st8.a)} – ${t(st8.b)} · ${Math.round(st8.b - st8.a)} s`;
       sheet.querySelector('[data-a=name]').classList.toggle('on', st8.name);     // acceso = inchiostro, spento = grigio
       sheet.querySelector('[data-a=sound]').classList.toggle('on', !vid.muted);
+      sheet.querySelector('[data-a=audio]').classList.toggle('on', st8.audio);
+      sheet.querySelector('.fm').style.opacity = st8.audio ? .3 : '';           // solo suono: le immagini si fanno da parte
       go.textContent = canFiles() ? 'share' : 'save';
-      hint.textContent = st8.f === 'story' ? '' : 'drag the picture to frame it';
+      hint.textContent = st8.audio ? 'the sound alone, as a wav file' : st8.f === 'story' ? '' : 'drag the picture to frame it';
       if (key() !== madeKey) made = null;
     }
-    const key = () => [st8.f, topOf(st8.f), st8.a.toFixed(2), st8.b.toFixed(2), st8.name].join('|');
+    const key = () => (st8.audio ? ['audio', st8.a.toFixed(2), st8.b.toFixed(2)] : [st8.f, topOf(st8.f), st8.a.toFixed(2), st8.b.toFixed(2), st8.name]).join('|');
 
     async function openPanel() {
       const m = await ready; if (!m) return;
@@ -287,8 +289,35 @@
     }
 
     // esportazione: ritaglio, inizio / fine, scritta; audio copiato
+    function sound(MB, D, codec) {                   // il suono entra in un soffio e sfuma alla fine
+      const t0a = { v: null }, rel = ts => { if (t0a.v === null) t0a.v = ts; return ts - t0a.v; };
+      return Object.assign({ forceTranscode: true,
+        process: smp => {
+          const t = rel(smp.timestamp), n = smp.numberOfFrames, ch = smp.numberOfChannels, sr = smp.sampleRate;
+          if (t > SND_IN && t + n / sr < D - FADE_OUT) return smp;
+          const data = new Float32Array(n * ch), one = new Float32Array(n);
+          for (let c = 0; c < ch; c++) {
+            smp.copyTo(one, { planeIndex: c, format: 'f32-planar' });
+            for (let i = 0; i < n; i++) { const tt = t + i / sr; one[i] *= Math.min(ease(tt / SND_IN), 1 - fadeOut(tt, D)); }
+            data.set(one, c * n);
+          }
+          return new MB.AudioSample({ data, format: 'f32-planar', numberOfChannels: ch, sampleRate: sr, timestamp: smp.timestamp });
+        } }, codec ? { codec } : {});
+    }
+    async function renderAudio() {                   // solo il suono, wav: stesso inizio / fine, stessa sfumatura
+      const MB = await import(LIB);
+      const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
+      const output = new MB.Output({ format: new MB.WavOutputFormat(), target: new MB.BufferTarget() });
+      const conv = await MB.Conversion.init({ input, output, showWarnings: false, trim: { start: st8.a, end: st8.b },
+        video: { discard: true }, audio: sound(MB, st8.b - st8.a, 'pcm-s16') });
+      if (!conv.isValid) throw new Error('conversion not possible');
+      await conv.execute();
+      made = new Blob([output.target.buffer], { type: 'audio/wav' }); madeKey = key();
+      return made;
+    }
     async function render() {
       if (made && madeKey === key()) return made;
+      if (st8.audio) return renderAudio();
       const f = st8.f, [w, h] = FMT[f], top = topOf(f), name = st8.name;
       const MB = await import(LIB);
       const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
@@ -306,18 +335,7 @@
             if (out > 0) veil(x, w, h, out);
             return cv;
           } },
-        audio: { forceTranscode: true,                 // il suono entra in un soffio e sfuma con l'immagine
-          process: smp => {
-            const t = rel(t0a, smp.timestamp), n = smp.numberOfFrames, ch = smp.numberOfChannels, sr = smp.sampleRate;
-            if (t > SND_IN && t + n / sr < D - FADE_OUT) return smp;
-            const data = new Float32Array(n * ch), one = new Float32Array(n);
-            for (let c = 0; c < ch; c++) {
-              smp.copyTo(one, { planeIndex: c, format: 'f32-planar' });
-              for (let i = 0; i < n; i++) { const tt = t + i / sr; one[i] *= Math.min(ease(tt / SND_IN), 1 - fadeOut(tt, D)); }
-              data.set(one, c * n);
-            }
-            return new MB.AudioSample({ data, format: 'f32-planar', numberOfChannels: ch, sampleRate: sr, timestamp: smp.timestamp });
-          } } });
+        audio: sound(MB, D) });
       if (!conv.isValid) throw new Error('conversion not possible');
       conv.onProgress = p => { go.textContent = `preparing ${Math.round(p * 100)}%`; };
       await conv.execute();
@@ -332,9 +350,12 @@
         const fresh = !(made && madeKey === key());
         let b;
         try { b = await render(); }
-        catch (e) { b = master; msg = 'this browser can only keep the full vertical video'; }
-        const ext = b.type.startsWith('video/mp4') ? 'mp4' : 'webm';
-        const file = new File([b], `aska-garden-${st8.f}-${stamp()}.${ext}`, { type: b.type });
+        catch (e) {
+          if (st8.audio) { msg = 'this browser cannot keep the sound alone'; return; }
+          b = master; msg = 'this browser can only keep the full vertical video';
+        }
+        const ext = b.type === 'audio/wav' ? 'wav' : b.type.startsWith('video/mp4') ? 'mp4' : 'webm';
+        const file = new File([b], `aska-garden-${st8.audio ? 'audio' : st8.f}-${stamp()}.${ext}`, { type: b.type });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file] }); }
           catch (e) {                                  // rifiutato perche' e' passato troppo tempo dal tocco: basta toccare di nuovo
@@ -386,6 +407,7 @@
       if (a === 'close') closePanel();
       if (a === 'name') { st8.name = !st8.name; paintControls(); }
       if (a === 'sound') { vid.muted = !vid.muted; paintControls(); }
+      if (a === 'audio') { st8.audio = !st8.audio; paintControls(); }
       if (a === 'go') deliver();
     });
     addEventListener('resize', () => { if (sheet.classList.contains('open')) sizePreviews(); });
