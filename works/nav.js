@@ -20,6 +20,7 @@ const img=(w,small)=>w.img<0?'':BASE+'img/'+(small?'s/':'')+w.img+'.jpg';
 const css=`
 #ix{position:absolute;inset:0;z-index:40;background:linear-gradient(180deg,#faf7f5 50%,#efe9f2);color:#6d5d7c;font-weight:500;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;--fs:clamp(14px,min(calc((100vh - 300px)/19),1.5vw),22px)}
 #ix.open{opacity:1;visibility:visible;transition:opacity .3s}
+#ix::before{content:"";position:absolute;inset:0;z-index:-1;background:url(${BASE}bg.jpg) center/100% 100% no-repeat;opacity:.22;pointer-events:none}
 #ix i{font-style:normal}
 #ix .top,#ix .bot{display:flex;justify-content:space-between;align-items:center;padding:26px 36px;flex:none}
 #ix .top b{font-size:15px;font-weight:500}
@@ -60,7 +61,7 @@ function build(){
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
  <div class="tabs">${CATS.map(c=>`<button data-tab="${c}"${c===tab?' class="on"':''}>${esc(t(c))}</button>`).join('')}</div>
  <div class="cols">${CATS.map(col).join('')}<div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
- <div class="bot micro"><a href="${BASE}index.html#contact">${esc(t('contact'))}</a><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
+ <div class="bot micro"><a href="${BASE}index.html#wavy">wavy</a><a href="${BASE}index.html#contact">${esc(t('contact'))}</a><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
  // i titoli piu' lunghi della colonna si stringono invece di essere tagliati
  pv=el.querySelector('#ixp');show(el.querySelector('a.cur')||el.querySelector('a[data-im]:not([data-im=""])'));
  requestAnimationFrame(()=>{if(innerWidth<=760)return;el.querySelectorAll('li a').forEach(x=>{const sp=x.lastElementChild;let k=1;while(sp.scrollWidth>sp.clientWidth+1&&k>.62){k-=.04;x.style.fontSize=`calc(var(--fs)*${k})`}})});
