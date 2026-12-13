@@ -1,6 +1,6 @@
 # askamusic
 
-Nuovo sito di Aska Matsumiya. Un solo sito, tre parti:
+Nuovo sito di Aska Matsumiya. Un solo sito: si entra nel giardino (landing) e da li' si va ai crediti (il rotolo). Il video per Instagram e' una piccola funzione dentro la landing, non una sezione.
 
 | cartella | cosa | stato |
 |---|---|---|
