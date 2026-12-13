@@ -69,6 +69,16 @@ nav .pill{opacity:1}
 .bio{flex:none;column-gap:36px;white-space:normal;font-size:14.5px;line-height:1.62;font-weight:400;orphans:3;widows:3;align-self:start}
 .bio p:last-child{margin-bottom:0}.bio.flow p{break-inside:auto}
 .bio p{margin-bottom:1em;break-inside:avoid}.bio a{border-bottom:1px solid var(--gold)}.bio a:hover{color:var(--gold)}
+/* black cat white cat music: sezione piccola, il logo fa da titolo */
+.sec.bc{padding-right:44px}.sec.bc h2{font-size:0;line-height:0}.sec.bc img{width:clamp(130px,24vh,220px);height:auto;display:block}
+.sec.bc .micro{margin-top:24px;line-height:1.7}
+/* ma: un momento vuoto prima dei contatti */
+.ma{flex:none;width:100vw;height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(48px,7vw,120px)}
+.ma .k{font-size:clamp(150px,38vh,340px);line-height:1;-webkit-text-stroke:1px rgba(109,93,124,.5)}
+.ma .say{display:flex;flex-direction:column;gap:clamp(26px,5.2vh,50px);text-transform:uppercase;font-size:clamp(12px,1.75vh,15px);letter-spacing:.34em;white-space:nowrap}
+.ma .by{color:var(--gold);font-size:11px;letter-spacing:.3em;padding-bottom:clamp(20px,4vh,38px);border-bottom:1px solid var(--line);margin-bottom:clamp(0px,1vh,10px)}
+.ma .by i{font-family:M,serif;font-weight:400;letter-spacing:0;font-size:1.25em}
+html[lang=ja] .ma .say{letter-spacing:.3em;font-size:clamp(14px,2vh,17px)}html[lang=ja] .ma .by{font-size:12px}
 .end{flex:none;padding-left:20px;padding-right:8vw}
 .end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:32px;line-height:1.7}
 .end .micro b{font-weight:500;color:var(--mute);display:block}
@@ -92,19 +102,21 @@ nav .pill{opacity:1}
  .abt figure{flex:none;margin:0;width:87vw;height:87vw}
  .bio{height:min(66vh,660px);column-width:76vw;column-fill:auto;align-self:center}
  .end{width:86vw;padding-left:0;padding-right:0}.end .micro{grid-template-columns:1fr 1fr;gap:18px}
+ .sec.bc img{width:44vw}
+ .ma{width:auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:9vw;padding:0 10vw 0 4vw}.ma .k{font-size:44vw}.ma .say{font-size:11px;letter-spacing:.2em;gap:6vw}.ma .by{font-size:10px;letter-spacing:.2em;padding-bottom:5vw}
  #chips{display:flex}
 }
 #chips{display:none;position:absolute;left:16px;right:16px;bottom:64px;gap:16px;z-index:5}
 #chips button{opacity:.55;padding:6px 0;white-space:nowrap;flex:none}#chips button.on{opacity:1}
 @media (max-width:760px){#chips{display:flex;overflow-x:auto;scrollbar-width:none}}
-@media (min-width:761px) and (max-width:1020px){#secs{display:none}#chips{display:flex;left:36px;right:36px;bottom:52px;gap:22px;overflow-x:auto;scrollbar-width:none}}
+@media (min-width:761px) and (max-width:1100px){#secs{display:none}#chips{display:flex;left:36px;right:36px;bottom:52px;gap:22px;overflow-x:auto;scrollbar-width:none}}
 @media (prefers-reduced-motion:reduce){.ph{transition:none}}
 </style></head><body>
 <div class="panel">
 <header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">aska matsumiya</a>
-<nav class="micro"><span id="secs"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></span><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
+<nav class="micro"><span id="secs"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="bcwc"></button><button data-go="about"></button><button data-go="contact"></button></span><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
-<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></div>
+<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="bcwc"></button><button data-go="about"></button><button data-go="contact"></button></div>
 <div id="bar"><span></span></div>
 </div>
 <script>window.ASKA_BASE=''</script>
@@ -144,15 +156,22 @@ function draw(){
  <p style="margin-top:22px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'ダウンロード':'download WAVY'} ↗</a></p></div>
  ${[['yoru',jp?'眠り':'sleep'],['komorebi',jp?'落ち着き':'calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
  <div class="gapz" id="s-zend"></div>`;
+ const BC='https://www.bwcatmusic.com/';
+ html+=`<div class="sec bc" id="s-bcwc"><h2><img src="bcwc/logo.svg" alt="black cat white cat music" width="154" height="158"></h2><div class="micro">black cat white cat music<br>${jp?'音楽制作会社 · 東京':'music production company · tokyo'}</div></div>
+ <div class="wt big"><p>${jp?'Black Cat White Cat Music は東京を拠点に、ヘルシンキとオースティンにも展開する、日本を代表するインディペンデントのブティック音楽制作会社のひとつです。':'Black Cat White Cat Music, based in Tokyo with an international presence spanning Helsinki and Austin, is one of Japan’s leading independent boutique music production companies.'}</p>
+ <p class="micro" style="margin-top:14px;color:var(--mute)">${jp?'2018年、Aska が共同設立':'co-founded by aska in 2018'}</p>
+ <p style="margin-top:22px"><a class="go" href="${BC}" target="_blank" rel="noopener">bwcatmusic.com ↗</a></p></div>
+ <div class="gapz"></div>`;
  html+=`<div class="abt" id="s-about"><div class="side"><div class="hd"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
   <figure><div class="pho"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><figcaption class="micro">aska matsumiya &nbsp;<span class="m">${jp?'写真 Cara Stricker':'photo by cara stricker'}</span></figcaption></figure></div>
  <div class="bio" id="bio">${(jp&&typeof JPX!=='undefined'?JPX.bio:BIO).map(p=>'<p>'+p+'</p>').join('')}</div></div>`;
+ html+=`<div class="ma" id="s-ma"><span class="k" aria-hidden="true">間</span><div class="say"><p class="by">${jp?'「間」に着想を得て':'inspired by ma (<i>間</i>)'}</p>${(jp?['空間には意味がある','静寂には意味がある','抑制が存在感を生む']:['space has meaning','silence has meaning','restraint creates presence']).map(x=>`<p>${x}</p>`).join('')}</div></div>`;
  html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
  <span><b>${esc(t('email'))}</b><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
  <span><b>${esc(t('film'))}</b>WME entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
  <span><b>${esc(t('elsewhere'))}</b><a href="https://www.instagram.com/askamatsumiya/" target="_blank" rel="noopener">instagram ↗</a><br><a href="https://open.spotify.com/artist/4Xe7FFX2aXXi3Q5lnfzhUU" target="_blank" rel="noopener">spotify ↗</a><br><a href="https://www.imdb.com/name/nm3780848/" target="_blank" rel="noopener">imdb ↗</a></span></div></div>`;
  row.innerHTML=html;
- document.querySelectorAll('[data-go]').forEach(b=>b.textContent=b.dataset.go==='bowls'?t('crystal bowls'):b.dataset.go==='wavy'?'WAVY':t(b.dataset.go));
+ document.querySelectorAll('[data-go]').forEach(b=>b.textContent=b.dataset.go==='bowls'?t('crystal bowls'):b.dataset.go==='wavy'?'WAVY':b.dataset.go==='bcwc'?'black cat white cat':t(b.dataset.go));
  document.getElementById('ixb').textContent=t('index');
 }
 draw();
@@ -184,7 +203,7 @@ function layBio(){const ab=document.getElementById('s-about'),bio=document.getEl
  h(best[1],best[2])}
 function measure(){layBio();secs=[...document.querySelectorAll('.sec,.end,.abt')].map(s=>[s.offsetLeft,s.id.slice(2)]);zones();bar()}
 let lastOn='';
-function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
+function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*bs.parentNode.clientWidth}px)`;bs.style.width=f*100+'%';
  let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;if(secs.length&&x>=m-2)on=secs[secs.length-1][1];
  if(on!==lastOn){lastOn=on;navb.forEach(b=>b.classList.toggle('on',b.dataset.go===on))}}
 const toSec=(id,now)=>{const s=document.getElementById('s-'+id);if(!s)return;const x=s.offsetLeft-pad();if(now){strip.scrollLeft=x;cur=target=strip.scrollLeft;bar()}else go(x)};

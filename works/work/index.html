@@ -64,6 +64,8 @@ dd .r{color:var(--mute)}
 .sp iframe{grid-column:1/-1;width:100%;border:0;border-radius:12px;margin-top:6px}
 .act,#shade,.det .x,.det .mo{display:none}
 @media (max-width:1100px){#ths{display:none}}
+/* finestre strette: piu' posto al testo, la colonna dei dati si stringe */
+@media (min-width:761px) and (max-width:1200px){#f{grid-template-columns:calc(var(--ph)*2/3) minmax(0,1fr) minmax(0,23vw);gap:28px}.plot{font-size:14px;line-height:1.55}}
 /* telefono: tutto in una schermata, i dettagli in un foglio che sale dal basso */
 @media (max-width:760px){
  header,footer{left:20px;right:20px}header{top:18px}
@@ -171,7 +173,7 @@ function fit(){const h=document.getElementById('h');if(!h)return;h.style.fontSiz
 // schermi bassi: si tolgono prima i nomi in piu', poi righe secondarie, finche' tutto sta senza scroll
 function squeeze(){if(innerWidth<=760)return;const n=document.querySelector('.in'),me=document.querySelector('.me'),pl=n&&n.querySelector('.plot');if(!n||!me)return;
  const q=n.querySelector('.q');if(q){q.hidden=false;if(n.scrollHeight>n.clientHeight+1)q.hidden=true}
- if(pl)pl.style.webkitLineClamp='';for(let k=6;k>0&&pl&&n.scrollHeight>n.clientHeight+1;k--)pl.style.webkitLineClamp=k;
+ if(pl){pl.style.webkitLineClamp='unset';pl.style.display='block';if(n.scrollHeight>n.clientHeight+1){pl.style.display='';for(let k=16;k>0;k--){pl.style.webkitLineClamp=k;if(n.scrollHeight<=n.clientHeight+1)break}}}
  me.querySelectorAll('[data-x],.cast>span').forEach(e=>e.hidden=false);const fr=me.querySelector('.sp iframe');if(fr)fr.hidden=false;
  const steps=[...me.querySelectorAll('.cast>span:nth-child(n+5)'),...me.querySelectorAll('[data-x]'),'fr',...me.querySelectorAll('.cast>span:nth-child(n+3)'),...me.querySelectorAll('.ext'),'fr0'];
  for(const st of steps){if(me.scrollHeight<=me.clientHeight+1)break;if(st==='fr'){if(fr)fr.height=152}else if(st==='fr0'){if(fr)fr.hidden=true}else st.hidden=true}}

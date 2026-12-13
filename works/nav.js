@@ -30,9 +30,9 @@ const css=`
 #ix .top,#ix .bot{display:flex;justify-content:space-between;align-items:center;padding:26px 36px;flex:none}
 #ix .top b{font-size:15px;font-weight:500}
 #ix .pill{border:1px solid currentColor;border-radius:20px;padding:3px 12px}
-#ix .cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) clamp(140px,14vw,200px);gap:0 48px;padding:8px 36px 0;align-items:center}
-#ix .menu{display:flex;flex-direction:column;align-items:flex-start}
-#ix .menu>*{font-size:clamp(28px,6.4vh,58px);line-height:1.22;letter-spacing:-.03em;opacity:.5;transition:opacity .2s;white-space:nowrap;text-align:left}
+#ix .cols{flex:1;min-height:0;display:grid;grid-template-columns:max-content minmax(0,1fr) clamp(140px,14vw,200px);gap:0 48px;padding:8px 36px 0;align-items:center}
+#ix .menu{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(2px,1.3vh,14px)}
+#ix .menu>*{font-size:clamp(28px,min(6.4vh,3.5vw),58px);line-height:1.22;letter-spacing:-.03em;opacity:.5;transition:opacity .2s;white-space:nowrap;text-align:left}
 #ix .menu>*:hover,#ix .menu>.on{opacity:1;text-decoration:none}
 #ix .menu sup{font-size:12px;letter-spacing:.01em;color:#85779a;margin-left:10px;vertical-align:top;position:relative;top:.9em}
 #ix .menu>.on::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#b89b4a;margin-left:14px;vertical-align:middle}
@@ -56,7 +56,7 @@ const css=`
 @media (max-width:760px){
  #ix .top,#ix .bot{padding:18px 16px}
  #ix .cols{display:block;padding:0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
- #ix .menu{padding-top:6vh}#ix .menu>*{font-size:11vw;line-height:1.35;opacity:1}
+ #ix .menu{padding-top:4vh;gap:0}#ix .menu>*{font-size:min(11vw,6.7vh);line-height:1.38;opacity:1}
  #ix.has .menu{display:none}#ix .sub{display:none}#ix.has .sub{display:block}
  #ix .side{display:none}
  #ix h3{align-items:center;position:sticky;top:0;background:rgba(243,238,243,.94);padding:10px 0;z-index:1}
@@ -67,6 +67,7 @@ const css=`
  #ix li small{display:block;font-size:12px;color:#85779a;margin-top:5px;font-weight:500}
 }
 @media (min-width:761px){#ix li small{display:none}}
+@media (min-width:761px) and (max-width:1100px){#ix .cols{grid-template-columns:max-content minmax(0,1fr)}#ix .side{display:none}}
 @media (prefers-reduced-motion:reduce){#ix,#ixp{transition:none}}`;
 let el=null,pv=null,tab='',curSlug='';
 const pick=c=>{tab=c;if(!el)return;el.classList.toggle('has',!!c);el.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x.dataset.c===c));el.querySelectorAll('.menu [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===c));
@@ -78,7 +79,7 @@ function build(){
   `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(sub(w))}"${w.slug===curSlug?' class="cur"':''}><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${(jp&&w.jp)||sub(w)?`<small>${esc(jp&&w.jp?w.jp:sub(w))}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
  <div class="cols"><nav class="menu">${CATS.map(c=>`<button data-tab="${c}">${esc(t(c))}</button>`).join('')}
- <a href="${BASE}index.html#bowls" data-a="go">${esc(t('crystal bowls'))}</a><a href="${BASE}index.html#wavy" data-a="go">WAVY</a><a href="${BASE}index.html#about" data-a="go">${esc(t('about'))}</a><a href="${BASE}index.html#contact" data-a="go">${esc(t('contact'))}</a></nav>
+ <a href="${BASE}index.html#bowls" data-a="go">${esc(t('crystal bowls'))}</a><a href="${BASE}index.html#wavy" data-a="go">WAVY</a><a href="${BASE}index.html#bcwc" data-a="go">black cat white cat</a><a href="${BASE}index.html#about" data-a="go">${esc(t('about'))}</a><a href="${BASE}index.html#contact" data-a="go">${esc(t('contact'))}</a></nav>
  <div class="sub">${CATS.map(col).join('')}</div><div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
  <div class="bot micro"><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
  pv=el.querySelector('#ixp');pick(tab);
