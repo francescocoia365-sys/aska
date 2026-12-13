@@ -162,3 +162,11 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   da 0,45 in su (`BASS_FROM`); anche i tuning fork scelgono fra le note dell'accordo. Se tutto tace il giro si
   dimentica tre volte piu' in fretta di come e' arrivato. I nomi degli accordi non stanno scritti sulla pagina.
   Prove: /tmp `notes1.js` (100 s, le note si spostano), `harm1.js` (eta' forzata: 90 note su 90 sull'accordo).
+- 13.12.2026, suono (Francesco: "a volte un po' harsh, un po' boomy, tutto un po' piu' clear, piu' suoni naturali dei
+  sample"). Misura prima, tutto acceso: sotto 250 Hz c'era la stessa energia che fra 250 e 1000 Hz. Fatto:
+  pietra bassa da 2,1 a 1,7 (`LEVEL`), passa alto a 45 Hz e shelf -2,5 dB sotto 170 Hz sull'uscita, stanza piu'
+  corta e leggera (`impulse(6, 4.6)`, ritorno 0,5, mandate 0,4 e 0,2 per la bassa, taglio a 340 Hz), echi piu' bassi
+  e tagliati a 420 Hz: i bassi scendono di circa 4 dB, il resto resta. Campioni piu' naturali: nessuna nota oltre
+  circa un'ottava sopra la registrazione (`TOP` 2,1), meno ondeggiamento d'intonazione (da 8-12 a 4-6 cent), le note
+  suonate piu' in alto sono piu' piano. Niente note a un semitono da una che sta ancora suonando (`ringing`,
+  `clash`: fa su mi, si su do battevano). Prove: /tmp `harsh1.js` (spettro e picco all'uscita). Non ascoltato.

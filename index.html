@@ -872,7 +872,7 @@ void main() {
   // end so it never turns to mud) and into two long tape echoes that answer each other left and
   // right, Music for Airports fashion. At the end a low cut, a gentle compressor that holds many
   // loops together without pumping, and a limiter so nothing can clip.
-  const LEVEL = [2.1, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
+  const LEVEL = [1.7, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
   let room = null, echo = null;
   function prepare() {
     if (ctx) return;
@@ -885,27 +885,28 @@ void main() {
 
     // the end of the chain
     master = gain(1);
-    const lowcut = filt('highpass', 32);
+    const lowcut = filt('highpass', 45);
+    const lean_ = ctx.createBiquadFilter(); lean_.type = 'lowshelf'; lean_.frequency.value = 170; lean_.gain.value = -2.5;   // less boom: the lows a little lighter
     const glue = ctx.createDynamicsCompressor();
     glue.threshold.value = -20; glue.knee.value = 14; glue.ratio.value = 2; glue.attack.value = 0.06; glue.release.value = 0.7;
     const trim = gain(0.72);                                            // the compressor adds its own make-up gain
     out = ctx.createDynamicsCompressor();                               // the limiter; the recorder listens here
     out.threshold.value = -2.5; out.knee.value = 0; out.ratio.value = 20; out.attack.value = 0.002; out.release.value = 0.16;
-    master.connect(lowcut); lowcut.connect(glue); glue.connect(trim); trim.connect(out); out.connect(ctx.destination);
+    master.connect(lowcut); lowcut.connect(lean_); lean_.connect(glue); glue.connect(trim); trim.connect(out); out.connect(ctx.destination);
 
     // the room
     room = gain(1);
     const pre = ctx.createDelay(0.2); pre.delayTime.value = 0.028;
-    const verb = ctx.createConvolver(); verb.buffer = impulse(7.5, 6.2);
-    const roomOut = gain(0.62);
-    link(room, pre, filt('highpass', 190), verb, filt('lowpass', 6800), roomOut, master);
+    const verb = ctx.createConvolver(); verb.buffer = impulse(6, 4.6);           // a shorter, lighter room: the bowls themselves come first
+    const roomOut = gain(0.5);
+    link(room, pre, filt('highpass', 340), verb, filt('lowpass', 6800), roomOut, master);
     wet = room;
 
     // the two echoes: 1.9 s on the left answers 2.7 s on the right, each time darker and fainter
     echo = gain(1);
     const dl = ctx.createDelay(4), dr = ctx.createDelay(4); dl.delayTime.value = 1.9; dr.delayTime.value = 2.7;
-    const fl = gain(0.36), fr = gain(0.36), echoOut = gain(0.5);
-    link(echo, filt('highpass', 260), dl);
+    const fl = gain(0.36), fr = gain(0.36), echoOut = gain(0.4);
+    link(echo, filt('highpass', 420), dl);
     link(dl, filt('lowpass', 2600), fl, dr);
     link(dr, filt('lowpass', 2600), fr, dl);
     const side = (node, where) => {
@@ -924,7 +925,7 @@ void main() {
       return p;
     };
     STONES.forEach((b, i) => {
-      b.panner = strip(0.5, i ? 0.3 : 0.12);          // the low bowl hardly goes to the echoes
+      b.panner = strip(i ? 0.4 : 0.2, i ? 0.3 : 0.1);  // the low bowl hardly goes to the room and the echoes: that is where the boom was
       place(b.panner, b.wx, b.wz);
       b.bus = gain(1.6 * LEVEL[i]); b.bus.connect(b.panner);
       b.an = ctx.createAnalyser(); b.an.fftSize = 8192; b.bus.connect(b.an);
@@ -1007,6 +1008,7 @@ void main() {
   // (C D E G A), two rungs away at most, and is drawn back home now and then. The big low stone keeps its
   // note: it is the ground the others move over, and low notes that move turn to mud.
   const PENTA = [0, 2, 4, 7, 9], rung = i => 12 * Math.floor(i / 5) + PENTA[((i % 5) + 5) % 5];
+  const TOP = 2.1;                                          // no swell is played more than about an octave above its recording: higher than that a bowl stops sounding like one
   const WANDER_AFTER = 25;                                  // seconds a stone has been on before its notes start to move
   function drift(b, d) {                                    // semitones from the stone's note to d rungs of the pentatonic away
     if (!d) return 0;
@@ -1014,7 +1016,7 @@ void main() {
     let i = Math.floor(here / 12) * 5 - 1, best = i;
     for (let j = i; j < i + 8; j++) if (Math.abs(rung(j) - here) < Math.abs(rung(best) - here)) best = j;
     const semis = rung(best + d) - here, rate = (b.rate || 1) * Math.pow(2, ((b.semi || 0) + semis) / 12);
-    return rate > 2.4 || rate < 0.66 ? 0 : semis;           // out of the range where a bowl sounds well: stay home
+    return rate > TOP || rate < 0.66 ? 0 : semis;           // out of the range where a bowl sounds well: stay home
   }
   function wander(b) {
     if (b.i === 0 || !b.pat || !b.pat.length) return;
@@ -1043,6 +1045,10 @@ void main() {
     if (HARM.age === 0) HARM.t0 = null;
     HARM.follow = Math.max(0, Math.min(1, (HARM.age - HARM_AFTER) / HARM_RAMP)) * HARM_MOST;
   }
+  // What is sounding now, by pitch class, so that a new note never lands a semitone from one that is still
+  // ringing (F on a held E, B on a held C): two bowls that close beat against each other and sound harsh.
+  let ringing = [];
+  const clash = (semi, t) => ringing.some(r => r.until > t && [1, 11].includes(mod12(r.pc - semi)));
   // semitones to add to a swell so that it lands on the chord of the moment (0 = it keeps its own note)
   function lean(b, d, t) {
     const f = HARM.follow;
@@ -1058,7 +1064,7 @@ void main() {
     const own = (b.rate || 1) * Math.pow(2, ((b.semi || 0) + d) / 12), s = rnd() < 0.5 ? 1 : -1;
     for (const o of [s, -s, 2 * s, -2 * s]) {
       const r = own * Math.pow(2, o / 12);
-      if (ch.pc.includes(mod12(here + o)) && r <= 2.4 && r >= 0.66) return o;
+      if (ch.pc.includes(mod12(here + o)) && r <= TOP && r >= 0.66 && !clash(here + o, t)) return o;
     }
     return 0;
   }
@@ -1077,18 +1083,20 @@ void main() {
     const L = LOOPS[b.i], d = drift(b, e.d || 0), h = lean(b, d, t), own = (b.rate || 1) * Math.pow(2, ((b.semi || 0) + d + h) / 12);
     let up = canUp(b) ? e.up || 0 : 0;
     if (up === 2 && h) up = 1;                             // on a chord note the second voice is the octave: a fifth above could fall outside the key
-    if (own * ABOVE[up] > 2.45) up = 0;
+    if (own * ABOVE[up] > TOP) up = 0;
     const rate = own * ABOVE[up];
     b.says = d + h;                                        // (for the tests: how far from its own note the stone last played)
+    { const k = DEGREE[b.note] + (b.steps || 0), o = Math.floor(k / 6);
+      ringing = ringing.filter(r => r.until > t); ringing.push({ pc: mod12(o * 12 + SCALE[k - o * 6] + d + h + (up === 2 ? 7 : 0)), until: t + L.dur * 1.3 }); }
     const src = ctx.createBufferSource();
     src.buffer = b.bufs[b.take++ % b.bufs.length];
     src.playbackRate.value = rate;
     if (src.detune) {                                   // a little tape wow: every swell drifts a few cents on its own
-      src.detune.setValueAtTime((rnd() - 0.5) * 8, t);
-      src.detune.linearRampToValueAtTime((rnd() - 0.5) * 12, t + L.dur * 1.5);
+      src.detune.setValueAtTime((rnd() - 0.5) * 4, t);
+      src.detune.linearRampToValueAtTime((rnd() - 0.5) * 6, t + L.dur * 1.5);
     }
     const len = L.dur * (e.up ? 0.75 : 1), att = quick ? 0.35 : Math.min(2.2, len * 0.28);
-    const vel = e.vel * (e.up ? 0.6 : 1);
+    const vel = e.vel * (up ? 0.6 : 1) * Math.pow(Math.min(1, 1.25 / rate), 0.6);   // the higher a swell is played, the softer: high pure notes are the ones that turn harsh
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel, t + att);
