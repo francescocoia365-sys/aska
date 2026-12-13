@@ -149,3 +149,16 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   in `GUIDE`, `t2` / `s2` se non c'e' ancora niente da condividere). Il passo dello spostamento dice, con le parole
   di Francesco, "move the stones / to rearrange the sounds." Restano mano, cerchio, pallini, freccia e croce.
   Tuning fork: volume a 0,7 (`FORK_VOL`, circa 3 dB in meno) e gocce piu' rade (una ogni 1,9-4,6 s, prima 1,4-3,3).
+- 13.12.2026, sera. Guida: restano titolo e riga sotto (Francesco ha provato "solo la scritta principale", poi
+  "mantieni il sub text"); il secondo passo dice che la sabbia mostra la cimatica delle frequenze del suono
+  ("the sand shows the cymatics of the sound frequencies."); ultimo passo "share your garden".
+  Suono, chiesto da Francesco: (1) le note si evolvono da sole anche a pietre ferme: dopo `WANDER_AFTER` 25 s una
+  pietra accesa cambia piu' spesso e ogni tanto una sua nota sale o scende di un gradino della pentatonica, al
+  massimo due (`wander`, `drift`, campo `d` di ogni nota del loop); la pietra grande bassa tiene la sua nota.
+  (2) Dopo `HARM_AFTER` 70 s di musica il giardino comincia, pianissimo, a seguire il giro di otto accordi che
+  Francesco usa in residuo e sul suo sito ("Inverno a Giava": Fmaj7 G6 Em7 Am9 Dm9 G7sus4 Cmaj7/E A7sus4, `CHORDS`,
+  un accordo ogni `CHORD_SEC` 22 s): ogni nota che parte puo' posarsi sulla nota dell'accordo piu' vicina (`lean`),
+  con probabilita' che sale da 0 a 0,9 in `HARM_RAMP` 240 s; la pietra bassa prende il basso dell'accordo solo
+  da 0,45 in su (`BASS_FROM`); anche i tuning fork scelgono fra le note dell'accordo. Se tutto tace il giro si
+  dimentica tre volte piu' in fretta di come e' arrivato. I nomi degli accordi non stanno scritti sulla pagina.
+  Prove: /tmp `notes1.js` (100 s, le note si spostano), `harm1.js` (eta' forzata: 90 note su 90 sull'accordo).
