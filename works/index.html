@@ -113,11 +113,9 @@ function draw(){
  // l'app di aska: WAVY, con il rimando al download
  const AS='https://apps.apple.com/app/wavy-deep-listening/id6749898891';
  html+=`<div class="sec" id="s-wavy"><span class="k" aria-hidden="true">波</span><h2>wavy</h2><div class="micro">${jp?'アプリ':'the app'} · ios</div></div>
- <div class="wt"><p>${jp?'松宮あすかによるサウンドアプリ。クリスタルボウルやチベットのアンティークボウルの録音が、繰り返すことなく変化し続けます。':'Deep listening, by aska matsumiya. Her own recordings of crystal bowls, antique tibetan bowls, gongs and ocean drums, moved by a generative engine so the sound never repeats.'}</p>
- <ul><li>yoru <span>— sleep</span></li><li>komorebi <span>— calm</span></li><li>shinrin <span>— elevate</span></li><li>yūgen <span>— flow</span></li></ul>
- <a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'App Storeでダウンロード':'download on the app store'} ↗</a><span class="micro"><a href="https://bewavy.app/" target="_blank" rel="noopener">bewavy.app ↗</a></span></div>
- ${[['yoru','sleep'],['komorebi','calm'],['shinrin','elevate'],['yugen','flow'],['space','move each sound around you']].map((x,i)=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]==='yugen'?'yūgen':x[0]==='space'?'spatial':x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
- <div class="wv wide"><div class="ph"><img src="wavy/bowls-tibetan.jpg" alt="antique tibetan bowls" loading="lazy" decoding="async" width="1024" height="683"></div><div class="cap micro"><span>antique tibetan bowls, 200 to 500 years old<br><span class="m">courtesy of wavy</span></span></div></div>`;
+ <div class="wt"><p>${jp?'松宮あすかによるディープリスニングのアプリ。':'Deep listening, by aska matsumiya. Real bowls, gongs and ocean drums in a sound that never repeats.'}</p>
+ <p style="margin-top:22px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'App Storeでダウンロード':'download on the app store'} ↗</a></p></div>
+ ${[['yoru','sleep'],['komorebi','calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}`;
  html+=`<div class="sec" id="s-about"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
  <div class="wv"><div class="ph sq" style="border-radius:3px"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><div class="cap micro"><span>aska matsumiya<br><span class="m">photo by cara stricker</span></span></div></div>
  <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div>`;
