@@ -209,6 +209,7 @@ uniform sampler2D uW;     // how loud each stone has been, most recent first: on
 uniform vec4 uO;          // ocean drum: x, y, radius, how loud
 uniform float uOt;
 uniform vec4 uOk;         // the water: its colour, and how bright its crests are        // how far its beads have rolled
+uniform vec3 uVw;         // the waves in this view: how much longer, how much slower, how much shallower (1, 1, 1 on the page; calmer in the upright view for the video)
 uniform float uFlip;      // 1 in the upright view for the video: the lake comes in from the bottom, so it is laid the other way
 uniform vec4 uC;          // rain chain: x, y of the basin, its radius, raining
 uniform vec4 uR;          // ages of the last three ripples in the basin (s), where the drop is on the chain (0..1)       // stepping stones: x, y, size, turn
@@ -261,13 +262,13 @@ float field(vec2 p, out float moss, out float shake, out float swell) {
       // the touch itself: one quick ring leaves the stone at once, before the sound has grown
       float tp = uD[i].x;
       if (tp >= 0. && tp < 1.3) {
-        float e = (d - tp * 230. * uScale) / (11. * uScale);
+        float e = (d - tp * 230. * uScale * uVw.y) / (11. * uScale * uVw.x);
         waves += exp(-e * e) * (1. - tp / 1.3) * (1. - tp / 1.3) * .6;
       }
       if (d < reach) {
         float row = (float(i) + .5) / 8.;
-        float a = uD[i].z * past(d / (2. * uScale), row) / sqrt(1. + d / (80. * uScale)) * (1. - smoothstep(.7 * reach, reach, d));
-        float w = sin(TAU * (d / uL[i].w - uF[i]));
+        float a = uD[i].z * past(d / (2. * uScale * uVw.y), row) / sqrt(1. + d / (80. * uScale)) * (1. - smoothstep(.7 * reach, reach, d));
+        float w = sin(TAU * (d / (uL[i].w * uVw.x) - uF[i]));
         waves += w * a;
         own += w * w * a * a;
         wake += a;
@@ -275,6 +276,7 @@ float field(vec2 p, out float moss, out float shake, out float swell) {
       }
     }
   }
+  waves *= uVw.z; own *= uVw.z * uVw.z;
   swell = waves;
   wake = clamp(wake * 1.6, 0., 1.);
   float rl = .5 + .5 * cos(TAU * uLine);
@@ -1161,7 +1163,7 @@ void main() {
     g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
     waveSetup(g);
     const u = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uSand2', 'uLine', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk', 'uFlip', 'uF', 'uK']) u[n] = g.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uSand2', 'uLine', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk', 'uFlip', 'uF', 'uK', 'uVw']) u[n] = g.getUniformLocation(prog, n);
     return u;
   }
   function setup() { U = build(gl); }
@@ -1194,7 +1196,7 @@ void main() {
   let prev = performance.now();
 
   function paint(g, u, now, w, h, k, stones, ox, oy, cx, cy, flip) {
-    g.uniform1i(u.uW, 0); g.uniform1fv(u.uF, Fu); g.uniform4fv(u.uK, Ku);
+    g.uniform1i(u.uW, 0); g.uniform1fv(u.uF, flip ? UP.F : Fu); g.uniform3fv(u.uVw, flip ? UP.calm : STEADY); g.uniform4fv(u.uK, Ku);
     g.uniform4f(u.uO, ox, oy, ocean.R, ocean.level); g.uniform1f(u.uOt, ocean.roll); g.uniform4fv(u.uOk, look.water && !lakeAsked ? look.water : WATER);
     g.uniform2f(u.uRes, w, h); g.uniform1f(u.uFlip, flip);
     g.uniform1f(u.uDpr, k); g.uniform1f(u.uT, now / 1000 % 1000); g.uniform1f(u.uScale, scale);
@@ -1214,7 +1216,10 @@ void main() {
   // bottom. Every stone is in it, the rain chain still hangs from the top, the water comes in from
   // below. Not made on a phone held upright (there the page itself is already that picture), and
   // not drawn when nobody is filming, so it costs nothing then.
-  const UP = { c: null, g: null, u: null, w: 0, h: 0, k: 1, S: new Float32Array(32) };
+  // In the video the picture is small and is watched, not played: there the waves are longer, slower
+  // and shallower than on the page (Francesco, 13.12.2026: 'too fast, too wild, it does not relax me').
+  const STEADY = [1, 1, 1];
+  const UP = { c: null, g: null, u: null, w: 0, h: 0, k: 1, S: new Float32Array(32), F: new Float32Array(8), calm: [1.7, 0.5, 0.7] };
   let upAt = 0;
   const upX = y => UP.w / 2 + (y - 0.45 * H) * 1.1 * UP.w / H;        // the band the stones live in (10 to 80 % of the height), centred
   const upY = x => UP.h / 2 + (x - W / 2) * UP.h / W * 0.9;
@@ -1284,6 +1289,7 @@ void main() {
       // its waves: their length follows the note (gliding when the note changes), and they walk out at SPEED
       const wl = waveLen(b); b.lam = b.lam ? b.lam + (wl - b.lam) * fr : wl;
       b.ph = ((b.ph || 0) + dt * SPEED * scale / b.lam) % 1; Fu[i] = b.ph;
+      UP.F[i] = b.ph2 = ((b.ph2 || 0) + dt * SPEED * scale * UP.calm[1] / (b.lam * UP.calm[0])) % 1;
       Lu.set([b.seed, b.tone, 0, b.lam], i * 4);
     });
     // The colours in the paper follow how much is playing (stones, rain, sea), each at its own slow
