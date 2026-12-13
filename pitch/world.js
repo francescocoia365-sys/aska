@@ -319,7 +319,8 @@
       for (const o of stones()) if (o.held && !(now < ringClock[o.i])) { rings.push({ x: o.x, z: o.z, r0: o.r * 0.9, grow: rnd(1.6, 2.6), t: now, life: rnd(3.5, 5) }); ringClock[o.i] = now + rnd(1.4, 2.4); }
     }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
-    const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0);
+    try { const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0); }
+    catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }   // one bad frame must not stop the model
   }
 
   // ---------------------------------------------------------------- touching the model
