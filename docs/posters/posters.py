@@ -21,7 +21,6 @@ ITEMS=[
  (27,'rainbow-project',.5,.5,None,'rainbow\nproject','','2009',(.3,0,.51,.47)),
  (28,'music-as-furniture',.5,.5,None,'music as\nfurniture','','ambient',(.115,.1,.6,.87)),
  (29,'claire-tabouret',.33,.5,None,'claire\ntabouret','light past blue','with alex somers',None),
- (31,'that-one-day',.8,.5,None,'that one day','','',(0,.13,1,.87)),
 ]
 LOGO={'zeiss':(.26,.2),'chloe':(.46,.14),'audi':(.42,.14),'porsche':(.6,.1),'chanel':(.56,.1),'hermes':(.4,.24),'maxmara':(.6,.1)}
 def spaced(d,cx,y,text,font,fill,track):
