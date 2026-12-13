@@ -108,3 +108,10 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   blu di `uW`). Rilievo trattenuto nel look Latte (`PAPER`: goffratura, niente luci ne' tagli). Ogni anello porta il
   pigmento della sua pietra, che allontanandosi vira al giallo (`ink`, `INK`, `YELLOW`), e cresce col tempo di suono;
   piu' tardi arrivano poche strisce gialle nello sfondo (`uYel`, 45 s).
+- 13.12.2026 (colori solo nello sfondo), Francesco: "gli anelli devono essere neutri, non deve provenire nessun colore
+  dall'anello"; lo sfondo ha colori che appaiono piano piano piu' cose si accendono: il gradiente viola che c'e' gia',
+  poi un gradiente giallo, e dopo un po' il gradiente viene mosso dalle forme d'onda. Fatto: tolti pigmento negli
+  anelli e colori per pietra (`tintOf`, `ink`, `b.tint`). `uK` = (viola, giallo, rosa, piega), ognuno lento (18, 30,
+  40, 50 s; via in 30 s), guidati da quante cose suonano (pietre + pioggia + mare): viola dalla prima, giallo dalla
+  seconda (pieno a quattro), rosa da quattro in su, e le onde spostano il velo su e giu' (`wv`, 38 px al massimo).
+  Forza generale `TINT` .55.
