@@ -5,9 +5,13 @@ Salvataggio del giardino come video per Instagram (storie, reel).
 - Contratto del giardino: `askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw }`
   (canvas WebGL con `preserveDrawingBuffer: true`; `out` = ultimo nodo prima di `ctx.destination`;
   `ctx` e `out` possono arrivare dopo il primo tocco; con `alwaysDraw` il giardino disegna ogni frame).
-- Cosa fa: parola "record" in basso a destra (dopo il primo tocco), tela 1080x1920 che segue piano la mano,
-  dissolvenza in entrata e in uscita, "aska matsumiya / askamusic.com" in fondo, massimo 15 s;
-  poi anteprima con share (Web Share, su iPhone porta a Instagram / Salva video), save video, record again.
+- Cosa fa (dalla richiesta di Francesco del 13.12: niente "record"): registra da solo dal primo suono;
+  la parola "export" (classe .arec) compare col primo suono e salva quello che si e' appena suonato.
+  Due registrazioni sfalsate di mezzo giro (giro = 60 s, opzione `seconds`): il video dura fra 30 e 60 s,
+  o tutto se si e' suonato meno. Nei silenzi (sotto -62 dB per 2,5 s) le registrazioni vanno in pausa.
+  Tela 1080x1920 che segue piano la mano, dissolvenza all'inizio e alla fine, "aska matsumiya / askamusic.com" in fondo;
+  poi anteprima con share (Web Share, su iPhone porta a Instagram / Salva video), save video, close.
+- Prova: `prova.html?s=8` (giro di 8 s).
 - Formato: mp4 H.264 + AAC su Safari e Chrome; Firefox solo webm.
 - `prova.html`: giardino finto WebGL con lo stesso contratto, per provare il modulo da solo.
 - Verificato sul giardino vero (giardino/, Chromium senza schermo): 15 s registrati, mp4 1080x1920 H.264, audio delle pietre presente (-24 dB medi, Opus in quel Chromium); anteprima in anteprima-giardino.png.

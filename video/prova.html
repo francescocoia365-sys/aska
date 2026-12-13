@@ -31,5 +31,5 @@ cv.addEventListener('pointerdown',e=>{
  const d=devicePixelRatio||1;hits.set([e.clientX*d,(innerHeight-e.clientY)*d,performance.now()/1000,0],(hi++%8)*4);last=performance.now()/1000;bowl(e.clientX/innerWidth)});
 </script>
 <script src="registra.js"></script>
-<script>window.rec=AskaRec.attach(window.askaGarden);</script>
+<script>window.rec=AskaRec.attach(window.askaGarden,{seconds:+(new URLSearchParams(location.search).get("s")||60)});</script>
 </body></html>
