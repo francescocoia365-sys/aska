@@ -152,19 +152,22 @@ precision highp float;
 #define G 4
 #define TAU 6.2831853
 #define TINT .38
+#define PAPER 11.
+#define INK 1.6
 uniform vec2 uRes;        // css px
 uniform float uDpr, uT, uScale, uLam;
 uniform vec4 uS[N];       // x, y, stone radius, group
 uniform vec4 uD[N];       // how far its sound has travelled, how loud, how stirred, pressed
-uniform vec4 uL[N];       // shape seed, tone, how much of its colour the sand has taken (slow), -
+uniform vec4 uL[N];       // shape seed, tone, how much of its colour the sand has taken (slow), the length of its waves in the sand (px)
+uniform float uF[N];      // where its waves are in their cycle (0..1): they leave the stone at a steady pace
+uniform float uYel;       // the second colour, a pale yellow that comes later and belongs to no stone (slow)
 uniform vec4 uG[G];       // width of the raked rings
 uniform vec4 uV;          // look: straight lines, rings at rest, grain, flat (paper)
 uniform vec3 uSand, uStone;
 uniform vec3 uSand2, uLine;   // the sand at the bottom of the page (it fades to it), the colour of the rain chain
 uniform vec4 uE;          // garden elements: moss, stepping stones, shade of a tree, the milk and lilac veil of the latte look
 uniform vec4 uP[5];
-uniform sampler2D uW;     // the sound of each stone right now: one row per stone, 512 samples of its waveform
-uniform float uWk;        // samples of that waveform per pixel of sand
+uniform sampler2D uW;     // how loud each stone has been, most recent first: one row per stone (blue channel)
 uniform vec4 uO;          // ocean drum: x, y, radius, how loud
 uniform float uOt;
 uniform vec4 uOk;         // the water: its colour, and how bright its crests are        // how far its beads have rolled
@@ -185,13 +188,6 @@ float smin(float a, float b, float k) {
 
 // Height of the sand. Flat, or raked, depending on the look; a sound draws
 // rings around its stone and sends ripples out through the sand.
-// The waveform of stone i, x samples from its start (16 bit, two channels).
-float wave(float x, float row) {
-  float i = floor(x), f = x - i;
-  vec2 a = texture2D(uW, vec2((i + .5) / 512., row)).rg, b = texture2D(uW, vec2((i + 1.5) / 512., row)).rg;
-  return mix(a.r * 65280. + a.g * 255., b.r * 65280. + b.g * 255., f) / 32767.5 - 1.;
-}
-
 // How loud stone i was when the wave now x steps away left it (blue channel).
 float past(float x, float row) {
   float i = floor(x), f = x - i;
@@ -206,13 +202,15 @@ vec3 tintOf(int i) {
   if (i == 3) return vec3(.935, .99, .935);  // sage
   if (i == 4) return vec3(.915, .965, 1.);   // sky
   if (i == 5) return vec3(.955, .915, 1.);   // lilac
-  if (i == 6) return vec3(1., .975, .87);    // gold
+  if (i == 6) return vec3(.925, .935, 1.);   // periwinkle
   return vec3(.915, .99, .975);              // water green
 }
 
 float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
 
-float field(vec2 p, out float moss, out float shake) {
+const vec3 YELLOW = vec3(1., .968, .85);
+
+float field(vec2 p, out float moss, out float shake, out vec3 ink) {
   float bestK = 1e5, bestD = 1e5;
   moss = 1e5;
   for (int g = 0; g < G; g++) {
@@ -228,31 +226,31 @@ float field(vec2 p, out float moss, out float shake) {
   float uLine = (p.y + 3.) / uLam + wob;
   float uRing = max(bestD, 0.) / uLam + wob * .3;
 
-  // What the sand does with a sound: the waveform itself, as it is at this
-  // moment, laid out from the stone outwards. Low notes make long waves,
-  // high notes short ones, and the waves of two stones simply add up, so
-  // where they meet they cross and cancel the way real waves do.
-  shake = 0.; float wake = 0., waves = 0., own = 0.;
+  // What the sand does with a sound: soft rings that leave the stone at a steady pace, as long as
+  // its note is low (a low bowl makes wide waves, a high one close ones) and as deep as the bowl
+  // was loud when they left. The waves of two stones simply add up, so where they meet they cross
+  // and cancel the way real waves do. Each ring also carries a little of its stone's pigment,
+  // which turns to pale yellow as it travels: that is how the music colours the paper.
+  shake = 0.; ink = vec3(0.); float wake = 0., waves = 0., own = 0.;
+  float reach = 420. * uScale;
   for (int i = 0; i < N; i++) {
     if (uD[i].z > .002) {
       float d = max(length(p - uS[i].xy) - uS[i].z, 0.);
       // the touch itself: one quick ring leaves the stone at once, before the sound has grown
       float tp = uD[i].x;
       if (tp >= 0. && tp < 1.3) {
-        float e = (d - tp * 230. * uScale) / (8. * uScale);
-        waves += exp(-e * e) * (1. - tp / 1.3) * (1. - tp / 1.3) * .8;
+        float e = (d - tp * 230. * uScale) / (11. * uScale);
+        waves += exp(-e * e) * (1. - tp / 1.3) * (1. - tp / 1.3) * .6;
       }
-      float x = d * uWk;
-      if (x < 509.) {
-        // each ring carries the loudness the bowl had when it left the stone, and thins out as it widens
+      if (d < reach) {
         float row = (float(i) + .5) / 8.;
-        float a = uD[i].z * past(min(d / (2. * uScale), 509.), row) / sqrt(1. + d / (80. * uScale))
-                * (1. - smoothstep(380., 509., x));
-        float w = wave(x, row);
+        float a = uD[i].z * past(d / (2. * uScale), row) / sqrt(1. + d / (80. * uScale)) * (1. - smoothstep(.7 * reach, reach, d));
+        float w = sin(TAU * (d / uL[i].w - uF[i]));
         waves += w * a;
         own += w * w * a * a;
         wake += a;
         shake += abs(w) * a;
+        ink += (vec3(1.) - mix(tintOf(i), YELLOW, smoothstep(.12, .75, d / reach))) * a * (.5 + .5 * w) * (.4 + .6 * uL[i].z);
       }
     }
   }
@@ -264,7 +262,7 @@ float field(vec2 p, out float moss, out float shake) {
   // where the waves of two stones cross, the sand piles up into a lattice of
   // small peaks and hollows: the part of the sum that belongs to neither alone
   float cross_ = waves * waves - own;
-  h += waves * .85 + cross_ * 1.6;
+  h += waves * .7 + cross_ * 1.1;
   return mix(.5, h, smoothstep(0., 4. * uScale, bestD));
 }
 
@@ -275,12 +273,13 @@ void main() {
   vec3 Hh = normalize(L + vec3(0., 0., 1.));
 
   float sh, s1, mz, m1;
-  float h0 = field(p, mz, sh);
+  vec3 ink, i1;
+  float h0 = field(p, mz, sh, ink);
 #ifdef DERIV
   float hx = dFdx(h0) * uDpr, hy = -dFdy(h0) * uDpr;
 #else
-  float hx = field(p + vec2(1., 0.), m1, s1) - h0;
-  float hy = field(p + vec2(0., 1.), m1, s1) - h0;
+  float hx = field(p + vec2(1., 0.), m1, s1, i1) - h0;
+  float hy = field(p + vec2(0., 1.), m1, s1, i1) - h0;
 #endif
   sh = clamp(sh, 0., 1.);
 
@@ -293,7 +292,11 @@ void main() {
   vec3 n = normalize(vec3(-hx * relief + (g - .5) * grain, -hy * relief + (gy - .5) * grain, 1.));
   float lit = clamp(dot(n, L) / L.z, 0., 2.);
   vec3 sand = mix(uSand, uSand2, smoothstep(.5, 1., p.y / uRes.y));
-  vec3 col = sand * (.64 + .36 * lit);
+  float tone = .36 * (lit - 1.);
+  // latte: paper, not a rendering. The relief is only a soft blind embossing: its light and its
+  // shade are held back, so nothing shines and nothing cuts.
+  if (uE.w > 0.) tone = tone / (1. + abs(tone) * PAPER);
+  vec3 col = sand * (1. + tone);
   col *= mix(1., g > .987 ? .86 : 1., uV.z);
   col *= .985 + .03 * noise(p * .004);
   // latte: a very faint veil of long horizontal streaks, lilac with a breath of gold, as if the
@@ -322,6 +325,10 @@ void main() {
     }
     // many stones together do not add up to more colour, they share it
     col *= vec3(1.) - TINT * stain / max(1., sum);
+    // later a second colour comes, always the same pale yellow, in a few streaks of its own
+    if (uYel > .003) col *= vec3(1.) - TINT * (vec3(1.) - YELLOW) * uYel * smoothstep(.45, .85, noise(vec2(p.x * .0009, p.y * .0075) / uScale + 91.));
+    // and the pigment the rings are carrying right now
+    col *= vec3(1.) - INK * ink;
   }
 
   // stepping stones: flat, pale, set into the sand
@@ -1140,12 +1147,13 @@ void main() {
     g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
     waveSetup(g);
     const u = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uSand2', 'uLine', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk', 'uKo', 'uFlip']) u[n] = g.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uSand2', 'uLine', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk', 'uKo', 'uFlip', 'uF', 'uYel']) u[n] = g.getUniformLocation(prog, n);
     return u;
   }
   function setup() { U = build(gl); }
 
-  const S = new Float32Array(32), D = new Float32Array(32), Lu = new Float32Array(32), Gu = new Float32Array(16);
+  const S = new Float32Array(32), D = new Float32Array(32), Lu = new Float32Array(32), Gu = new Float32Array(16), Fu = new Float32Array(8);
+  let yellow = 0;
   const scope = new Float32Array(8192);
   // The waveform of every stone, for the sand: 512 points each, one row per stone.
   const WPX = 0.8;                                      // pixels of sand per point: middle C makes waves about 28 px long
@@ -1155,47 +1163,24 @@ void main() {
     for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 512, 8, 0, g.RGBA, g.UNSIGNED_BYTE, wavePix);
   }
-  // Lay the last 2048 samples of a stone out along its row. The start is
-  // locked to a rising zero crossing, so the picture stands still instead of
-  // flickering, and then let slip so the waves walk slowly outwards.
-  const start0 = (c0, period, slip) => Math.min(2040, Math.round(c0 + period * (1 - slip)));
+  // How loud each stone has been, thirty times a second, newest first: the rings in the sand read
+  // it as they travel, so each carries the loudness the bowl had when it left the stone.
   const PITCH = { L: 129, C: 258, D: 288.5, E: 325.8, G: 382, A: 432.8 };      // the bowls as they are tuned (A = 432.8)
+  // the length of a stone's waves in the sand: middle C about 38 px, the low bowl 58, the highest 22
+  const waveLen = b => 38 * scale * Math.pow(258 / (PITCH[b.note] * (b.rate || 1) * Math.pow(2, (b.semi || 0) / 12)), 0.6);
   function waveRow(b, i) {
-    const step = b.note === 'L' ? 8 : 4;       // the low bowl is drawn at half its length, or its waves would be too flat to see
-    let c0 = -1, c1 = -1, n = 0, prev = 0, lp = 0;
-    for (let k = 0; k < 2040; k++) {
-      lp += (scope[k] - lp) * 0.2;
-      if (prev <= 0 && lp > 0 && k > 4) { if (c0 < 0) c0 = k; c1 = k; n++; }
-      prev = lp;
-    }
-    let period = n > 1 ? (c1 - c0) / (n - 1) : 200;
-    // nothing to hear yet (the bowl is still swelling in, or the phone's sound is waking): draw its note
-    let quiet = 0; for (let k = 0; k < 2048; k += 16) quiet = Math.max(quiet, Math.abs(scope[k]));
-    if (quiet < 0.012) {
-      period = ctx.sampleRate / (PITCH[b.note] * (b.rate || 1));
-      const amp = 0.012 - quiet;
-      for (let k = 0; k < 8192; k++) scope[k] += amp * Math.sin(k / period * 6.2832);
-      c0 = 0;
-    }
-    if (c0 < 0) c0 = 0;
-    b.slip = ((b.slip || 0) + lastDt * SPEED / (period / step * WPX)) % 1;     // the waves leave the stone at SPEED
-    let pk = 0.02; for (let k = start0(c0, period, b.slip), e = k + 512 * step; k < e; k += 4) pk = Math.max(pk, Math.abs(scope[k]));
     b.since = (b.since || 0) + lastDt;
-    while (b.since >= 1 / 30) { b.since -= 1 / 30; b.hist.copyWithin(1, 0); const lv = reduced ? 0 : b.energy; b.env = (b.env || 0) + (lv - (b.env || 0)) * (lv > (b.env || 0) ? 0.45 : 0.12); b.hist[0] = b.env; }   // the finger is felt at once, before the bowl has swelled
-    const start = start0(c0, period, b.slip);
-    const o = i * 512 * 4;
-    for (let k = 0; k < 512; k++) {
-      const j = start + k * step;
-      const v = (scope[j] + scope[j + 1] + scope[j + 2] + scope[j + 3]) * 0.25 / pk;      // the shape; how loud is the blue channel
-      const q = Math.round((Math.max(-1, Math.min(1, v)) + 1) * 32767.5);
-      wavePix[o + k * 4] = q >> 8; wavePix[o + k * 4 + 1] = q & 255; wavePix[o + k * 4 + 2] = Math.round(b.hist[k] * 255);
-    }
+    if (b.since < 1 / 30) return false;
+    while (b.since >= 1 / 30) { b.since -= 1 / 30; b.hist.copyWithin(1, 0); const lv = reduced ? 0 : b.energy; b.env = (b.env || 0) + (lv - (b.env || 0)) * (lv > (b.env || 0) ? 0.3 : 0.1); b.hist[0] = b.env; }
+    const o = i * 512 * 4 + 2;
+    for (let k = 0; k < 512; k++) wavePix[o + k * 4] = Math.round(b.hist[k] * 255);
+    return true;
   }
   let lastDt = 0.016;
   let prev = performance.now();
 
   function paint(g, u, now, w, h, k, stones, ox, oy, cx, cy, flip) {
-    g.uniform1i(u.uW, 0); g.uniform1f(u.uWk, 1 / (WPX * scale));
+    g.uniform1i(u.uW, 0); g.uniform1fv(u.uF, Fu); g.uniform1f(u.uYel, yellow);
     g.uniform4f(u.uO, ox, oy, ocean.R, ocean.level); g.uniform1f(u.uOt, ocean.roll); g.uniform1f(u.uKo, ocean.tint); g.uniform4fv(u.uOk, look.water && !lakeAsked ? look.water : WATER);
     g.uniform2f(u.uRes, w, h); g.uniform1f(u.uFlip, flip);
     g.uniform1f(u.uDpr, k); g.uniform1f(u.uT, now / 1000 % 1000); g.uniform1f(u.uScale, scale);
@@ -1261,7 +1246,7 @@ void main() {
         let sum = 0;
         for (let k = 0; k < 4096; k += 4) sum += scope[k] * scope[k];
         b.energy = Math.max(b.energy, Math.min(1, Math.sqrt(sum / 1024) * 3.2));
-        if (b.depth > 0 || b.held) { waveRow(b, i); waveDirty = true; }
+        if ((b.depth > 0 || b.held) && waveRow(b, i)) waveDirty = true;
       }
       if (b.held) {
         b.depth += (1 - b.depth) * Math.min(1, dt * 9);
@@ -1285,8 +1270,15 @@ void main() {
       S.set([b.sx, b.sy, b.sr, b.g], i * 4);
       D.set([reduced || b.tapAt == null ? -1 : clock - b.tapAt, reduced ? 0 : b.energy, b.depth, b.press], i * 4);
       if (b.tapAt != null && clock - b.tapAt < 1.3) busy = true;
-      Lu.set([b.seed, b.tone, b.off ? 0 : b.tint, 0], i * 4);
+      // its waves: their length follows the note (gliding when the note changes), and they walk out at SPEED
+      const wl = waveLen(b); b.lam = b.lam ? b.lam + (wl - b.lam) * fr : wl;
+      b.ph = ((b.ph || 0) + dt * SPEED * scale / b.lam) % 1; Fu[i] = b.ph;
+      Lu.set([b.seed, b.tone, b.off ? 0 : b.tint, b.lam], i * 4);
     });
+    // the yellow comes when a few stones have been playing for a while, and leaves as slowly
+    { const want = Math.min(1, STONES.filter(b => b.held && !b.off).length / 3);
+      yellow += (want - yellow) * (1 - Math.exp(-dt / (want > yellow ? 45 : 35)));
+      if (!want && yellow < 0.02) yellow = 0; else if (!want) busy = true; }
     GROUPS.forEach((g, i) => Gu.set([g.rings * lam, 0, g.moss || 0, 0], i * 4));
 
     if (U && busy) {

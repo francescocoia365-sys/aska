@@ -100,3 +100,11 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   diagonale (`upX` / `upY`: quel che andava da sinistra a destra va dall'alto in basso), stesso stato, catena dall'alto,
   lago dal basso (`uFlip`). Si disegna solo mentre `alwaysDraw` e' vero, a 30 al secondo; e' `null` su telefono in
   verticale. `alwaysDraw` e' ora un get / set: accenderlo disegna subito la veduta.
+- 13.12.2026 (onde di carta), Francesco: le onde, soprattutto della pietra bassa, erano "troppo render 3D" e con glitch;
+  le vuole piu' smooth, "piu' carta"; un secondo colore, "sempre un giallo" delicatissimo; le onde che piano piano
+  alterano i colori dello sfondo. Fatto: le onde non sono piu' la forma d'onda letta dall'analizzatore (era lei a
+  tremare) ma anelli morbidi `sin` con lunghezza dalla nota (`waveLen`, in `uL.w`: do centrale 38 px, pietra bassa 58)
+  e fase che cammina a `SPEED` (`uF`); l'ampiezza resta il volume vero di quando l'anello e' partito (`past`, canale
+  blu di `uW`). Rilievo trattenuto nel look Latte (`PAPER`: goffratura, niente luci ne' tagli). Ogni anello porta il
+  pigmento della sua pietra, che allontanandosi vira al giallo (`ink`, `INK`, `YELLOW`), e cresce col tempo di suono;
+  piu' tardi arrivano poche strisce gialle nello sfondo (`uYel`, 45 s).
