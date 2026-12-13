@@ -10,5 +10,5 @@ Salvataggio del giardino come video per Instagram (storie, reel).
   poi anteprima con share (Web Share, su iPhone porta a Instagram / Salva video), save video, record again.
 - Formato: mp4 H.264 + AAC su Safari e Chrome; Firefox solo webm.
 - `prova.html`: giardino finto WebGL con lo stesso contratto, per provare il modulo da solo.
-- Verificato: Chromium senza schermo, 7 s registrati = mp4 1080x1920 H.264 con audio (Opus in quel Chromium).
+- Verificato sul giardino vero (giardino/, Chromium senza schermo): 15 s registrati, mp4 1080x1920 H.264, audio delle pietre presente (-24 dB medi, Opus in quel Chromium); anteprima in anteprima-giardino.png.
   Da provare: iPhone Safari e Instagram, sul sito vero in https.

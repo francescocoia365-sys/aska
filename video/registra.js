@@ -52,6 +52,7 @@
     const c2 = tela.getContext('2d');
     const bg = o.bg || getComputedStyle(document.body).backgroundColor || '#ecebe6';
     const ink = getComputedStyle(document.body).color || '#2a2826';
+    const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';   // la scritta nel video usa il carattere della pagina
     let focus = null, fx = 0.5, fy = 0.5, rec = null, chunks = [], t0 = 0, raf = 0, stopAt = 0, blob = null, prevAlways = false;
 
     // il riquadro segue la mano, lentamente
@@ -66,8 +67,8 @@
       c2.globalAlpha = 1; c2.fillStyle = bg; c2.fillRect(0, 0, W, H);
       c2.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
       c2.fillStyle = ink; c2.globalAlpha = .78; c2.textAlign = 'center';
-      c2.font = '300 34px H, "Hanken Grotesk", sans-serif'; c2.fillText(o.mark, W / 2, H - 150);
-      c2.globalAlpha = .45; c2.font = '300 26px H, "Hanken Grotesk", sans-serif'; c2.fillText(o.url, W / 2, H - 106);
+      c2.font = '300 34px ' + fam; c2.fillText(o.mark, W / 2, H - 150);
+      c2.globalAlpha = .45; c2.font = '300 26px ' + fam; c2.fillText(o.url, W / 2, H - 106);
       const t = (performance.now() - t0) / 1000, left = (stopAt - performance.now()) / 1000;
       const a = Math.max(0, 1 - t / FADE, stopAt ? 1 - left / FADE : 0);   // dissolvenza dal fondo all'inizio e alla fine
       if (a > 0) { c2.globalAlpha = Math.min(1, a); c2.fillStyle = bg; c2.fillRect(0, 0, W, H); }
