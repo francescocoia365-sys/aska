@@ -62,9 +62,9 @@
     const btn = ui.querySelector('button.main');
 
     const sheet = document.createElement('div'); sheet.className = 'arec-sheet';
-    sheet.innerHTML = `<div class="fm">${['story', 'post', 'square'].map(f => `<figure data-f="${f}"><canvas></canvas><figcaption>${f}</figcaption></figure>`).join('')}</div>
+    sheet.innerHTML = `<div class="fm">${['story', 'post', 'square', 'audio'].map(f => `<figure data-f="${f}"><canvas></canvas><figcaption>${f}</figcaption></figure>`).join('')}</div>
       <div class="tl"><i></i><b></b><u data-h="0"></u><u data-h="1"></u><s></s></div>
-      <div class="row"><span class="t"></span><button data-a="name" title="name and site on the video">name</button><button data-a="sound" title="listen while you choose">sound</button><button data-a="audio" title="keep the sound alone, without the picture">audio only</button></div>
+      <div class="row"><span class="t"></span><button data-a="name" title="name and site on the video">name</button><button data-a="sound" title="listen while you choose">sound</button></div>
       <div class="row"><button class="go" data-a="go">share</button><button data-a="close">close</button></div>
       <div class="hint"></div>`;
     document.body.appendChild(sheet);
@@ -176,8 +176,8 @@
     }
 
     // --- share: un tocco chiude il pezzo e apre il pannello; li' si sceglie il formato e lo si regola
-    const FMT = { story: [1080, 1920], post: [1080, 1350], square: [1080, 1080] };
-    const st8 = { f: 'story', y: { story: 0.5, post: 0.5, square: 0.5 }, a: 0, b: 0, name: true, audio: false };  // y = dove sta il ritaglio (0 su, 1 giu')
+    const FMT = { story: [1080, 1920], post: [1080, 1350], square: [1080, 1080], audio: [1080, 1080] };   // audio: solo il suono (il riquadro serve all'anteprima)
+    const st8 = { f: 'story', y: { story: 0.5, post: 0.5, square: 0.5 }, a: 0, b: 0, name: true, get audio() { return this.f === 'audio'; } };  // y = dove sta il ritaglio (0 su, 1 giu')
     let master = null, ready = null, dur = 0, made = null, madeKey = '', busy = false, praf = 0;
     const figs = [...sheet.querySelectorAll('figure')], tl = sheet.querySelector('.tl');
     const hint = sheet.querySelector('.hint'), go = sheet.querySelector('[data-a=go]');
@@ -227,12 +227,12 @@
     // anteprime vive: un solo video, disegnato nei tre riquadri
     function sizePreviews() {
       const vw = Math.min(innerWidth * 0.86, 760), vh = innerHeight * (innerWidth < 760 ? 0.34 : 0.44);
-      const sum = FMT.story[0] / FMT.story[1] + FMT.post[0] / FMT.post[1] + 1;      // larghezze a parita' di altezza
-      const h = Math.min(vh, (vw - 2 * 28) / sum), d = devicePixelRatio || 1;
+      const sum = FMT.story[0] / FMT.story[1] + FMT.post[0] / FMT.post[1] + 2;      // larghezze a parita' di altezza
+      const h = Math.min(vh, (vw - 3 * 28) / sum), d = devicePixelRatio || 1;
       figs.forEach(fg => {
         const [w0, h0] = FMT[fg.dataset.f], c = fg.querySelector('canvas'), hh = h, cw = hh * w0 / h0;   // stessa altezza per tutti
         c.style.width = cw + 'px'; c.style.height = hh + 'px'; c.width = Math.round(cw * d); c.height = Math.round(hh * d);
-        c.classList.toggle('drag', fg.dataset.f !== 'story');
+        c.classList.toggle('drag', fg.dataset.f === 'post' || fg.dataset.f === 'square');
       });
     }
     function paintPreviews() {
@@ -240,6 +240,7 @@
         if (vid.currentTime >= st8.b - 0.05 || vid.currentTime < st8.a - 0.3) vid.currentTime = st8.a;   // gira dentro inizio / fine
         figs.forEach(fg => {
           const f = fg.dataset.f, c = fg.querySelector('canvas'), x = c.getContext('2d'), [w, h] = FMT[f], k = c.width / w;
+          if (f === 'audio') { paintWave(c, x); return; }
           const t = vid.currentTime - st8.a, out = fadeOut(t, st8.b - st8.a);
           x.globalAlpha = 1; x.drawImage(vid, 0, topOf(f), w, h, 0, 0, c.width, c.height);
           if (st8.name) mark(x, c.width, c.height, k, ease(t / NAME_IN));
@@ -250,6 +251,28 @@
       tl.querySelector('s').style.left = (t * 100) + '%';
       praf = requestAnimationFrame(paintPreviews);
     }
+    // il riquadro "audio": la forma del suono a righe sottili su carta, scure dove e' gia' passato
+    let peaks = null;
+    function paintWave(c, x) {
+      const w = c.width, h = c.height, n = 48, m = w * .14, step = (w - 2 * m) / (n - 1);
+      x.globalAlpha = 1; x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#ecebe6'; x.fillRect(0, 0, w, h);
+      x.fillStyle = ink;
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1) * dur, inside = t >= st8.a && t <= st8.b, v = peaks ? peaks[Math.min(peaks.length - 1, Math.floor(i / n * peaks.length))] : .12;
+        const bh = Math.max(2, v * h * .5);
+        x.globalAlpha = !inside ? .12 : t <= vid.currentTime ? .8 : .32;
+        x.fillRect(Math.round(m + i * step), Math.round((h - bh) / 2), Math.max(1, Math.round(w / 220)), Math.round(bh));
+      }
+      x.globalAlpha = 1;
+    }
+    async function readPeaks(m) {
+      peaks = null;
+      try {
+        const buf = await g.ctx.decodeAudioData(await m.arrayBuffer()), d = buf.getChannelData(0), n = 48, len = Math.floor(d.length / n), p = [];
+        for (let i = 0; i < n; i++) { let mx = 0; for (let j = i * len; j < (i + 1) * len; j += 16) mx = Math.max(mx, Math.abs(d[j])); p.push(mx); }
+        const top = Math.max(...p, 1e-4); if (m === master) peaks = p.map(v => Math.sqrt(v / top));
+      } catch (e) {}
+    }
     function paintControls() {
       figs.forEach(fg => fg.classList.toggle('on', fg.dataset.f === st8.f));
       const A = st8.a / dur * 100, B = st8.b / dur * 100, us = tl.querySelectorAll('u');
@@ -259,8 +282,7 @@
       sheet.querySelector('.t').textContent = `${t(st8.a)} – ${t(st8.b)} · ${Math.round(st8.b - st8.a)} s`;
       sheet.querySelector('[data-a=name]').classList.toggle('on', st8.name);     // acceso = inchiostro, spento = grigio
       sheet.querySelector('[data-a=sound]').classList.toggle('on', !vid.muted);
-      sheet.querySelector('[data-a=audio]').classList.toggle('on', st8.audio);
-      sheet.querySelector('.fm').style.opacity = st8.audio ? .3 : '';           // solo suono: le immagini si fanno da parte
+      sheet.querySelector('[data-a=name]').style.visibility = st8.audio ? 'hidden' : '';
       go.textContent = canFiles() ? 'share' : 'save';
       hint.textContent = st8.audio ? 'the sound alone, as a wav file' : st8.f === 'story' ? '' : 'drag the picture to frame it';
       if (key() !== madeKey) made = null;
@@ -274,7 +296,7 @@
       await new Promise(r => { vid.onloadedmetadata = r; setTimeout(r, 3000); });
       dur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : await realDuration(m);
       st8.a = 0; st8.b = dur; made = null;
-      sizePreviews(); paintControls();
+      sizePreviews(); paintControls(); readPeaks(m);
       sheet.classList.add('open'); ui.classList.add('off');
       vid.currentTime = 0; vid.play().catch(() => {});
       cancelAnimationFrame(praf); praf = requestAnimationFrame(paintPreviews);
@@ -375,7 +397,7 @@
       let drag = null;
       c.addEventListener('pointerdown', e => {
         st8.f = fg.dataset.f; paintControls();
-        if (st8.f === 'story') return;
+        if (st8.f === 'story' || st8.f === 'audio') return;
         drag = { y: e.clientY, v: st8.y[st8.f] }; c.setPointerCapture(e.pointerId);
       });
       c.addEventListener('pointermove', e => {
@@ -407,7 +429,6 @@
       if (a === 'close') closePanel();
       if (a === 'name') { st8.name = !st8.name; paintControls(); }
       if (a === 'sound') { vid.muted = !vid.muted; paintControls(); }
-      if (a === 'audio') { st8.audio = !st8.audio; paintControls(); }
       if (a === 'go') deliver();
     });
     addEventListener('resize', () => { if (sheet.classList.contains('open')) sizePreviews(); });
