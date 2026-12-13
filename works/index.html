@@ -1,74 +1,73 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>aska matsumiya</title>
-<meta name="claude:search" content="Preview of a composer's portfolio site. Works are laid out on a horizontal strip, like a scroll, that you move sideways with the wheel, drag or arrow keys; clicking a work opens its sheet. Warm light grey paper, thin type, film stills.">
+<title>aska matsumiya · credits</title>
+<meta name="claude:search" content="Credits page of a composer's website: films, commissioned work and projects on a horizontal strip of identical black and white cinemascope frames, scrolled sideways. Huge grotesk titles mixed with a calligraphic italic letter, tiny uppercase captions, a light panel inside a black frame.">
 <style>
-@font-face{font-family:H;src:url(../fonts/HankenGrotesk-Light.ttf);font-weight:300}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Regular.ttf);font-weight:400}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Medium.ttf);font-weight:500}
-:root{--bg:#ecebe6;--ink:#2a2826;--mute:#87837c;--line:rgba(42,40,38,.28)}
+@font-face{font-family:C;src:url(../fonts/CormorantGaramond-Italic.woff2);font-style:italic;font-weight:300 700}
+:root{--frame:#0b0b0b;--bg:#f1f1ef;--ink:#0d0d0d;--mute:#6f6f6c;--pad:clamp(14px,1.6vw,22px)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:H,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:var(--frame);color:var(--ink);font-family:H,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a,button{color:inherit;text-decoration:none;font:inherit;background:none;border:0;cursor:pointer}
-header,footer{position:fixed;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;padding:0 48px;font-size:13px;letter-spacing:.03em;z-index:5}
-header{top:36px}footer{bottom:34px;color:var(--mute)}
-.brand{font-weight:500}
-nav{display:flex;gap:22px;color:var(--mute)}
-nav button.on{color:var(--ink)}
-nav .lang{margin-left:18px}
-#strip{position:fixed;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab}
-#strip::-webkit-scrollbar{display:none}
-#strip.drag{cursor:grabbing}
-#row{position:relative;height:100%;display:flex;align-items:center;padding:0 48px;gap:28px;width:max-content}
-.sec{align-self:stretch;display:flex;flex-direction:column;justify-content:center;width:180px;flex:none;color:var(--mute);font-size:13px;padding-left:16px;position:relative}
-.sec::before{content:"";position:absolute;left:0;top:26%;bottom:26%;width:1px;background:var(--line)}
-.sec b{display:block;color:var(--ink);font-weight:300;font-size:28px;margin-bottom:6px}
-.w{flex:none;display:flex;flex-direction:column;justify-content:flex-end;transform:translateY(var(--dy,0));user-select:none}
-.ph{position:relative;overflow:hidden;transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .9s}
-.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.18),transparent 55%);opacity:0;transition:opacity .6s}
-.w:hover .ph{transform:translateY(-6px)}
-.w:hover .ph::after{opacity:1}
-#row:hover .w:not(:hover) .ph{filter:saturate(.6) brightness(1.04)}
-.t{font-size:14px;margin-top:14px;white-space:nowrap}
-.m{font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap}
-.end{flex:none;width:420px;font-size:14px;line-height:1.8;color:var(--mute);align-self:center}
-.end b{display:block;color:var(--ink);font-weight:300;font-size:28px;margin-bottom:12px}
-#bar{position:fixed;left:48px;right:48px;bottom:72px;height:1px;background:var(--line);z-index:4}
-#bar i{position:absolute;left:0;top:0;height:1px;background:var(--ink);width:10%}
-/* scheda progetto */
-#sheet{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:62.5% 1fr;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .5s}
+i,.it{font-family:C,serif;font-style:italic;font-weight:400}
+.panel{position:fixed;inset:var(--pad);background:var(--bg);border-radius:10px;overflow:hidden}
+.micro{font-size:10.5px;line-height:1.35;letter-spacing:.02em;text-transform:uppercase}
+header{position:absolute;left:28px;right:28px;top:22px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.mark{font-size:22px;font-weight:500;letter-spacing:-.04em}
+.mark i{font-size:26px;margin-left:1px}
+nav{display:flex;gap:18px;align-items:center}
+nav button{opacity:.45}nav button.on{opacity:1}
+.pill{border:1px solid var(--ink);border-radius:20px;padding:3px 10px}
+#strip{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab}
+#strip::-webkit-scrollbar{display:none}#strip.drag{cursor:grabbing}
+#row{height:100%;display:flex;align-items:center;gap:28px;padding:0 28px;width:max-content}
+.sec{flex:none;height:100%;display:flex;flex-direction:column;justify-content:center;position:relative;padding-right:40px}
+.sec h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8;white-space:nowrap}
+.sec h2 i{font-weight:300;letter-spacing:-.02em;font-size:1.18em;margin:0 -.02em;position:relative;top:.06em}
+.sec .micro{display:flex;gap:28px;margin-top:28px}
+.w{flex:none;width:calc(34vh*2.39);user-select:none}
+.ph{height:34vh;background:#111 center/cover;border-radius:3px;overflow:hidden;position:relative;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.ph b{position:absolute;left:18px;bottom:14px;color:#f1f1ef;font-family:C,serif;font-style:italic;font-weight:300;font-size:44px}
+.w:hover .ph{transform:scale(1.015)}
+#row:hover .w:not(:hover) .ph{opacity:.82}
+.cap{display:grid;grid-template-columns:34px 1fr auto;gap:10px;margin-top:12px;min-height:2.8em}
+.cap .t{font-weight:500}
+.end{flex:none;width:min(60vw,760px);padding-left:20px}
+.end h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8}
+.end h2 i{font-weight:300;font-size:1.18em}
+.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:28px}
+footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+#bar{position:absolute;left:28px;right:28px;bottom:46px;height:1px;background:rgba(0,0,0,.15)}
+#bar span{position:absolute;top:0;height:1px;background:var(--ink)}
+/* scheda */
+#sheet{position:absolute;inset:0;z-index:10;background:var(--bg);display:grid;grid-template-rows:1fr auto;opacity:0;pointer-events:none;transition:opacity .5s}
 #sheet.open{opacity:1;pointer-events:auto}
-#sheet .img{position:relative}
-#sheet .img span{position:absolute;left:40px;bottom:38px;font-size:13px;color:rgba(255,255,255,.85)}
-#sheet .txt{padding:120px 60px 40px;display:flex;flex-direction:column}
-#sheet h1{font-weight:300;font-size:40px;line-height:1.1}
-#sheet .jp{color:var(--mute);font-size:14px;margin-top:10px}
-#sheet .cr{font-size:14px;line-height:1.7;margin-top:40px}
-#sheet .links{font-size:13px;color:var(--mute);margin-top:40px}
-#sheet .nav{margin-top:auto;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
-#sheet .close{position:absolute;right:48px;top:36px;font-size:13px;color:var(--mute)}
+#sheet .img{background:#111 center/cover;margin:64px 28px 0;border-radius:6px}
+#sheet .txt{padding:22px 28px 26px;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:end}
+#sT{font-weight:400;font-size:clamp(56px,10vh,120px);letter-spacing:-.05em;line-height:.85;white-space:nowrap}
+#sT i{font-weight:300;font-size:1.15em}
 @media (max-width:760px){
- header,footer{padding:0 22px}nav button:not(.lang){display:none}
- #row{padding:0 22px;gap:18px}.sec{width:120px}.sec b{font-size:22px}
- #bar{left:22px;right:22px}
- .ph{zoom:.62}
- #sheet{grid-template-columns:1fr;grid-template-rows:45% 1fr}
- #sheet .txt{padding:28px 22px}
+ header,footer{left:16px;right:16px}#bar{left:16px;right:16px}
+ nav button:not(#lang){display:none}
+ .w{width:82vw}.ph{height:calc(82vw/2.39)}
+ #row{gap:18px;padding:0 16px}
+ #sheet .img{margin:58px 16px 0}#sheet .txt{grid-template-columns:1fr;padding:16px}
 }
 </style></head><body>
-<header><a class="brand" href="#">aska matsumiya</a>
-<nav><button data-go="film">film</button><button data-go="commissioned">commissioned</button><button data-go="projects">projects</button><button data-go="contact">contact</button><button class="lang" id="lang">en / 日本語</button></nav></header>
+<div class="panel">
+<header><a class="mark" href="../giardino/index.html">a<i>m</i></a>
+<nav class="micro"><button data-go="film">film</button><button data-go="commissioned">commissioned</button><button data-go="projects">projects</button><button data-go="contact">contact</button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
-<div id="bar"><i></i></div>
-<footer><span id="now">now: beyond goodbye, streaming on netflix</span><span id="hint">scroll →</span></footer>
-<section id="sheet"><div class="img"><span></span></div><div class="txt">
-<button class="close" id="close">close ×</button>
-<h1 id="sT"></h1><div class="jp" id="sJ"></div><div class="cr" id="sC"></div>
-<div class="links">listen · watch</div>
-<div class="nav"><button id="prev"></button><button id="next"></button></div></div></section>
+<div id="bar"><span></span></div>
+<footer class="micro"><span id="now">now — beyond goodbye, streaming on netflix</span><span id="hint">scroll →</span></footer>
+<section id="sheet"><div class="img"></div><div class="txt">
+<h1 id="sT"></h1><div class="micro" id="sC"></div>
+<div class="micro" style="display:flex;gap:18px"><button id="prev">← prev</button><button id="next">next →</button><button id="close" class="pill">close</button></div></div></section>
+</div>
 <script>
-// Lavori dal menu del sito attuale. Anni e immagini da confermare con Aska: qui segnaposto.
+{
 const W=[
  ['film','beyond goodbye','さよならのつづき','netflix · 2024'],
  ['film','the listener','','steve buscemi'],
@@ -103,63 +102,56 @@ const W=[
  ['projects','clavadista','','watch'],
  ['projects','that one day','','watch'],
 ];
-const SEC={film:['film','映画'],commissioned:['commissioned','委嘱'],projects:['projects','プロジェクト']};
-// copertine prese dal sito attuale (works/img/<n>.jpg); rapporto larghezza / altezza
-const AR={"0": 1.007, "1": 1.639, "2": 1.609, "3": 2.17, "4": 2.367, "5": 1.779, "6": 2.861, "8": 1.778, "9": 1.932, "10": 1.889, "11": 1.843, "12": 1.778, "14": 1.778, "15": 1.975, "16": 1.778, "17": 1.777, "18": 2.113, "19": 1.778, "20": 1.777, "21": 1.778, "22": 1.778, "23": 1.778, "24": 2.26, "25": 1.0, "26": 1.468, "27": 1.499, "28": 1.0, "29": 1.778, "31": 2.23};
-const tones=[[196,182,166],[168,162,151],[92,96,90],[201,190,174],[140,128,116],[181,174,160],[110,104,98],[208,200,188]];
-const heights=[300,250,340,270,230,320,260];
-const bg=i=>AR[i]?`url(img/${i}.jpg) center/cover`:`linear-gradient(${120+i*17}deg,rgb(${tones[(i*3)%8]}),rgb(${tones[(i*3+2)%8]}))`;
-const row=document.getElementById('row');let last='';
-W.forEach((w,i)=>{
- if(w[0]!==last){last=w[0];const s=document.createElement('div');s.className='sec';s.id='s-'+w[0];
-  s.innerHTML=`<b>${SEC[w[0]][0]}</b><span class="jp">${SEC[w[0]][1]}</span>`;row.appendChild(s);}
- const b=heights[i%heights.length],a=Math.round(Math.min(560,b*(AR[i]||0.75)));
- const el=document.createElement('a');el.className='w';el.href='#'+i;el.dataset.i=i;
- el.style.setProperty('--dy',((i*37)%5-2)*14+'px');
- el.innerHTML=`<div class="ph" style="width:${a}px;height:${b}px;background:${bg(i)};background-color:#d6d2ca"></div>
- <div class="t">${w[1]}${w[2]?' <span class="m" style="margin-left:6px">'+w[2]+'</span>':''}</div><div class="m">${w[3]||'&nbsp;'}</div>`;
- row.appendChild(el);
+// immagini: works/img/<n>.jpg, tutte in bianco e nero 2.39:1 (fatte da tools sul repo); quelle che mancano mostrano il titolo
+const IMG=new Set([0,1,2,3,4,5,6,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31]);
+// titoli enormi: una lettera in corsivo calligrafico
+const SEC={film:['fil<i>m</i>','映画'],commissioned:['commiss<i>i</i>oned','委嘱'],projects:['pro<i>j</i>ects','プロジェクト']};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pretty=t=>{const k=t.search(/[aeiouy]/);return k<0?esc(t):esc(t.slice(0,k))+'<i>'+esc(t[k])+'</i>'+esc(t.slice(k+1))};
+const row=document.getElementById('row');let last='',num=0,html='';
+W.forEach((w,n)=>{
+ if(w[0]!==last){last=w[0];num=0;const c=W.filter(x=>x[0]===w[0]).length;
+  html+=`<div class="sec" id="s-${w[0]}"><h2>${SEC[w[0]][0]}</h2><div class="micro"><span>${String(c).padStart(2,'0')} works</span><span>${SEC[w[0]][1]}</span></div></div>`;}
+ num++;
+ const bg=IMG.has(n)?`style="background-image:url(img/${n}.jpg)"`:'';
+ html+=`<a class="w" href="#${n}" data-i="${n}"><div class="ph" ${bg}>${IMG.has(n)?'':'<b>'+esc(w[1])+'</b>'}</div>
+ <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w[1])}</span>${w[2]?' &nbsp;'+esc(w[2]):''}<br><span style="color:var(--mute)">${esc(w[3]||'')}</span></span><span>${w[0]==='film'?'score':'music'}</span></div></a>`;
 });
-const end=document.createElement('div');end.className='end';end.id='s-contact';
-end.innerHTML='<b>contact</b>agent · management · publishing<br>(da compilare con i contatti di aska)<br><br>instagram · spotify · imdb';
-row.appendChild(end);
+html+=`<div class="end" id="s-contact"><h2>cont<i>a</i>ct</h2><div class="micro"><span>agent<br>management<br>publishing</span><span>(da compilare<br>con aska)</span><span>instagram<br>spotify<br>imdb</span></div></div>`;
+row.innerHTML=html;
 
-// scorrimento orizzontale morbido: rotella, trascinamento, frecce
 const strip=document.getElementById('strip');let target=0,cur=0,raf=0;
 const max=()=>strip.scrollWidth-strip.clientWidth;
-function go(x){target=Math.max(0,Math.min(max(),x));if(!raf)raf=requestAnimationFrame(step);}
-function step(){cur+=(target-cur)*.12;if(Math.abs(target-cur)<.5)cur=target;strip.scrollLeft=cur;bar();raf=cur!==target?requestAnimationFrame(step):0;}
-strip.addEventListener('wheel',e=>{e.preventDefault();go(target+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY));},{passive:false});
+const go=x=>{target=Math.max(0,Math.min(max(),x));if(!raf)raf=requestAnimationFrame(step)};
+function step(){cur+=(target-cur)*.12;if(Math.abs(target-cur)<.5)cur=target;strip.scrollLeft=cur;bar();raf=cur!==target?requestAnimationFrame(step):0}
+strip.addEventListener('wheel',e=>{e.preventDefault();go(target+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY))},{passive:false});
 let down=null,moved=0;
-strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down={x:e.clientX,t:target};moved=0;});
-addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;moved=Math.max(moved,Math.abs(dx));if(moved>4)strip.classList.add('drag');go(down.t-dx);});
-addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag');});
-strip.addEventListener('scroll',()=>{if(!raf){cur=target=strip.scrollLeft;bar();}});
-addEventListener('keydown',e=>{if(sheet.classList.contains('open')){if(e.key==='Escape')closeS();if(e.key==='ArrowRight')openS(idx+1);if(e.key==='ArrowLeft')openS(idx-1);return;}
- if(e.key==='ArrowRight')go(target+innerWidth*.6);if(e.key==='ArrowLeft')go(target-innerWidth*.6);});
-const bi=document.querySelector('#bar i');
-function bar(){const m=max()||1,f=strip.clientWidth/strip.scrollWidth;bi.style.width=(f*100)+'%';bi.style.left=(strip.scrollLeft/m*(1-f)*100)+'%';
+strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down={x:e.clientX,t:target};moved=0});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;moved=Math.max(moved,Math.abs(dx));if(moved>4)strip.classList.add('drag');go(down.t-dx)});
+addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag')});
+strip.addEventListener('scroll',()=>{if(!raf){cur=target=strip.scrollLeft;bar()}});
+const bs=document.querySelector('#bar span');
+function bar(){const f=strip.clientWidth/strip.scrollWidth,m=max()||1;bs.style.width=f*100+'%';bs.style.left=strip.scrollLeft/m*(1-f)*100+'%';
  document.getElementById('hint').style.opacity=strip.scrollLeft>40?0:1;
- let on='';document.querySelectorAll('.sec,.end').forEach(s=>{if(s.offsetLeft-strip.scrollLeft<innerWidth*.5)on=s.id.slice(2);});
- document.querySelectorAll('nav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===on));}
-document.querySelectorAll('nav button[data-go]').forEach(b=>b.onclick=()=>go(document.getElementById('s-'+b.dataset.go).offsetLeft-48));
-// luce che segue il mouse sull'immagine
-row.addEventListener('pointermove',e=>{const p=e.target.closest('.ph');if(!p)return;const r=p.getBoundingClientRect();
- p.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');p.style.setProperty('--my',(e.clientY-r.top)/r.height*100+'%');});
+ let on='';document.querySelectorAll('.sec,.end').forEach(s=>{if(s.offsetLeft-strip.scrollLeft<innerWidth*.5)on=s.id.slice(2)});
+ document.querySelectorAll('nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===on))}
+document.querySelectorAll('nav [data-go]').forEach(b=>b.onclick=()=>go(document.getElementById('s-'+b.dataset.go).offsetLeft-28));
 
-// scheda progetto
 const sheet=document.getElementById('sheet');let idx=0;
 function openS(i){idx=(i+W.length)%W.length;const w=W[idx];
- sT.textContent=w[1];sJ.textContent=w[2];sC.innerHTML=(w[3]||'')+'<br>'+(w[0]==='film'?'original score':'music')+' by aska matsumiya';
- sheet.querySelector('.img').style.background=bg(idx);
- prev.textContent='← '+W[(idx-1+W.length)%W.length][1];next.textContent=W[(idx+1)%W.length][1]+' →';
- sheet.classList.add('open');history.replaceState(null,'','#'+idx);}
-function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ');}
-row.addEventListener('click',e=>{const w=e.target.closest('.w');if(!w)return;e.preventDefault();if(moved>4)return;openS(+w.dataset.i);});
-close.onclick=closeS;prev.onclick=()=>openS(idx-1);next.onclick=()=>openS(idx+1);
-// lingua: per ora cambia solo i titoli delle sezioni e la riga now
-let jp=false;lang.onclick=()=>{jp=!jp;document.querySelectorAll('.sec').forEach(s=>{const k=s.id.slice(2);s.querySelector('b').textContent=SEC[k][jp?1:0];s.querySelector('.jp').textContent=SEC[k][jp?0:1];});
- now.textContent=jp?'now: 『さよならのつづき』Netflixで配信中':'now: beyond goodbye, streaming on netflix';};
+ document.getElementById('sT').innerHTML=pretty(w[1]);
+ document.getElementById('sC').innerHTML=(w[2]?esc(w[2])+'<br>':'')+esc(w[3]||'')+'<br>'+(w[0]==='film'?'original score':'music')+' by aska matsumiya';
+ sheet.querySelector('.img').style.backgroundImage=IMG.has(idx)?`url(img/${idx}.jpg)`:'none';
+ sheet.classList.add('open');history.replaceState(null,'','#'+idx)}
+function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ')}
+row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();if(moved>4)return;openS(+a.dataset.i)});
+document.getElementById('close').onclick=closeS;
+document.getElementById('prev').onclick=()=>openS(idx-1);document.getElementById('next').onclick=()=>openS(idx+1);
+addEventListener('keydown',e=>{if(sheet.classList.contains('open')){if(e.key==='Escape')closeS();if(e.key==='ArrowRight')openS(idx+1);if(e.key==='ArrowLeft')openS(idx-1);return}
+ if(e.key==='ArrowRight')go(target+innerWidth*.6);if(e.key==='ArrowLeft')go(target-innerWidth*.6)});
+let jp=false;document.getElementById('lang').onclick=()=>{jp=!jp;
+ document.getElementById('now').textContent=jp?'now — 『さよならのつづき』Netflixで配信中':'now — beyond goodbye, streaming on netflix'};
 addEventListener('resize',bar);bar();
 if(/^#\d+$/.test(location.hash))openS(+location.hash.slice(1));
+}
 </script></body></html>
