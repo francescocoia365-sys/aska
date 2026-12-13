@@ -39,5 +39,7 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   dietro); la catena e' una linea sottile; dove le onde di due pietre si incrociano la sabbia fa un reticolo
   (`cross_` = parte della somma che non e' di nessuna delle due).
 - 13.12.2026 (generativo): a ogni visita la disposizione cambia (`seed` a caso, `?seed=N` per riavere lo stesso
-  giardino): pietre, punto della catena e altezza del lago. Le pietre grandi per prime dove c'e' posto, le piccole
-  spesso accanto a una grande; non finiscono mai su catena, lago o scritte (`free` in `layout`).
+  giardino): pietre, catena e lago si spostano solo di poco dalla disposizione composta (Francesco: tutto a caso era troppo);
+  non finiscono mai su catena, lago o scritte (`free` in `layout`).
+- 13.12.2026 (acqua): il lago e' piatto, con cerchi sottili attorno alle tre pietre e righe di onda quando suona.
+  Quattro colori in prova con `?lake=1..4` (`WATERS`: grigio azzurro, chiaro come la carta, inchiostro, sabbia bagnata).

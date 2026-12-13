@@ -119,7 +119,8 @@ uniform vec4 uP[5];
 uniform sampler2D uW;     // the sound of each stone right now: one row per stone, 512 samples of its waveform
 uniform float uWk;        // samples of that waveform per pixel of sand
 uniform vec4 uO;          // ocean drum: x, y, radius, how loud
-uniform float uOt;        // how far its beads have rolled
+uniform float uOt;
+uniform vec4 uOk;         // the water: its colour, and how bright its crests are        // how far its beads have rolled
 uniform vec4 uC;          // rain chain: x, y of the basin, its radius, raining
 uniform vec4 uR;          // ages of the last three ripples in the basin (s), where the drop is on the chain (0..1)       // stepping stones: x, y, size, turn
 
@@ -282,30 +283,25 @@ void main() {
     float d = length(v) / (1. + .13 * sin(ang * 2. + 1.3) + .08 * sin(ang * 3. - .6) + .04 * sin(ang * 5. + 2.));
     col *= 1. - .1 * (1. - smoothstep(R * .98, R * 1.25, d));                     // the sand dips towards the water
     if (d < R + 1.5) {
-      float calm = .25 + .75 * uO.w;
-      // long swells coming across, plus rings from the middle: the height of the water
-      float w = sin(dot(v, vec2(.8, .6)) / (11. * uScale) - uOt * 2.4) * .6
-              + sin(dot(v, vec2(-.5, .86)) / (7. * uScale) - uOt * 3.1 + 1.7) * .3 * uO.w
-              + sin(length(v) / (5. * uScale) - uOt * 4.) * .35 * uO.w;
-      // three small stones stand in the water: the swell breaks on them, rings leave them, and it is calmer in their lee
-      float rocks = 1e3;
+      // flat water, drawn like the sand: thin rings stand around the three small stones, and when it
+      // sounds they widen and travel, and long lines of swell come in from the open side
+      float lines = 0., rocks = 1e3;
       for (int k = 0; k < 3; k++) {
         vec3 rk = k == 0 ? vec3(-.52, .06, .085) : (k == 1 ? vec3(-.34, .36, .04) : vec3(-.22, -.34, .03));
         vec2 q = v - rk.xy * R;
         float qa = atan(q.y, q.x);
         float dr = length(q) / (1. + .16 * sin(qa * 2. + float(k) * 2.1) + .08 * sin(qa * 3. + float(k))) - rk.z * R;
         rocks = min(rocks, dr);
-        float near = exp(-max(dr, 0.) / (R * .28));
-        w += sin(max(dr, 0.) / (3.6 * uScale) - uOt * 4.6 + float(k) * 1.9) * .5 * near * uO.w;
-        float lee = near * smoothstep(-.2, .9, dot(normalize(q + 1e-4), vec2(.8, .6)));
-        w *= 1. - .6 * lee;
+        float ph = max(dr, 0.) / (7. * uScale) - uOt * 1.1 + float(k) * .37;
+        float ln = 1. - smoothstep(.06, .2, abs(fract(ph) - .5));
+        lines += ln * exp(-max(dr, 0.) / (R * (.1 + .32 * uO.w))) * (.45 + .55 * uO.w);
       }
-      w *= calm;
-      vec3 water = mix(vec3(.60, .65, .67), vec3(.48, .53, .56), smoothstep(0., R, d));
-      water += vec3(.07, .075, .075) * w * (1. - smoothstep(R * .55, R, d) * .6);   // light on the crests
-      water += vec3(.16) * smoothstep(.75, 1., w) * uO.w;                         // a glint when it is loud
-      water = mix(water, uSand * .8, smoothstep(R * .86, R * 1.0, d) * .55);      // shallow at the edge
-      water *= 1. - .22 * (1. - smoothstep(0., 7. * uScale, rocks - 1.));           // their shadow on the water
+      float sw = dot(v, vec2(.86, .5)) / (13. * uScale) + .25 * sin(v.y / (60. * uScale)) + uOt * .9;
+      lines += (1. - smoothstep(.05, .17, abs(fract(sw) - .5))) * .55 * uO.w * smoothstep(0., R * .25, rocks);
+      lines *= 1. - smoothstep(R * .7, R * .95, d);
+      vec3 water = uOk.rgb * mix(1.05, .95, smoothstep(R * .3, R, d));
+      water += vec3(.11) * uOk.a * min(lines, 1.);
+      water *= 1. - .18 * (1. - smoothstep(0., 6. * uScale, rocks - 1.));           // their shadow on the water
       water = mix(water, uStone * 1.05, smoothstep(1., -1., rocks));
       col = mix(col, water, smoothstep(1.5, -1., d - R));
     }
@@ -427,7 +423,6 @@ void main() {
     ocean.px = W / 2 + ocean.x * W / 2; ocean.py = H / 2 + ocean.y * H / 2; ocean.R = 0.46 * unit;
     chain.px = W / 2 + chain.x * W / 2 * 0.9; chain.py = H / 2 + chain.y * H / 2; chain.R = Math.max(0.085 * unit, 22);
     // Every visit lays the garden out afresh (the same seed gives the same garden, at any size).
-    // Big stones first, each where it has room; the small ones often settle beside a big one.
     const rnd = rng(seed + 17), placed = [];
     const free = (x, y, r) => {
       if (x < r + 24 || x > W - r - 24 || y < H * 0.1 + r || y > H * 0.8 - r) return false;
@@ -436,18 +431,14 @@ void main() {
       if (Math.hypot(x - ocean.px, y - ocean.py) < ocean.R * 1.22 + r + unit * 0.06) return false;
       if (y > H - 150 - r && (x < 300 + r || x > W - 130 - r)) return false;
       if (y < 90 + r && (x < 140 + r || x > W - 170 - r)) return false;
-      return placed.every(o => Math.hypot(x - o.px, y - o.py) > (r + o.rock) * 1.15 + unit * 0.12);
+      return placed.every(o => Math.hypot(x - o.px, y - o.py) > (r + o.rock) * 1.15 + unit * 0.07);
     };
     STONES.forEach((b, i) => {
       b.rock = b.r * unit * 0.36;
       let x = W / 2 + b.x * sx, y = H / 2 + b.y * sy - H * 0.02, ok = false;
-      for (let k = 0; k < 300 && !ok; k++) {
-        let tx, ty;
-        if (i >= 3 && rnd() < 0.6 && placed.length) {
-          const o = placed[Math.floor(rnd() * Math.min(4, placed.length))], a = rnd() * Math.PI * 2;
-          const dd = (b.rock + o.rock) * 1.15 + unit * (0.13 + rnd() * 0.16);
-          tx = o.px + Math.cos(a) * dd; ty = o.py + Math.sin(a) * dd;
-        } else { tx = rnd() * W; ty = H * (0.1 + rnd() * 0.7); }
+      // only a little away from where the garden was composed: the same garden, never quite the same
+      for (let k = 0; k < 60 && !ok; k++) {
+        const tx = x + (rnd() - 0.5) * unit * 0.3, ty = y + (rnd() - 0.5) * unit * 0.24;
         if (free(tx, ty, b.rock)) { x = tx; y = ty; ok = true; }
       }
       b.px = x; b.py = y; placed.push(b);
@@ -506,6 +497,9 @@ void main() {
   // Hold the wide drum at the edge: the sea comes in slowly, stays a little
   // after you let go, and never gets loud.
   const ocean = { x: 1.0, y: 0.22, px: 0, py: 0, R: 0, held: 0, level: 0, target: 0, since: 0, roll: 0, buf: null, src: null, g: null };
+  // four waters to choose from (?lake=1..4): blue grey, pale like the paper, ink like the stones, wet sand
+  const WATERS = [[.55, .6, .63, 1], [.86, .88, .885, .7], [.2, .21, .22, 1.6], [.78, .755, .72, .8]];
+  const WATER = WATERS[(+new URLSearchParams(location.search).get('lake') || 1) - 1] || WATERS[0];
   const OCEAN_MAX = 0.42;
   const oceanAt = (x, y) => Math.hypot(x - ocean.px, y - ocean.py) <= ocean.R;
   function loadOcean() {
@@ -753,7 +747,7 @@ void main() {
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     waveSetup();
     U = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt']) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk']) U[n] = gl.getUniformLocation(prog, n);
   }
 
   const S = new Float32Array(32), D = new Float32Array(32), Lu = new Float32Array(32), Gu = new Float32Array(16);
@@ -837,7 +831,7 @@ void main() {
     if (U && busy) {
       if (waveDirty) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 8, gl.RGBA, gl.UNSIGNED_BYTE, wavePix);
       gl.uniform1i(U.uW, 0); gl.uniform1f(U.uWk, 1 / (WPX * scale));
-      gl.uniform4f(U.uO, ocean.px, ocean.py, ocean.R, ocean.level); gl.uniform1f(U.uOt, ocean.roll);
+      gl.uniform4f(U.uO, ocean.px, ocean.py, ocean.R, ocean.level); gl.uniform1f(U.uOt, ocean.roll); gl.uniform4fv(U.uOk, WATER);
       gl.uniform2f(U.uRes, W, H);
       gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uT, now / 1000 % 1000); gl.uniform1f(U.uScale, scale);
       gl.uniform1f(U.uLam, lam);
@@ -865,7 +859,7 @@ void main() {
     b.addEventListener('click', () => setLook(i)); nav.appendChild(b); });
   addEventListener('keydown', e => { const i = 'qwerty'.indexOf(e.key); if (i >= 0 && !nav.hidden) setLook(i); });
 
-  { const r0 = rng(seed); chain.x = -0.85 + r0() * 0.75; chain.y = -0.5 + r0() * 0.18; ocean.y = -0.25 + r0() * 0.6; }
+  { const r0 = rng(seed); chain.x += (r0() - 0.5) * 0.16; chain.y += (r0() - 0.5) * 0.08; ocean.y += (r0() - 0.5) * 0.24; }
   setup();
   layout();
   prepare();
