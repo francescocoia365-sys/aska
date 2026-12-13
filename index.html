@@ -279,7 +279,7 @@ void main() {
     vec2 v = p - uO.xy;
     // not a perfect circle: a pool with a soft, slightly uneven edge
     float ang = atan(v.y, v.x);
-    float d = length(v) / (1. + .07 * sin(ang * 2. + 1.3) + .04 * sin(ang * 3. - .6));
+    float d = length(v) / (1. + .13 * sin(ang * 2. + 1.3) + .08 * sin(ang * 3. - .6) + .04 * sin(ang * 5. + 2.));
     col *= 1. - .1 * (1. - smoothstep(R * .98, R * 1.25, d));                     // the sand dips towards the water
     if (d < R + 1.5) {
       float calm = .25 + .75 * uO.w;
@@ -290,7 +290,7 @@ void main() {
       // three small stones stand in the water: the swell breaks on them, rings leave them, and it is calmer in their lee
       float rocks = 1e3;
       for (int k = 0; k < 3; k++) {
-        vec3 rk = k == 0 ? vec3(-.25, .10, .15) : (k == 1 ? vec3(.02, .36, .06) : vec3(.40, -.25, .045));
+        vec3 rk = k == 0 ? vec3(-.52, .06, .085) : (k == 1 ? vec3(-.34, .36, .04) : vec3(-.22, -.34, .03));
         vec2 q = v - rk.xy * R;
         float qa = atan(q.y, q.x);
         float dr = length(q) / (1. + .16 * sin(qa * 2. + float(k) * 2.1) + .08 * sin(qa * 3. + float(k))) - rk.z * R;
@@ -430,7 +430,7 @@ void main() {
       b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
     }
-    ocean.px = W / 2 + ocean.x * W / 2; ocean.py = H / 2 + ocean.y * H / 2; ocean.R = 0.27 * unit;
+    ocean.px = W / 2 + ocean.x * W / 2; ocean.py = H / 2 + ocean.y * H / 2; ocean.R = 0.46 * unit;
     chain.px = W / 2 + chain.x * W / 2 * 0.9; chain.py = H / 2 + chain.y * H / 2; chain.R = Math.max(0.085 * unit, 22);
     if (chain.panner) place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     STEPS.forEach((t, i) => Pu.set([W / 2 + t[0] * W / 2, H / 2 + t[1] * H / 2, t[2] * unit * 2 * 0.55, t[3]], i * 4));
@@ -481,7 +481,7 @@ void main() {
   // ----------------------------------------------------------- ocean drum
   // Hold the wide drum at the edge: the sea comes in slowly, stays a little
   // after you let go, and never gets loud.
-  const ocean = { x: 0.74, y: 0.26, px: 0, py: 0, R: 0, held: 0, level: 0, target: 0, since: 0, roll: 0, buf: null, src: null, g: null };
+  const ocean = { x: 1.0, y: 0.22, px: 0, py: 0, R: 0, held: 0, level: 0, target: 0, since: 0, roll: 0, buf: null, src: null, g: null };
   const OCEAN_MAX = 0.42;
   const oceanAt = (x, y) => Math.hypot(x - ocean.px, y - ocean.py) <= ocean.R;
   function loadOcean() {
