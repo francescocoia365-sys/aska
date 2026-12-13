@@ -1,2 +1,15 @@
-La landing "giardino" (sabbia e sassi che suonano) va qui: giardino/index.html.
-Quando e' pronta, la radice index.html la apre e il suo "enter" porta a ../works/.
+La landing "giardino": un giardino secco giapponese visto dall'alto (sabbia rastrellata, isole di muschio,
+sette pietre, bordo di ciottoli scuri). Tenendo premuta una pietra suona una ciotola di cristallo di Aska
+e la sabbia intorno si muove col volume vero del suono.
+
+- `index.html`: tutto in un file (WebGL, un solo canvas `#room`). "Enter" porta a `../works/`.
+- `audio/<nota>_<take>.mp3`: i 14 campioni LongRubber (C..B, due take), ricavati dagli originali su Dropbox
+  (`Aska Matsumiya - Website/01 Samples`, non toccati): solo la parte tenuta (19-26 s), mono, 64 kbps,
+  volumi pareggiati (+4..+18 dB), dissolvenza finale. I `fetch` vogliono http(s): da `file://` non suona.
+- Suono: entra in 0,8 s, tenendo premuto l'altra take entra sotto prima che finisca, al rilascio sfuma
+  piano (costante 2,6 s) e la sabbia continua a muoversi finche' si sente. Tasti 1-7 = le pietre.
+- Per il video: `window.askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw }`, agganciato a
+  `../video/registra.js` in fondo alla pagina; la parola "record" e' spostata in basso al centro
+  (in basso a destra c'e' "Enter").
+- Verificato: Chromium senza schermo, desktop e telefono, nessun errore, 14 campioni decodificati,
+  livello che sale tenendo premuto. Non ascoltato; da provare su telefono vero.
