@@ -1,4 +1,5 @@
-/* registra.js: il giardino si registra da solo dal primo suono; "share" condivide (o salva)
+/* registra.js: il giardino si registra da solo dal primo suono; "share" fa scegliere story (9:16), post (4:5) o square (1:1)
+   e poi condivide (telefono: foglio di sistema con Instagram) o salva (computer)
    l'ultimo pezzo suonato come video verticale 9:16 con audio (storie e reel di Instagram).
    Uso: AskaRec.attach(window.askaGarden)  (askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw })
    Non tocca il giardino: copia il suo canvas su una tela 1080x1920 e ascolta il nodo `out`.
@@ -8,6 +9,7 @@
    si tiene la piu' lunga, che ha sempre fra SEG/2 e SEG secondi (o tutto, se si e' suonato meno).
    Nei silenzi lunghi le registrazioni si mettono in pausa: nel video resta solo quando si suona. */
 (function () {
+  const LIB = new URL('lib/mediabunny.min.mjs', (document.currentScript && document.currentScript.src) || location.href).href;
   const W = 1080, H = 1920, FPS = 30, SEG = 60, FADE = 0.5;
   const QUIET_DB = -62, QUIET_S = 2.5;            // sotto questo livello per tanto tempo = pausa
   const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2',
@@ -22,6 +24,7 @@
   .arec .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.25;transition:opacity .6s}
   .arec.live .dot{opacity:.8;animation:arecp 2.4s ease-in-out infinite}
   .arec.off{opacity:0;pointer-events:none}
+  .arec .fmts{display:none;gap:16px} .arec.pick .fmts{display:flex} .arec.pick button.main{opacity:.45}
   @keyframes arecp{50%{opacity:.25}}
   .arec-sheet{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg,#ecebe6) 92%,transparent);display:flex;align-items:center;justify-content:center;gap:56px;opacity:0;pointer-events:none;transition:opacity .5s;font:300 13px/1.4 H,'Hanken Grotesk',system-ui,sans-serif;color:var(--ink,#2a2826);letter-spacing:.03em}
   .arec-sheet.open{opacity:1;pointer-events:auto}
@@ -41,13 +44,14 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     const ui = document.createElement('div'); ui.className = 'arec off';
-    ui.innerHTML = `<span class="dot"></span><button aria-label="share a video of what you played">share</button>`;
+    ui.innerHTML = `<span class="dot"></span><button class="main" aria-label="share a video of what you played">share</button>` +
+      `<span class="fmts"><button data-f="story">story</button><button data-f="post">post</button><button data-f="square">square</button></span>`;
     document.body.appendChild(ui);
-    const btn = ui.querySelector('button');
+    const btn = ui.querySelector('button.main');
 
     const sheet = document.createElement('div'); sheet.className = 'arec-sheet';
     sheet.innerHTML = `<video playsinline loop muted></video><div class="side"><b>your garden</b>
-      <span class="note">what you just played, vertical.<br>for stories and reels.</span>
+      <span class="note">what you just played.</span>
       <button data-a="share">share</button><button data-a="save">save video</button><button data-a="sound">sound on</button>
       <button data-a="close">close</button></div>`;
     document.body.appendChild(sheet);
@@ -73,8 +77,8 @@
       c2.globalAlpha = 1; c2.fillStyle = bg; c2.fillRect(0, 0, W, H);
       c2.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
       c2.fillStyle = ink; c2.globalAlpha = .78; c2.textAlign = 'center';
-      c2.font = '300 34px ' + fam; c2.fillText(o.mark, W / 2, H - 150);
-      c2.globalAlpha = .45; c2.font = '300 26px ' + fam; c2.fillText(o.url, W / 2, H - 106);
+      c2.font = '300 34px ' + fam; c2.fillText(o.mark, W / 2, H / 2 + 440);   // dentro il quadrato centrale: resta in story, post e square
+      c2.globalAlpha = .45; c2.font = '300 26px ' + fam; c2.fillText(o.url, W / 2, H / 2 + 480);
       const a = Math.max(fadeIn ? 1 - (now - fadeIn) / (FADE * 1000) : 0, fadeEnd ? 1 - (fadeEnd - now) / (FADE * 1000) : 0);
       if (a > 0) { c2.globalAlpha = Math.min(1, a); c2.fillStyle = bg; c2.fillRect(0, 0, W, H); }
     }
@@ -128,9 +132,13 @@
       cancelAnimationFrame(raf); g.alwaysDraw = prevAlways;
     }
 
-    function exportNow() {
-      if (exporting) return;
-      if (!slots.length) { if (blob) deliver(); return; }   // niente di nuovo: si ricondivide l'ultimo
+    // --- share: un tocco chiude il pezzo e mostra i formati; la scelta condivide (telefono) o salva (computer)
+    const FMT = { story: null, post: [1080, 1350], square: [1080, 1080] };    // story = la tela cosi' com'e', 9:16
+    let master = null, ready = null, fmtNow = 'story';
+
+    function finalize() {                            // chiude la registrazione piu' lunga e da' il file 9:16
+      if (exporting) return ready;
+      if (!slots.length) return ready || Promise.resolve(null);
       exporting = true;
       const keep = slots.reduce((a, b) => (age(b) > age(a) ? b : a)), keepS = age(keep) / 1000;
       slots.forEach(sl => { if (sl !== keep) drop(sl); });
@@ -138,26 +146,53 @@
       if (keep.rec.state === 'paused') keep.rec.resume();
       keep.pausedAt = 0;
       if (!live) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-      fadeEnd = performance.now() + FADE * 1000;         // dissolvenza nel fondo, poi si chiude il file
-      setTimeout(() => {
+      fadeEnd = performance.now() + FADE * 1000;     // dissolvenza nel fondo, poi si chiude il file
+      ready = new Promise(ok => setTimeout(() => {
         keep.rec.onstop = () => {
-          blob = new Blob(keep.chunks, { type: type.split(';')[0] });
+          master = new Blob(keep.chunks, { type: type.split(';')[0] });
           fadeEnd = 0; fadeIn = 0; exporting = false; live = false; quietFor = 0;
           cancelAnimationFrame(raf); raf = 0; g.alwaysDraw = prevAlways;
           ui.classList.remove('live');
-          if (vid.src) URL.revokeObjectURL(vid.src);
-          vid.src = URL.createObjectURL(blob);
-          window.dispatchEvent(new CustomEvent('askarec', { detail: { blob, type, seconds: keepS } }));
-          deliver();
+          window.dispatchEvent(new CustomEvent('askarec', { detail: { blob: master, type, seconds: keepS } }));
+          ok(master);
         };
         keep.rec.stop();
-      }, FADE * 1000 + 60);
+      }, FADE * 1000 + 60));
+      return ready;
     }
-    // un tocco: dove si puo' condividere un file si apre subito il foglio del sistema (Instagram, Salva video...);
-    // se il browser rifiuta (gesto troppo lontano) compare l'anteprima col suo "share"; dove non si puo', si salva il file
+
+    async function crop(fmt, onP) {                  // post e square: ritaglio al centro, audio copiato com'e'
+      const [w, h] = FMT[fmt];
+      const MB = await import(LIB);
+      const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
+      const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
+      const conv = await MB.Conversion.init({ input, output, showWarnings: false,
+        video: { crop: { left: 0, top: Math.round((H - h) / 2), width: w, height: h }, codec: 'avc', bitrate: MB.QUALITY_HIGH } });
+      if (!conv.isValid) throw new Error('conversion not possible');
+      conv.onProgress = p => onP(p);
+      await conv.execute();
+      return new Blob([output.target.buffer], { type: 'video/mp4' });
+    }
+
+    async function choose(fmt) {
+      fmtNow = fmt; showPick(false);
+      const m = await ready; if (!m) return;
+      if (fmt === 'story') blob = m;
+      else {
+        try { blob = await crop(fmt, p => { btn.textContent = `preparing ${Math.round(p * 100)}%`; }); }
+        catch (e) { blob = m; fmtNow = 'story'; flash('only story here'); }  // browser senza WebCodecs: resta il 9:16
+        btn.textContent = 'share';
+      }
+      if (vid.src) URL.revokeObjectURL(vid.src);
+      vid.src = URL.createObjectURL(blob);
+      vid.style.aspectRatio = fmtNow === 'story' ? '9/16' : FMT[fmtNow].join('/');
+      deliver();
+    }
+    // dove si puo' condividere un file si apre il foglio del sistema (Instagram: storia, reel, post; Salva video...);
+    // se il browser lo rifiuta (troppo tempo dal tocco, es. dopo il ritaglio) compare l'anteprima col suo "share"
     async function deliver() {
       if (canShare()) {
-        try { await navigator.share({ files: [file()], text: o.url }); return; }
+        try { await navigator.share({ files: [file()] }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
         openSheet(); return;
       }
@@ -169,24 +204,30 @@
       sheet.querySelector('[data-a=share]').hidden = !canShare();
       sheet.classList.add('open');
     }
+    function showPick(on) { ui.classList.toggle('pick', on); }
     function save() { const l = document.createElement('a'); l.href = vid.src; l.download = file().name; document.body.appendChild(l); l.click(); l.remove(); }
     function flash(w) { btn.textContent = w; setTimeout(() => { btn.textContent = 'share'; }, 2200); }
-    const ext = () => (type.startsWith('video/mp4') ? 'mp4' : 'webm');
+    const ext = () => (blob.type.startsWith('video/mp4') ? 'mp4' : 'webm');
     const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
-    const file = () => new File([blob], `aska-garden-${stamp()}.${ext()}`, { type: blob.type });
+    const file = () => new File([blob], `aska-garden-${fmtNow}-${stamp()}.${ext()}`, { type: blob.type });
     const canShare = () => !!(navigator.canShare && blob && navigator.canShare({ files: [file()] }));
 
-    btn.addEventListener('click', exportNow);
+    btn.addEventListener('click', () => {
+      if (ui.classList.contains('pick')) { showPick(false); return; }
+      if (!slots.length && !master) return;
+      finalize(); showPick(true);                    // il file si chiude mentre si sceglie
+    });
+    ui.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => choose(b.dataset.f)));
     sheet.addEventListener('click', async e => {
       const a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === 'close') { sheet.classList.remove('open'); vid.pause(); }   // al prossimo suono si ricomincia da capo
       if (a === 'sound') { vid.muted = !vid.muted; e.target.textContent = vid.muted ? 'sound on' : 'sound off'; }
       if (a === 'save') save();
-      if (a === 'share') { try { await navigator.share({ files: [file()], text: o.url }); } catch (_) {} }
+      if (a === 'share') { try { await navigator.share({ files: [file()] }); } catch (_) {} }
     });
 
     if (!setup() && g.onAudio) g.onAudio(() => setup());
-    return { exportNow, type, get blob() { return blob; }, get seconds() { return slots.reduce((m, s) => Math.max(m, age(s)), 0) / 1000; }, get live() { return live; } };
+    return { share: () => btn.click(), choose, type, get blob() { return blob; }, get seconds() { return slots.reduce((m, s) => Math.max(m, age(s)), 0) / 1000; }, get live() { return live; } };
   }
   window.AskaRec = { attach, pickType };
 })();
