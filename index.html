@@ -54,6 +54,7 @@
   }
   a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
   #looks { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; gap: 22px; padding: max(40px, env(safe-area-inset-top)) 90px 0; pointer-events: none; }
+  #looks[hidden] { display: none; }
   #looks button { pointer-events: auto; text-decoration: none; color: var(--haze); white-space: nowrap; }
   #looks button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; }
   body.dark { --ink: #E9E6DF; --haze: #A9A69F; --mute: #A9A69F; --bg: #24282E; background: #24282E; }
@@ -565,14 +566,17 @@ void main() {
     pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
   };
 
+  // Francesco chose look 5, Paper (13.12.2026). The others stay in the code:
+  // add ?looks to the address to see the words that switch between them.
   const nav = document.getElementById('looks');
+  nav.hidden = !new URLSearchParams(location.search).has('looks');
   LOOKS.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = (i + 1) + ' ' + l.name;
     b.addEventListener('click', () => setLook(i)); nav.appendChild(b); });
-  addEventListener('keydown', e => { const i = 'qwerty'.indexOf(e.key); if (i >= 0) setLook(i); });
+  addEventListener('keydown', e => { const i = 'qwerty'.indexOf(e.key); if (i >= 0 && !nav.hidden) setLook(i); });
 
   setup();
   layout();
-  setLook((+new URLSearchParams(location.search).get('v') || 6) - 1);
+  setLook((+new URLSearchParams(location.search).get('v') || 5) - 1);
   me.tx = me.x = W / 2; me.ty = me.y = H / 2;
   requestAnimationFrame(frame);
 })();
