@@ -162,3 +162,18 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   da 0,45 in su (`BASS_FROM`); anche i tuning fork scelgono fra le note dell'accordo. Se tutto tace il giro si
   dimentica tre volte piu' in fretta di come e' arrivato. I nomi degli accordi non stanno scritti sulla pagina.
   Prove: /tmp `notes1.js` (100 s, le note si spostano), `harm1.js` (eta' forzata: 90 note su 90 sull'accordo).
+- 13.12.2026, suono (Francesco: "a volte un po' harsh, un po' boomy, tutto un po' piu' clear, piu' suoni naturali dei
+  sample"). Misura prima, tutto acceso: sotto 250 Hz c'era la stessa energia che fra 250 e 1000 Hz. Fatto:
+  pietra bassa da 2,1 a 1,7 (`LEVEL`), passa alto a 45 Hz e shelf -2,5 dB sotto 170 Hz sull'uscita, stanza piu'
+  corta e leggera (`impulse(6, 4.6)`, ritorno 0,5, mandate 0,4 e 0,2 per la bassa, taglio a 340 Hz), echi piu' bassi
+  e tagliati a 420 Hz: i bassi scendono di circa 4 dB, il resto resta. Campioni piu' naturali: nessuna nota oltre
+  circa un'ottava sopra la registrazione (`TOP` 2,1), meno ondeggiamento d'intonazione (da 8-12 a 4-6 cent), le note
+  suonate piu' in alto sono piu' piano. Niente note a un semitono da una che sta ancora suonando (`ringing`,
+  `clash`: fa su mi, si su do battevano). Prove: /tmp `harsh1.js` (spettro e picco all'uscita). Non ascoltato.
+- 13.12.2026: l'ultimo passo della guida (la mano accanto a "share") dopo 6 secondi sfuma e la guida si chiude da
+  sola (`LAST_STAYS`), chiesto da Francesco: la mano non deve restare li'.
+- 13.12.2026, chiesto da Francesco: le scritte della guida piu' lente (un passo fatto resta 3,2 s, `STEP_STAYS`,
+  l'ultimo 8 s, `LAST_STAYS`; scritte e cerchio sfumano in 0,9 s). Tuning fork +3 dB (`FORK_VOL` 1) e ogni goccia
+  suona in un punto a caso fra sinistra e destra, in binaurale (`chain.ears`: tre panner HRTF a turno, a 1,6 m
+  intorno alla catena; meta' delle gocce scivola dall'altra parte in 3,6 s mentre risuona). Prove: /tmp `fork1.js`
+  (differenza destra / sinistra da -18 a +21 dB, picco -5,7 dB). Non ascoltato: in cuffia rende di piu'.

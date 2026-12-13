@@ -125,7 +125,7 @@
   #guide { display: none; }
   .latte.guiding #guide { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   .guiding .hint { opacity: 0 !important; }
-  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; transition: border-color .4s, opacity .5s; --d: 60px; }
+  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; transition: border-color .4s, opacity .9s ease; --d: 60px; }
   .g-ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; opacity: 0; animation: gpulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
   @keyframes gpulse { 0%, 32% { transform: scale(1); opacity: 0; } 34% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.34); opacity: 0; } }
   /* the hand that shows what to do: an open hand in hairline, its fingertips on the middle of the circle
@@ -157,7 +157,7 @@
   #guide.out .g-ring { opacity: 0; }
   /* a few words for each step, where the eye rests at the foot of the page (Francesco and Aska, 13.12.2026:
      the tutorial needs something written). the hand shows where, the words say what */
-  .g-cap { position: fixed; left: 36px; bottom: calc(72px + env(safe-area-inset-bottom)); max-width: min(620px, calc(100vw - 72px)); transition: opacity .45s; }
+  .g-cap { position: fixed; left: 36px; bottom: calc(72px + env(safe-area-inset-bottom)); max-width: min(620px, calc(100vw - 72px)); transition: opacity .9s ease; }
   .g-cap p { margin: 0; }
   .g-t { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
   .g-s { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--haze); }   /* the line under it stays (Francesco, 13.12.2026) */
@@ -676,7 +676,7 @@ void main() {
   // A chain comes down to a small stone basin. Tap the basin and it starts
   // to rain: each drop runs down the chain and rings one of Aska's tuning
   // forks when it lands. Tap again and it stops.
-  const FORK_VOL = 0.7;                                        // the forks a little lower, about 3 dB (Francesco, 13.12.2026)
+  const FORK_VOL = 1;                                          // Francesco, 13.12.2026: first 3 dB lower (0.7), then "3 dB more": back to 1
   const FORK_PC = { C: 0, D: 2, E: 4, G: 7, A: 9, C8: 0, B: 11, F: 5 };
   const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8', 'B', 'F'];     // the pentatonic of the stones first; B and F come up rarely, for colour
   const chain = { x: -0.62, y: -0.42, px: 0, py: 0, R: 0, on: false, drop: -1, t: 0, next: 0, hits: [-9, -9, -9], bufs: {}, last: '' };
@@ -702,7 +702,20 @@ void main() {
     const takes = chain.bufs[n]; if (!takes || !takes.length) return;
     const src = ctx.createBufferSource(); src.buffer = takes[Math.floor(Math.random() * takes.length)];
     const g = ctx.createGain(); g.gain.value = (0.35 + Math.random() * 0.4) * FORK_VOL;
-    src.connect(g); g.connect(chain.bus); src.start();
+    // Each drop rings somewhere else between left and right, placed for two ears (binaural, best on
+    // headphones), and half of them drift across to the other side while they ring (Francesco, 13.12.2026).
+    const ear = chain.ears && chain.ears[chain.ear = ((chain.ear || 0) + 1) % chain.ears.length];
+    if (ear) {
+      const t = ctx.currentTime, lx = (me.x - W / 2) / unit * METERS, lz = (me.y - H / 2) / unit * METERS;
+      const a = (Math.random() * 2 - 1) * 1.4, R = 1.6, x0 = lx + Math.sin(a) * R, z0 = lz - Math.cos(a) * R;   // up to 80 degrees to either side, in front
+      if (ear.positionX) {
+        for (const q of [ear.positionX, ear.positionZ]) q.cancelScheduledValues(t);
+        ear.positionX.setValueAtTime(x0, t); ear.positionZ.setValueAtTime(z0, t);
+        if (Math.random() < 0.5) { const a2 = -a * (0.5 + Math.random() * 0.5); ear.positionX.linearRampToValueAtTime(lx + Math.sin(a2) * R, t + 3.6); ear.positionZ.linearRampToValueAtTime(lz - Math.cos(a2) * R, t + 3.6); }
+      } else ear.setPosition(x0, 0, z0);
+      chain.at = a;                                          // (for the tests)
+    }
+    src.connect(g); g.connect(ear || chain.bus); src.start();
     src.onended = () => g.disconnect();
   }
   function rain(dt) {
@@ -872,7 +885,7 @@ void main() {
   // end so it never turns to mud) and into two long tape echoes that answer each other left and
   // right, Music for Airports fashion. At the end a low cut, a gentle compressor that holds many
   // loops together without pumping, and a limiter so nothing can clip.
-  const LEVEL = [2.1, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
+  const LEVEL = [1.7, 1.25, 1.15, 1.05, 1.0, 0.95, 0.8, 0.75];       // by stone: low notes need more, high ones less, to sound equally loud
   let room = null, echo = null;
   function prepare() {
     if (ctx) return;
@@ -885,27 +898,28 @@ void main() {
 
     // the end of the chain
     master = gain(1);
-    const lowcut = filt('highpass', 32);
+    const lowcut = filt('highpass', 45);
+    const lean_ = ctx.createBiquadFilter(); lean_.type = 'lowshelf'; lean_.frequency.value = 170; lean_.gain.value = -2.5;   // less boom: the lows a little lighter
     const glue = ctx.createDynamicsCompressor();
     glue.threshold.value = -20; glue.knee.value = 14; glue.ratio.value = 2; glue.attack.value = 0.06; glue.release.value = 0.7;
     const trim = gain(0.72);                                            // the compressor adds its own make-up gain
     out = ctx.createDynamicsCompressor();                               // the limiter; the recorder listens here
     out.threshold.value = -2.5; out.knee.value = 0; out.ratio.value = 20; out.attack.value = 0.002; out.release.value = 0.16;
-    master.connect(lowcut); lowcut.connect(glue); glue.connect(trim); trim.connect(out); out.connect(ctx.destination);
+    master.connect(lowcut); lowcut.connect(lean_); lean_.connect(glue); glue.connect(trim); trim.connect(out); out.connect(ctx.destination);
 
     // the room
     room = gain(1);
     const pre = ctx.createDelay(0.2); pre.delayTime.value = 0.028;
-    const verb = ctx.createConvolver(); verb.buffer = impulse(7.5, 6.2);
-    const roomOut = gain(0.62);
-    link(room, pre, filt('highpass', 190), verb, filt('lowpass', 6800), roomOut, master);
+    const verb = ctx.createConvolver(); verb.buffer = impulse(6, 4.6);           // a shorter, lighter room: the bowls themselves come first
+    const roomOut = gain(0.5);
+    link(room, pre, filt('highpass', 340), verb, filt('lowpass', 6800), roomOut, master);
     wet = room;
 
     // the two echoes: 1.9 s on the left answers 2.7 s on the right, each time darker and fainter
     echo = gain(1);
     const dl = ctx.createDelay(4), dr = ctx.createDelay(4); dl.delayTime.value = 1.9; dr.delayTime.value = 2.7;
-    const fl = gain(0.36), fr = gain(0.36), echoOut = gain(0.5);
-    link(echo, filt('highpass', 260), dl);
+    const fl = gain(0.36), fr = gain(0.36), echoOut = gain(0.4);
+    link(echo, filt('highpass', 420), dl);
     link(dl, filt('lowpass', 2600), fl, dr);
     link(dr, filt('lowpass', 2600), fr, dl);
     const side = (node, where) => {
@@ -924,7 +938,7 @@ void main() {
       return p;
     };
     STONES.forEach((b, i) => {
-      b.panner = strip(0.5, i ? 0.3 : 0.12);          // the low bowl hardly goes to the echoes
+      b.panner = strip(i ? 0.4 : 0.2, i ? 0.3 : 0.1);  // the low bowl hardly goes to the room and the echoes: that is where the boom was
       place(b.panner, b.wx, b.wz);
       b.bus = gain(1.6 * LEVEL[i]); b.bus.connect(b.panner);
       b.an = ctx.createAnalyser(); b.an.fftSize = 8192; b.bus.connect(b.an);
@@ -932,6 +946,12 @@ void main() {
     chain.panner = strip(0.5, 0.35);
     place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     chain.bus = gain(1); chain.bus.connect(chain.panner);
+    chain.ears = [0, 1, 2].map(() => {                       // three places for the forks, each heard with two ears (HRTF): a drop takes the next one
+      const p = ctx.createPanner();
+      p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1.6; p.rolloffFactor = 0.7; p.maxDistance = 30;
+      p.connect(master); link(p, gain(0.45), room); link(p, gain(0.3), echo);
+      return p;
+    });
     loadForks();
     loadOcean();
     loadSamples();
@@ -1007,6 +1027,7 @@ void main() {
   // (C D E G A), two rungs away at most, and is drawn back home now and then. The big low stone keeps its
   // note: it is the ground the others move over, and low notes that move turn to mud.
   const PENTA = [0, 2, 4, 7, 9], rung = i => 12 * Math.floor(i / 5) + PENTA[((i % 5) + 5) % 5];
+  const TOP = 2.1;                                          // no swell is played more than about an octave above its recording: higher than that a bowl stops sounding like one
   const WANDER_AFTER = 25;                                  // seconds a stone has been on before its notes start to move
   function drift(b, d) {                                    // semitones from the stone's note to d rungs of the pentatonic away
     if (!d) return 0;
@@ -1014,7 +1035,7 @@ void main() {
     let i = Math.floor(here / 12) * 5 - 1, best = i;
     for (let j = i; j < i + 8; j++) if (Math.abs(rung(j) - here) < Math.abs(rung(best) - here)) best = j;
     const semis = rung(best + d) - here, rate = (b.rate || 1) * Math.pow(2, ((b.semi || 0) + semis) / 12);
-    return rate > 2.4 || rate < 0.66 ? 0 : semis;           // out of the range where a bowl sounds well: stay home
+    return rate > TOP || rate < 0.66 ? 0 : semis;           // out of the range where a bowl sounds well: stay home
   }
   function wander(b) {
     if (b.i === 0 || !b.pat || !b.pat.length) return;
@@ -1043,6 +1064,10 @@ void main() {
     if (HARM.age === 0) HARM.t0 = null;
     HARM.follow = Math.max(0, Math.min(1, (HARM.age - HARM_AFTER) / HARM_RAMP)) * HARM_MOST;
   }
+  // What is sounding now, by pitch class, so that a new note never lands a semitone from one that is still
+  // ringing (F on a held E, B on a held C): two bowls that close beat against each other and sound harsh.
+  let ringing = [];
+  const clash = (semi, t) => ringing.some(r => r.until > t && [1, 11].includes(mod12(r.pc - semi)));
   // semitones to add to a swell so that it lands on the chord of the moment (0 = it keeps its own note)
   function lean(b, d, t) {
     const f = HARM.follow;
@@ -1058,7 +1083,7 @@ void main() {
     const own = (b.rate || 1) * Math.pow(2, ((b.semi || 0) + d) / 12), s = rnd() < 0.5 ? 1 : -1;
     for (const o of [s, -s, 2 * s, -2 * s]) {
       const r = own * Math.pow(2, o / 12);
-      if (ch.pc.includes(mod12(here + o)) && r <= 2.4 && r >= 0.66) return o;
+      if (ch.pc.includes(mod12(here + o)) && r <= TOP && r >= 0.66 && !clash(here + o, t)) return o;
     }
     return 0;
   }
@@ -1077,18 +1102,20 @@ void main() {
     const L = LOOPS[b.i], d = drift(b, e.d || 0), h = lean(b, d, t), own = (b.rate || 1) * Math.pow(2, ((b.semi || 0) + d + h) / 12);
     let up = canUp(b) ? e.up || 0 : 0;
     if (up === 2 && h) up = 1;                             // on a chord note the second voice is the octave: a fifth above could fall outside the key
-    if (own * ABOVE[up] > 2.45) up = 0;
+    if (own * ABOVE[up] > TOP) up = 0;
     const rate = own * ABOVE[up];
     b.says = d + h;                                        // (for the tests: how far from its own note the stone last played)
+    { const k = DEGREE[b.note] + (b.steps || 0), o = Math.floor(k / 6);
+      ringing = ringing.filter(r => r.until > t); ringing.push({ pc: mod12(o * 12 + SCALE[k - o * 6] + d + h + (up === 2 ? 7 : 0)), until: t + L.dur * 1.3 }); }
     const src = ctx.createBufferSource();
     src.buffer = b.bufs[b.take++ % b.bufs.length];
     src.playbackRate.value = rate;
     if (src.detune) {                                   // a little tape wow: every swell drifts a few cents on its own
-      src.detune.setValueAtTime((rnd() - 0.5) * 8, t);
-      src.detune.linearRampToValueAtTime((rnd() - 0.5) * 12, t + L.dur * 1.5);
+      src.detune.setValueAtTime((rnd() - 0.5) * 4, t);
+      src.detune.linearRampToValueAtTime((rnd() - 0.5) * 6, t + L.dur * 1.5);
     }
     const len = L.dur * (e.up ? 0.75 : 1), att = quick ? 0.35 : Math.min(2.2, len * 0.28);
-    const vel = e.vel * (e.up ? 0.6 : 1);
+    const vel = e.vel * (up ? 0.6 : 1) * Math.pow(Math.min(1, 1.25 / rate), 0.6);   // the higher a swell is played, the softer: high pure notes are the ones that turn harsh
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vel, t + att);
@@ -1462,9 +1489,11 @@ void main() {
     { t: 'share your garden', s: 'save a short video of what you made.', t2: 'enter', s2: "aska's work is this way.",   // t2, s2: when there is nothing to share yet
       at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false, quiet: true },
   ];
+  const STEP_STAYS = 3200;                                // ms a step stays once it has been done: time to read it (Francesco, 13.12.2026: the text slower)
+  const LAST_STAYS = 8000;                                // ms the last step stays before the guide closes itself
   function guideShow(i) {
     if (i >= GUIDE.length) return guideEnd();
-    GD.i = i; GD.doneAt = 0; GD.moved = false;
+    GD.i = i; GD.doneAt = 0; GD.moved = false; GD.at = performance.now();
     const st = GUIDE[i], q = c => GD.el.querySelector(c);
     const bare = st.t2 && !document.querySelector('.arec:not(.off)');
     q('.g-t').textContent = bare ? st.t2 : st.t; q('.g-s').textContent = bare ? st.s2 : st.s;
@@ -1486,9 +1515,14 @@ void main() {
     ring.style.width = ring.style.height = 2 * R + 'px';
     ring.style.transform = `translate(${(a.x - R).toFixed(1)}px,${(a.y - R).toFixed(1)}px)`;
     ring.style.setProperty('--d', (R + 14).toFixed(0) + 'px');           // how far the hand slides when it shows a stone being moved
+    if (st.quiet) {                                       // the last step asks for nothing: after a few seconds the hand gets out of the way by itself (Francesco, 13.12.2026)
+      const waited = performance.now() - GD.at;
+      if (waited > LAST_STAYS) GD.el.classList.add('out');
+      if (waited > LAST_STAYS + 1000) return guideEnd();
+    }
     if (!GD.doneAt && st.done()) { GD.doneAt = now; GD.el.classList.add('ok'); }
-    if (GD.doneAt && now - GD.doneAt > 1500) GD.el.classList.add('out');
-    if (GD.doneAt && now - GD.doneAt > 2100) guideShow(GD.i + 1);
+    if (GD.doneAt && now - GD.doneAt > STEP_STAYS) GD.el.classList.add('out');          // the words stay a while after the thing is done, then go slowly
+    if (GD.doneAt && now - GD.doneAt > STEP_STAYS + 1000) guideShow(GD.i + 1);
   }
   GD.el.querySelector('.g-next').addEventListener('click', () => guideShow(GD.i + 1));
   GD.el.querySelector('.g-skip').addEventListener('click', guideEnd);
@@ -1503,6 +1537,15 @@ void main() {
     gap: () => { const on = STONES.filter(b => !b.off); let m = 1e9; on.forEach((a, i) => on.forEach((b, j) => { if (j > i) m = Math.min(m, Math.hypot(a.px - b.px, a.py - b.py) - a.rock - b.rock); })); return m / unit; },
     onAudio(cb) { if (awake) cb(ctx, out); else audioWaiters.push(cb); },
     pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, ocean: on => { startAudio(); oceanSet(on); }, oceanState: ocean, stones: STONES, colours: Ku, guide: GD, chain, notes: () => STONES.map(b => b.held && b.pat ? b.pat.map(e => drift(b, e.d || 0)) : null), harmony: HARM, says: () => STONES.map(b => b.held ? b.says || 0 : null), chordNow: () => HARM.t0 == null ? -1 : CHORDS.indexOf(chordAt(ctx.currentTime)), hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
+    // carry stone i to (fx, fy), a fraction of the page, as a finger would: its pitch and place in the stereo follow.
+    // only the pitch page (pitch/) uses it, for the people of its garden seen in 3D
+    move: (i, fx, fy) => { const b = STONES[i]; if (!b || b.off) return;
+      b.px = Math.max(b.rock, Math.min(W - b.rock, fx * W)); b.py = Math.max(b.rock, Math.min(H - b.rock, fy * H));
+      b.wx = (b.px - W / 2) / unit * METERS; b.wz = (b.py - H / 2) / unit * METERS;
+      if (b.panner) place(b.panner, b.wx, b.wz);
+      if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) { swell(b, { up: 0, vel: 0.4 }, ctx.currentTime, true); if (rnd() < 0.5) evolve(b, ctx.currentTime); }
+      redraw = true; },
+    size: () => [W, H],
   };
 
   // Francesco chose look 5, Paper (13.12.2026). The others stay in the code:
