@@ -370,35 +370,53 @@ void main() {
     float R = uC.z;
     vec2 v = p - uC.xy;
     float d = length(v);
-    col *= 1. - .14 * (1. - smoothstep(R * .9, R * 1.55, length(v - vec2(.12, .16) * R)));
-    if (d < R + 1.5) {
-      vec3 rim = sand * vec3(.84, .845, .85) * (.96 + .08 * clamp(dot(normalize(v + 1e-4), -L.xy), -1., 1.));
-      vec3 water = mix(vec3(.34, .37, .39), vec3(.27, .30, .32), smoothstep(0., R * .72, d));
-      water = mix(water, uOk.rgb * mix(.92, .8, smoothstep(0., R * .72, d)), uE.w);
+    if (uE.w > 0.) {
+      // latte: the basin is drawn, not modelled. A hairline ring like the outlines of the lettering,
+      // still pale water inside, no glow; a drop leaves hairline rings that widen and fade, and
+      // the thread ends in a bead of gold.
+      float Rb = R * .84;
+      col *= 1. - .045 * (1. - smoothstep(Rb * .98, Rb * 1.28, length(v - vec2(.05, .08) * R)));
+      col = mix(col, mix(sand, uOk.rgb, .42), smoothstep(.8, -.8, d - Rb));
       float rp = 0.;
       for (int k = 0; k < 3; k++) {
         float age = k == 0 ? uR.x : (k == 1 ? uR.y : uR.z);
-        if (age >= 0. && age < 4.) {
-          float x = d - age * R * .34;
-          rp += exp(-x * x / (2. * R * R * .0035)) * exp(-age * .9);
-        }
+        if (age >= 0. && age < 4.) rp += (1. - smoothstep(.35, 1.15, abs(d - age * Rb * .3))) * exp(-age * 1.15);
       }
-      water += vec3(.3) * rp;
-      vec3 bc = mix(water, rim, smoothstep(R * .72 - 1., R * .72 + 1., d));
-      bc *= 1. - .1 * smoothstep(R * .72 - R * .14, R * .72, d) * step(d, R * .72);
-      col = mix(col, bc, smoothstep(1.5, -.5, d - R));
+      col = mix(col, uStone, clamp(rp, 0., 1.) * .5 * step(d, Rb - 2.5));
+      col = mix(col, uStone, (1. - smoothstep(.4, 1.1, abs(d - Rb))) * .62);
+      col = mix(col, uLine, 1. - smoothstep(2.1 * uScale, 3. * uScale, d));
+    } else {
+      col *= 1. - .14 * (1. - smoothstep(R * .9, R * 1.55, length(v - vec2(.12, .16) * R)));
+      if (d < R + 1.5) {
+        vec3 rim = sand * vec3(.84, .845, .85) * (.96 + .08 * clamp(dot(normalize(v + 1e-4), -L.xy), -1., 1.));
+        vec3 water = mix(vec3(.34, .37, .39), vec3(.27, .30, .32), smoothstep(0., R * .72, d));
+        water = mix(water, uOk.rgb * mix(.92, .8, smoothstep(0., R * .72, d)), uE.w);
+        float rp = 0.;
+        for (int k = 0; k < 3; k++) {
+          float age = k == 0 ? uR.x : (k == 1 ? uR.y : uR.z);
+          if (age >= 0. && age < 4.) {
+            float x = d - age * R * .34;
+            rp += exp(-x * x / (2. * R * R * .0035)) * exp(-age * .9);
+          }
+        }
+        water += vec3(.3) * rp;
+        vec3 bc = mix(water, rim, smoothstep(R * .72 - 1., R * .72 + 1., d));
+        bc *= 1. - .1 * smoothstep(R * .72 - R * .14, R * .72, d) * step(d, R * .72);
+        col = mix(col, bc, smoothstep(1.5, -.5, d - R));
+      }
     }
     // the chain, drawn as one thin line coming down to the basin
     float s = 15. * uScale, x0 = p.x - uC.x;
-    if (abs(x0) < s && p.y < uC.y - R * .1) {
+    if (abs(x0) < s && p.y < uC.y - R * .1 * (1. - uE.w)) {
       // (latte, on a narrow screen: the thread only appears below the name written at the top left)
       float thread = uE.w > 0. && uC.x < 170. ? smoothstep(52., 104., p.y) : 1.;
-      col *= 1. - .07 * thread * (1. - smoothstep(.4 * uScale, 2. * uScale, abs(x0 - 2.4 * uScale)));
+      col *= 1. - .07 * thread * (1. - uE.w) * (1. - smoothstep(.4 * uScale, 2. * uScale, abs(x0 - 2.4 * uScale)));   // its shadow (not in latte: flat)
       col = mix(col, uLine, (1. - smoothstep(.35 * uScale, 1.1 * uScale, abs(x0))) * mix(.6, .95, uE.w) * thread);
       // a drop running down the chain
       if (uR.w >= 0.) {
         vec2 dp = vec2(x0, p.y - uR.w * uC.y);
-        col = mix(col, mix(vec3(.97, .98, 1.), uStone, uE.w), (1. - smoothstep(1.6 * uScale, 2.6 * uScale, length(dp * vec2(1., .55)))) * .95);
+        float bead = mix(1., .82, uE.w);
+        col = mix(col, mix(vec3(.97, .98, 1.), uLine * .86, uE.w), (1. - smoothstep(1.6 * uScale * bead, 2.6 * uScale * bead, length(dp * vec2(1., .55)))) * .95);
       }
     }
   }

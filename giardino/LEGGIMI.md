@@ -82,3 +82,6 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   dietro `uE.w`. Nella pagina (`body.latte`, elementi `.lonly`): Hanken Grotesk minuscolo, "aska matsumiya" in alto a
   sinistra, pillola `credits` in alto a destra, kanji 庭 in contorno (Shippori Mincho) in basso a sinistra, linea
   sottile con la punta d'oro che cresce con le pietre accese (`gold()`), `enter →`. Screenshot: desktop e telefono.
+- 13.12.2026 (catena, latte): Francesco: "quasi ci siamo ma ancora un po' AI slop". Nel look Latte la vaschetta e'
+  disegnata, non modellata: cerchio a filo (come i contorni del lettering), acqua chiara ferma, niente alone; le gocce
+  lasciano cerchi a filo che si allargano; il filo d'oro non ha ombra e finisce in un pallino d'oro; la goccia e' d'oro.
