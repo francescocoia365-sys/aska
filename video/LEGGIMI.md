@@ -2,6 +2,9 @@ Salvataggio del giardino come video per Instagram (storie, reel).
 
 - `registra.js`: modulo unico, non tocca il giardino. Uso: dopo aver creato `window.askaGarden`,
   includere `../video/registra.js` e chiamare `AskaRec.attach(window.askaGarden)`.
+- Veduta verticale (chiesta da Francesco il 13.12: nel video devono vedersi tutti gli elementi, non un taglio centrale):
+  se esiste `askaGarden.portrait` (canvas 9:16, es. 720x1280, col giardino ricomposto in verticale e aggiornato mentre
+  `alwaysDraw` e' vero) il video registra quello a tutto schermo; se manca vale il quadro centrale.
 - Contratto del giardino: `askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw }`
   (canvas WebGL con `preserveDrawingBuffer: true`; `out` = ultimo nodo prima di `ctx.destination`;
   `ctx` e `out` possono arrivare dopo il primo tocco; con `alwaysDraw` il giardino disegna ogni frame).

@@ -85,3 +85,26 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
 - 13.12.2026 (catena, latte): Francesco: "quasi ci siamo ma ancora un po' AI slop". Nel look Latte la vaschetta e'
   disegnata, non modellata: cerchio a filo (come i contorni del lettering), acqua chiara ferma, niente alone; le gocce
   lasciano cerchi a filo che si allargano; il filo d'oro non ha ombra e finisce in un pallino d'oro; la goccia e' d'oro.
+- 13.12.2026 (colore, ocean drum, pietre), chiesto da Francesco. **Colore**: mentre una pietra suona, le strisce del
+  velo alla sua altezza prendono in circa un minuto un filo del suo colore (`tintOf` nello shader, uno per pietra;
+  `b.tint` in `uL.z`, `TINT` .38, piu' pietre si dividono il colore, non lo sommano) e lo perdono altrettanto piano;
+  anche l'acqua (`uKo`). Solo nel look Latte. **Ocean drum**: non si tiene piu' premuto, un tocco sull'acqua lo accende
+  o lo spegne (`oceanSet`, `oceanTouch`); acceso e' un loop che entra, resta 4,5-9,5 s, esce e torna dopo 11-23 s,
+  ogni onda con un volume diverso (`oceanSwell`, scritto sul nastro dal battito, quindi va anche in secondo piano;
+  `OCEAN_MAX` .18). Un tocco su una pietrina del lago cambia il mare, un altro lo ridà. **Pietre**: quella disegnata
+  (`sx`, `sy`, `sr`, `press`) segue quella vera con un ritardo morbido (85 ms; grandezza e affondo 300 ms) e il
+  trascinamento parte senza scatto.
+- 13.12.2026 (veduta verticale per il video), chiesto da Francesco nella chat del video: nel video verticale devono
+  vedersi tutti gli elementi, non il taglio centrale dello schermo largo. `askaGarden.portrait` = secondo canvas WebGL
+  720x1280 (`UP`, `upMake`, `upright`, stesso shader con `build(g)` e stessa `paint`): il giardino ribaltato sulla
+  diagonale (`upX` / `upY`: quel che andava da sinistra a destra va dall'alto in basso), stesso stato, catena dall'alto,
+  lago dal basso (`uFlip`). Si disegna solo mentre `alwaysDraw` e' vero, a 30 al secondo; e' `null` su telefono in
+  verticale. `alwaysDraw` e' ora un get / set: accenderlo disegna subito la veduta.
+- 13.12.2026 (onde di carta), Francesco: le onde, soprattutto della pietra bassa, erano "troppo render 3D" e con glitch;
+  le vuole piu' smooth, "piu' carta"; un secondo colore, "sempre un giallo" delicatissimo; le onde che piano piano
+  alterano i colori dello sfondo. Fatto: le onde non sono piu' la forma d'onda letta dall'analizzatore (era lei a
+  tremare) ma anelli morbidi `sin` con lunghezza dalla nota (`waveLen`, in `uL.w`: do centrale 38 px, pietra bassa 58)
+  e fase che cammina a `SPEED` (`uF`); l'ampiezza resta il volume vero di quando l'anello e' partito (`past`, canale
+  blu di `uW`). Rilievo trattenuto nel look Latte (`PAPER`: goffratura, niente luci ne' tagli). Ogni anello porta il
+  pigmento della sua pietra, che allontanandosi vira al giallo (`ink`, `INK`, `YELLOW`), e cresce col tempo di suono;
+  piu' tardi arrivano poche strisce gialle nello sfondo (`uYel`, 45 s).
