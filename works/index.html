@@ -2,65 +2,64 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>aska matsumiya · credits</title>
-<meta name="claude:search" content="Credits page of a composer's website: films, commissioned work and projects on a horizontal strip of identical colour posters, scrolled sideways; each film opens its own page. Huge grotesk titles mixed with a calligraphic italic letter, tiny uppercase captions, a light panel inside a black frame.">
+<meta name="claude:search" content="Credits page of a composer's website: films, commissioned work and projects on a horizontal strip of identical colour posters, scrolled sideways; each film opens its own page. Soft grey-violet grotesk on milk white fading to lilac, outlined serif kanji, thin gold accents.">
 <style>
 @view-transition{navigation:auto}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Regular.ttf);font-weight:400}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Medium.ttf);font-weight:500}
-@font-face{font-family:C;src:url(../fonts/CormorantGaramond-Italic.woff2);font-style:italic;font-weight:300 700}
-:root{--frame:#0b0b0b;--bg:#f1f1ef;--ink:#0d0d0d;--mute:#6f6f6c;--pad:clamp(14px,1.6vw,22px)}
+@font-face{font-family:M;src:url(../fonts/ShipporiMincho-subset.woff2)}
+:root{--milk:#faf7f5;--bg:linear-gradient(180deg,#faf7f5 50%,#efe9f2);--ink:#6d5d7c;--mute:#85779a;--line:rgba(109,93,124,.25);--gold:#b89b4a}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--frame);color:var(--ink);font-family:H,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:var(--milk);color:var(--ink);font-family:H,system-ui,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased}
 a,button{color:inherit;text-decoration:none;font:inherit;background:none;border:0;cursor:pointer}
-i,.it{font-family:C,serif;font-style:italic;font-weight:400}
-.panel{position:fixed;inset:var(--pad);background:var(--bg);border-radius:10px;overflow:hidden}
-.micro{font-size:10.5px;line-height:1.35;letter-spacing:.02em;text-transform:uppercase}
-header{position:absolute;left:28px;right:28px;top:22px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-.mark{font-size:22px;font-weight:500;letter-spacing:-.04em}
-.mark i{font-size:26px;margin-left:1px}
-nav{display:flex;gap:18px;align-items:center}
-nav button{opacity:.45}nav button.on{opacity:1}
-.pill{border:1px solid var(--ink);border-radius:20px;padding:3px 10px}
+i{font-style:normal}
+.k{font-family:M,serif;font-weight:400;color:transparent;-webkit-text-stroke:1px rgba(109,93,124,.55);letter-spacing:.02em}
+.panel{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+.micro{font-size:12px;line-height:1.5;letter-spacing:.01em}
+header{position:absolute;left:36px;right:36px;top:26px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.mark{font-size:15px}
+nav{display:flex;gap:24px;align-items:center}
+nav button{opacity:.55}nav button.on{opacity:1}
+nav .pill{opacity:1}
+.pill{border:1px solid var(--ink);border-radius:20px;padding:3px 12px}
 #strip{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab}
 #strip::-webkit-scrollbar{display:none}#strip.drag{cursor:grabbing}
-#row{height:100%;display:flex;align-items:center;gap:28px;padding:0 28px;width:max-content}
-.sec{flex:none;height:100%;display:flex;flex-direction:column;justify-content:center;position:relative;padding-right:40px}
-.sec h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8;white-space:nowrap}
-.sec h2 i{font-weight:300;letter-spacing:-.02em;font-size:1.18em;margin:0 -.02em;position:relative;top:.06em}
-.sec .micro{display:flex;gap:28px;margin-top:28px}
-.w{flex:none;width:calc(48vh*2/3);user-select:none;-webkit-user-drag:none}
-.ph{height:48vh;background:#1a1a1a;border-radius:3px;overflow:hidden;position:relative;transition:transform .6s cubic-bezier(.2,.7,.2,1);contain:paint}
+#row{height:100%;display:flex;align-items:center;gap:30px;padding:0 36px;width:max-content}
+.sec{flex:none;height:100%;display:flex;flex-direction:column;justify-content:center;position:relative;padding-right:56px}
+.sec .k,.end .k{display:block;font-size:clamp(54px,10vh,92px);line-height:1;margin-bottom:10px;white-space:nowrap}
+.sec h2,.end h2{font-weight:500;font-size:clamp(72px,13vh,118px);letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.sec .micro{margin-top:18px;color:var(--mute)}
+.w{flex:none;width:calc(49vh*2/3);user-select:none;-webkit-user-drag:none}
+.ph{height:49vh;background:#e6dfea;border-radius:3px;overflow:hidden;position:relative;box-shadow:0 14px 36px rgba(80,60,100,.14);transition:transform .6s cubic-bezier(.2,.7,.2,1);contain:paint}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.ph b{position:absolute;left:16px;right:16px;bottom:14px;color:#f1f1ef;font-family:C,serif;font-style:italic;font-weight:300;font-size:38px;line-height:1}
+.ph b{position:absolute;left:16px;right:16px;bottom:14px;font-weight:500;font-size:26px;line-height:1.05;letter-spacing:-.02em}
 .w:hover .ph{transform:scale(1.015)}
 .w:focus-visible{outline:1px solid var(--ink);outline-offset:6px}
-
-.cap{display:grid;grid-template-columns:28px 1fr;gap:8px;margin-top:12px;min-height:2.8em}
-.cap .t{font-weight:500}
+.cap{display:grid;grid-template-columns:26px 1fr;gap:6px;margin-top:14px;min-height:3em}
+.cap .m{color:var(--mute)}
 .end{flex:none;width:min(60vw,760px);padding-left:20px}
-.end h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8}
-.end h2 i{font-weight:300;font-size:1.18em}
-.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(4,max-content);gap:28px;line-height:1.6}
-.end .micro b{font-weight:400;color:var(--mute);display:block}
+.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(4,max-content);gap:32px;line-height:1.7}
+.end .micro b{font-weight:500;color:var(--mute);display:block}
 .end a:hover,nav button:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
-footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-#bar{position:absolute;left:28px;right:28px;bottom:46px;height:1px;background:rgba(0,0,0,.15)}
-#bar span{position:absolute;top:0;left:0;height:1px;background:var(--ink);will-change:transform}
+footer{position:absolute;left:36px;right:36px;bottom:22px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+#bar{position:absolute;left:36px;right:36px;bottom:54px;height:1px;background:var(--line)}
+#bar span{position:absolute;top:-1px;left:0;height:3px;border-radius:2px;background:var(--gold);will-change:transform}
 @media (max-width:760px){
- header,footer{left:16px;right:16px}#bar{left:16px;right:16px}
- nav button[data-go]{display:none}
+ header,footer{left:16px;right:16px}header{top:18px}#bar{left:16px;right:16px}
+ nav button[data-go]{display:none}nav{gap:10px}
  .w{width:58vw}.ph{height:87vw}
  #row{gap:18px;padding:0 16px}
- .sec h2,.end h2{font-size:25vw}
+ .sec h2,.end h2{font-size:19vw}.sec .k,.end .k{display:block;font-size:14vw}
+ .sec{padding-right:28px}
  .end{width:86vw;padding-left:0}.end .micro{grid-template-columns:1fr 1fr;gap:18px}
  #chips{display:flex}
 }
-#chips{display:none;position:absolute;left:16px;right:16px;bottom:58px;gap:16px;z-index:5}
-#chips button{opacity:.45;padding:6px 0}#chips button.on{opacity:1}
+#chips{display:none;position:absolute;left:16px;right:16px;bottom:64px;gap:16px;z-index:5}
+#chips button{opacity:.55;padding:6px 0}#chips button.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.ph{transition:none}}
 </style></head><body>
 <div class="panel">
-<header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">a<i>m</i></a>
+<header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">aska matsumiya</a>
 <nav class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="contact"></button><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
 <div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="contact"></button></div>
@@ -73,19 +72,19 @@ footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-c
 <script>
 {
 const {esc,t}=Aska,W=WORKS;
-// titoli enormi: una lettera in corsivo calligrafico
-const SEC={film:'fil<i>m</i>',commissioned:'commiss<i>i</i>oned',projects:'pro<i>j</i>ects'};
+// titolo di sezione col suo kanji a contorno sopra
+const KJ={film:'映画',commissioned:'委嘱作品',projects:'プロジェクト'};
 const row=document.getElementById('row'),strip=document.getElementById('strip');
 function draw(){
  let last='',num=0,html='';const jp=Aska.isJp();
  W.forEach((w,n)=>{
   if(w.cat!==last){last=w.cat;num=0;const c=W.filter(x=>x.cat===w.cat).length;
-   html+=`<div class="sec" id="s-${w.cat}"><h2>${SEC[w.cat]}</h2><div class="micro"><span>${String(c).padStart(2,'0')} ${esc(t('works'))}</span><span>${esc(jp?w.cat:({film:'映画',commissioned:'委嘱作品',projects:'プロジェクト'})[w.cat])}</span></div></div>`}
+   html+=`<div class="sec" id="s-${w.cat}"><span class="k" aria-hidden="true">${KJ[w.cat]}</span><h2>${w.cat}</h2><div class="micro">${String(c).padStart(2,'0')} ${esc(t('works'))}</div></div>`}
   num++;
   html+=`<a class="w" href="${Aska.url(w)}" data-s="${w.slug}"><div class="ph">${w.img>=0?`<img src="img/${w.img}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w.title)+'</b>'}</div>
-  <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w.title)}</span>${w.jp?' &nbsp;'+esc(w.jp):''}<br><span style="color:var(--mute)">${esc(w.meta||'')}</span></span></div></a>`;
+  <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w.title)}</span>${w.jp?' &nbsp;'+esc(w.jp):''}<br><span class="m">${esc(w.meta||'')}</span></span></div></a>`;
  });
- html+=`<div class="end" id="s-contact"><h2>${jp?'連絡先':'cont<i>a</i>ct'}</h2><div class="micro">
+ html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
  <span><b>${esc(t('studio'))}</b>aska matsumiya<br><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
  <span><b>${esc(t('film'))}</b>wme entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
  <span><b>${esc(t('management'))}</b>atc management<br>toby donnelly<br><a href="mailto:Toby@ATCManagement.com">toby@atcmanagement.com</a></span>
@@ -111,7 +110,7 @@ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;mov
 addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag')});
 let ticking=0;strip.addEventListener('scroll',()=>{if(!raf)cur=target=strip.scrollLeft;if(!ticking){ticking=1;requestAnimationFrame(()=>{ticking=0;bar()})}},{passive:true});
 const bs=document.querySelector('#bar span'),hint=document.getElementById('hint'),navb=[...document.querySelectorAll('[data-go]')];
-const pad=()=>innerWidth<=760?16:28;
+const pad=()=>innerWidth<=760?16:36;
 function measure(){secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);bar()}
 let lastOn='';
 function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
