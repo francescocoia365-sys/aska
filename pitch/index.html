@@ -94,13 +94,13 @@
   </div>
 </div>
 
-<script src="world.js?v=10"></script>
+<script src="world.js?v=12"></script>
 <script>
 (() => {
   const SAY = {
     people: ['where a stone lies is the note it plays.', 'each slice of the sand is a note, each ring an octave: low at the centre, high at the edge. drag a stone yourself.'],
     structure: ['a light dome over a garden of sand.', 'about 19 m across and 9.5 m high, one way in.'],
-    sound: ['a sound dome: every stone is its own channel.', '10 sound objects (8 stones, rain, pond) · 29 speakers in three rings and the top, 4 subs · cameras follow the stones 30 times a second · a spatial processor places each sound'],
+    sound: ['a sound dome: every stone is its own channel.', '29 speakers and 4 subs around the garden. each sound comes out of the speakers nearest to its stone, and follows it when it moves.'],
   };
   const frame = document.getElementById('g'), say = document.getElementById('say');
   let G = null;

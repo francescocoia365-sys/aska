@@ -42,11 +42,12 @@
   // high at the edge. Where a stone lies is what it plays. The bigger stones start nearer the centre.
   const NOTES = ['C', 'D', 'E', 'G', 'A', 'B'], SOLFA = ['do', 're', 'mi', 'sol', 'la', 'ti'], DEG = { L: 0, C: 0, D: 1, E: 2, G: 3, A: 4, B: 5 };
   const RINGW = 2, NRING = 3, SLICE0 = -Math.PI / 2;      // ring width in metres, rings, where the first slice starts
+  const RB = 6.6;                                          // the round bed of sand, in metres
   const POS = {};                                          // where each stone lies in the model
   const cellOf = (x, z) => ({ ring: Math.min(NRING - 1, Math.floor(Math.hypot(x, z) / RINGW)),
     slice: Math.floor((((Math.atan2(z, x) - SLICE0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * 6) % 6 });
   function setPos(i, x, z) {                               // put a stone somewhere: the garden plays the note of that place
-    const m = SIDE / 2 - 0.5; x = Math.max(-m, Math.min(m, x)); z = Math.max(-m, Math.min(m, z));
+    const m = RB - 0.7, d = Math.hypot(x, z); if (d > m) { x *= m / d; z *= m / d; }          // the base is round (Francesco, 13.12.2026)
     POS[i] = { x, z };
     const b = G.stones[i], c = cellOf(x, z), [w, h] = G.size(), u = Math.min(w, h) / 2;
     if (b.hy == null) return;                              // the silent stand-in has no notes
@@ -65,11 +66,12 @@
     all.forEach(o => { o.x = POS[o.i].x; o.z = POS[o.i].z; Object.assign(o, cellOf(o.x, o.z)); });
     return all;
   }
-  function chainAt() { const [x, z] = toW(G.chain.px, G.chain.py); return { x, z }; }
+  function chainAt() { let [x, z] = toW(G.chain.px, G.chain.py); const d = Math.hypot(x, z), m = RB - 1.3; if (d > m) { x *= m / d; z *= m / d; } return { x, z }; }
   function pondAt() {                                   // the pond sits at the edge of the page: here it comes in from the edge
     const [x, z] = toW(G.oceanState.px, G.oceanState.py), [w, h] = G.size(), u = Math.min(w, h) / 2;
     const R = G.oceanState.R ? (G.oceanState.R / u) * SIDE * 0.4 : 1.5;
-    return { x: Math.min(x, SIDE / 2 - R * 0.55), z, R };
+    const d = Math.hypot(x, z) || 1, m = RB - R * 0.55;   // it comes in from the rim
+    return { x: x * m / d, z: z * m / d, R };
   }
   const heldCount = () => G ? G.stones.filter(b => b.held && !b.off).length : 0;
 
@@ -96,7 +98,7 @@
   }
   { const top = [0, DR, 0]; for (let j = 0; j < NAZ; j++) DF.push([DV[RINGS][j], DV[RINGS][(j + 1) % NAZ], top]); }
   function drawDome() {
-    const fill = fade.structure, wire = 0.1 * fade.people + 0.07 * fade.sound + 0.55 * fade.structure;
+    const fill = fade.structure, wire = 0.55 * fade.structure;   // no dome over the people (Francesco, 13.12.2026)
     if (fill < 0.02 && wire < 0.02) return;
     const L = [-0.45, 0.8, -0.4], Ln = Math.hypot(...L);
     const faces = DF.map(t => { const p = t.map(v => P(v[0], v[1], v[2]));
@@ -144,7 +146,7 @@
     if (fade.sound > 0.05 && !front) {                    // the lines: from each sound to the speakers that carry it
       src.forEach(o => feeds(o.x, o.z, o.y).forEach(f => {
         const sp = SPK[f.k], [X0, Y0] = P(o.x, y0 + o.y, o.z), [X1, Y1] = P(sp.x, sp.y, sp.z);
-        g2.globalAlpha = (0.3 + 0.65 * f.w) * fade.sound; g2.strokeStyle = C.gold; g2.lineWidth = 0.6 + 1.6 * f.w;
+        g2.globalAlpha = (0.3 + 0.65 * f.w) * fade.sound; g2.strokeStyle = C.gold; g2.lineWidth = 1 + 1.4 * f.w;
         g2.setLineDash([3, 4]); g2.lineDashOffset = -now * 18; g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); g2.setLineDash([]);
       }));
       g2.globalAlpha = 1;
@@ -154,19 +156,15 @@
     const a = fade.sound; if (a < 0.03) return;
     // the three rings the speakers sit on, and four ribs: the dome reduced to what carries sound
     const rr = DR - 0.35;
-    g2.globalAlpha = a * 0.55; [0.11, 0.56, 1.01].forEach(el => poly(ringPts(0, 0, Math.cos(el) * rr, Math.sin(el) * rr, 72), null, C.ink, 0.8));
-    g2.globalAlpha = a * 0.22; g2.strokeStyle = C.ink; g2.lineWidth = 0.8;
-    for (let m = 0; m < 4; m++) { const az = m / 4 * Math.PI + 0.39; g2.beginPath();
-      for (let k = 0; k <= 40; k++) { const el = k / 40 * Math.PI, [X, Y] = P(Math.cos(el) * Math.cos(az) * rr, Math.sin(el) * rr, Math.cos(el) * Math.sin(az) * rr); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y); }
-      g2.stroke(); }
+    g2.globalAlpha = a * 0.4; [0.11, 0.56, 1.01].forEach(el => poly(ringPts(0, 0, Math.cos(el) * rr, Math.sin(el) * rr, 72), null, C.ink, 0.8));
     const order = SPK.map((sp, k) => ({ sp, k, d: P(sp.x, sp.y, sp.z)[2] })).sort((p, q) => q.d - p.d);
     let n = 0; const num = new Map(); SPK.forEach((sp, k) => { if (sp.kind !== 'sub') num.set(k, ++n); });
     g2.font = `400 ${phone ? 9 : 10.5}px H, system-ui, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle';
     for (const { sp, k } of order) {
       g2.globalAlpha = a;
-      const lit = Math.min(1, sp.lv * 1.6), fill = lit > 0.05 ? mix(C.ink, C.gold, lit) : C.ink;
+      const lit = Math.min(1, sp.lv * 2.2), fill = lit > 0.05 ? mix('#a99bb8', C.gold, lit) : '#a99bb8';   // at rest pale, playing gold
       if (sp.kind === 'sub') { box(sp.x, 0, sp.z, 0.32, 0.38, C.haze); continue; }
-      const [X, Y] = P(sp.x, sp.y, sp.z), r = Math.max(3.5, s * 0.14) * (1 + lit * 0.5);
+      const [X, Y] = P(sp.x, sp.y, sp.z), r = Math.max(3, s * 0.12) * (1 + lit * 0.9);
       g2.beginPath(); g2.arc(X, Y, r, 0, 7); g2.fillStyle = fill; g2.fill();
     }
     g2.globalAlpha = 1;
@@ -182,8 +180,8 @@
   // ---------------------------------------------------------------- people
   const rnd = (a, b) => a + Math.random() * (b - a);
   function gate() {                                     // people come in from any side, across the low edge
-    const side = Math.floor(Math.random() * 4), t = rnd(-4.5, 4.5), o = SIDE / 2 + 2.6;
-    return [[t, -o], [o, t], [t, o], [-o, t]][side];
+    const a = Math.random() * Math.PI * 2, o = RB + 3;
+    return [Math.cos(a) * o, Math.sin(a) * o];
   }
   function spawn() {
     const [x, z] = gate();
@@ -222,7 +220,7 @@
       p.tx = o.x + Math.cos(ang) * (o.r + 0.45); p.tz = o.z + Math.sin(ang) * (o.r + 0.45);
     } else if (a.what === 'rain') { const c = chainAt(); p.tx = c.x + 0.7; p.tz = c.z + 0.5; }
     else if (a.what === 'pond') { const d = pondAt(); p.tx = d.x - d.R - 0.4; p.tz = d.z + rnd(-0.6, 0.6); }
-    else if (a.what === 'stand') { p.tx = rnd(-4, 4); p.tz = rnd(-4, 4); }
+    else if (a.what === 'stand') { const q = Math.random() * 7, r = rnd(1, RB - 1.5); p.tx = Math.cos(q) * r; p.tz = Math.sin(q) * r; }
     else { const [x, z] = gate(); p.tx = x; p.tz = z; }
     p.state = 'walk';
   }
@@ -240,7 +238,7 @@
       const ta = Math.atan2(st.z, st.x) + (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 1.1), tr = Math.max(0.9, Math.min(5.2, Math.hypot(st.x, st.z) + rnd(-2.2, 2.2)));
       const dx = Math.cos(ta) * tr - st.x, dz = Math.sin(ta) * tr - st.z;                 // to the next note, and often another octave
       p.carry = { i: a.stone, ox: p.x - st.x, oz: p.z - st.z, sx: st.x, sz: st.z,
-        ex: Math.max(-5, Math.min(5, st.x + dx)), ez: Math.max(-5, Math.min(5, st.z + dz)), t: 0, len: rnd(3.5, 6) };
+        ex: st.x + dx, ez: st.z + dz, t: 0, len: rnd(3.5, 6) };
       p.state = 'carry';
     } else if (a.what === 'rain') { G.rain(); p.state = 'pause'; p.wait = now + rnd(3, 6); p.reach = now + 0.7; }
     else if (a.what === 'pond') { G.ocean(!G.oceanState.on); p.state = 'pause'; p.wait = now + rnd(3, 6); p.reach = now + 0.7; }
@@ -283,23 +281,18 @@
     return lo.slice(0, -1).concat(up.slice(0, -1));
   }
   function drawGarden(now) {
-    const h = SIDE / 2, e = 0.32, E = h + 0.35;
-    // the low wooden edge, then the sand inside it
-    const corners = [[-E, -E], [E, -E], [E, E], [-E, E]];
-    const sides = [[0, 1], [1, 2], [2, 3], [3, 0]].map(([a, b]) => {
-      const A = corners[a], B = corners[b];
-      return { pts: [P(A[0], 0, A[1]), P(B[0], 0, B[1]), P(B[0], e, B[1]), P(A[0], e, A[1])], d: P((A[0] + B[0]) / 2, 0, (A[1] + B[1]) / 2)[2] };
-    }).sort((a, b) => b.d - a.d);
-    sides.slice(0, 2).forEach(sd => poly(sd.pts, C.edgeSide, C.line, 0.8));
-    poly(corners.map(([x, z]) => P(x, e, z)), C.edgeTop, C.line, 0.8);
-    poly([[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, z]) => P(x, e * 0.5, z)), C.sand, C.line, 0.8);
-    sides.slice(2).forEach(sd => poly(sd.pts, C.edgeSide, C.line, 0.8));
+    const h = RB, e = 0.32, E = RB + 0.35;
+    // the low wooden edge, a ring, then the round bed of sand inside it
+    const lo = ringPts(0, 0, E, 0, 96), hi = ringPts(0, 0, E, e, 96);
+    poly(hull(lo.concat(hi)), C.edgeSide, C.line, 0.8);
+    poly(hi, C.edgeTop, C.line, 0.8);
+    poly(ringPts(0, 0, RB, e * 0.5, 96), C.sand, C.line, 0.8);
     // the sand is raked in rings, and the rings and the slices of the wheel are drawn a little stronger:
     // a slice is a note, a ring an octave. the cell a singing stone lies in takes a line of gold
     const st = stones(), y1 = e * 0.5, RM = RINGW * NRING;
-    g2.save(); g2.beginPath(); [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([x, z], k) => { const [X, Y] = P(x, y1, z); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y); }); g2.closePath(); g2.clip();
-    for (let r = 0.4; r < h * 1.42; r += 0.4) poly(ringPts(0, 0, r, y1, 72), null, C.rake, 1);
-    const wheel = 0.5 * fade.people + 0.5 * fade.sound;
+    g2.save(); g2.beginPath(); ringPts(0, 0, RB, y1, 96).forEach(([X, Y], k) => k ? g2.lineTo(X, Y) : g2.moveTo(X, Y)); g2.closePath(); g2.clip();
+    for (let r = 0.4; r < RB; r += 0.4) poly(ringPts(0, 0, r, y1, 72), null, C.rake, 1);
+    const wheel = 0.5 * fade.people;                    // the wheel of notes belongs to the people's view only
     if (wheel > 0.02) {
       g2.globalAlpha = wheel; g2.strokeStyle = C.line; g2.lineWidth = 1;
       for (let k = 1; k <= NRING; k++) poly(ringPts(0, 0, k * RINGW, y1, 96), null, C.line, 1);
@@ -332,10 +325,10 @@
   }
   function drawThings(now, ctx0) {
     const { st, y0 } = ctx0, items = [];
-    for (const o of st) items.push({ d: P(o.x, 0, o.z)[2], draw: () => drawStone(o, y0) });
+    for (const o of st) items.push({ d: P(o.x, 0, o.z)[2], draw: () => { g2.globalAlpha = o.held ? 1 : 1 - 0.65 * fade.sound; drawStone(o, y0); g2.globalAlpha = 1; } });
     if (G) {
-      const c = chainAt(); items.push({ d: P(c.x, 0, c.z)[2], draw: () => drawChain(c, y0, now) });
-      const pd = pondAt(); items.push({ d: P(pd.x, 0, pd.z)[2] + 100, draw: () => drawPond(pd, y0, now) });
+      const c = chainAt(); items.push({ d: P(c.x, 0, c.z)[2], draw: () => { g2.globalAlpha = 1 - 0.65 * fade.sound; drawChain(c, y0, now); g2.globalAlpha = 1; } });
+      const pd = pondAt(); items.push({ d: P(pd.x, 0, pd.z)[2] + 100, draw: () => { g2.globalAlpha = 1 - 0.65 * fade.sound; drawPond(pd, y0, now); g2.globalAlpha = 1; } });
     }
     if (fade.people > 0.03) for (const p of people) items.push({ d: P(p.x, 0, p.z)[2], draw: () => { g2.globalAlpha = fade.people; drawPerson(p, now); g2.globalAlpha = 1; } });   // people only in their own view
     items.sort((a, b) => b.d - a.d).forEach(it => it.draw());
@@ -360,8 +353,8 @@
   }
   function drawPond(pd, y0, now) {
     const pts = Array.from({ length: 56 }, (_, k) => { const a = k / 56 * Math.PI * 2, w = 1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5);
-      return [pd.x + Math.cos(a) * pd.R * w, pd.z + Math.sin(a) * pd.R * 0.85 * w]; }).filter(([x]) => x < SIDE / 2);
-    pts.push([SIDE / 2, pts[pts.length - 1][1]], [SIDE / 2, pts[0][1]]);
+      return [pd.x + Math.cos(a) * pd.R * w, pd.z + Math.sin(a) * pd.R * 0.85 * w]; });
+    g2.save(); g2.beginPath(); ringPts(0, 0, RB, y0, 96).forEach(([X, Y], k) => k ? g2.lineTo(X, Y) : g2.moveTo(X, Y)); g2.closePath(); g2.clip();
     poly(pts.map(([x, z]) => P(x, y0 + 0.01, z)), C.pond, C.pondLine, 0.8);
     if (G && G.oceanState.on) {                         // the tide: slow rings that cross the water
       const a = (now * 0.25) % 1;
@@ -370,8 +363,9 @@
       g2.restore(); g2.globalAlpha = 1;
     }
     [[0.35, -0.25, 0.16], [0.1, 0.35, 0.11], [0.55, 0.3, 0.09]].forEach(([u, v, r]) => {
-      const x = pd.x + u * pd.R, z = pd.z + v * pd.R; if (x < SIDE / 2 - 0.1) poly(ringPts(x, z, r, y0 + 0.03, 20, r * 0.8), C.stoneTop);
+      const k = -1 / (Math.hypot(pd.x, pd.z) || 1), x = pd.x + (pd.x * k * u - pd.z * k * v) * pd.R, z = pd.z + (pd.z * k * u + pd.x * k * v) * pd.R; if (Math.hypot(x, z) < RB - 0.2) poly(ringPts(x, z, r, y0 + 0.03, 20, r * 0.8), C.stoneTop);
     });
+    g2.restore();                                      // the clip to the round bed
   }
   function drawPerson(p, now) {
     const bob = p.state === 'walk' ? Math.abs(Math.sin(p.phase)) * 0.04 : 0;
@@ -409,7 +403,7 @@
     cam.tilt += (V.tilt - cam.tilt) * k; cam.zoom += (V.zoom - cam.zoom) * k; cam.spin += V.spin * dt;
     const dtw = Math.min(0.5, now - (frame.lastFade || now)); frame.lastFade = now;   // wall time, so a slow machine fades as fast
     for (const m in fade) fade[m] += ((m === mode ? 1 : 0) - fade[m]) * Math.min(1, dtw * 2.2);
-    tilt = cam.tilt; s = s0 * cam.zoom; cy = cy0 + H * (0.16 * fade.structure + 0.12 * fade.sound);
+    tilt = cam.tilt; s = s0 * cam.zoom * (phone ? 1 - 0.1 * fade.people - 0.3 * fade.sound : 1); cy = cy0 + H * (0.16 * fade.structure + 0.12 * fade.sound);
     yaw = 0.62 + 0.2 * Math.sin((now - t0) * 0.035) + cam.spin;   // the model turns a little, slowly, as if walked round; seen from outside it goes all the way round
     if (G) try {
       stepPeople(now, dt);
@@ -448,13 +442,13 @@
       const pick = kind => SPK.filter(sp => sp.kind === kind).sort((p, q) => P(p.x, p.y, p.z)[0] - P(q.x, q.y, q.z)[0])[0];
       const e = pick('ear'), m = pick('mid'), h = pick('high'), t = SPK.find(sp => sp.kind === 'top');
       const sub = SPK.filter(sp => sp.kind === 'sub').sort((p, q) => P(q.x, 0, q.z)[1] - P(p.x, 0, p.z)[1])[0];
-      label(e.x, e.y, e.z, '16 speakers at ear height', -40, 30, b);
-      label(m.x, m.y, m.z, '8 speakers at 32°', -40, -10, b);
-      label(h.x, h.y, h.z, '4 speakers at 58°', -50, -24, b);
-      label(t.x, t.y, t.z, '1 at the top', 60, -26, b);
-      label(sub.x, 0.4, sub.z, '4 subwoofers on the floor', 50, 26, b);
+      label(e.x, e.y, e.z, phone ? '16 low' : '16 at ear height', phone ? -20 : -46, 0, b);
+      label(m.x, m.y, m.z, phone ? '8 mid' : '8 above', phone ? -20 : -46, 0, b);
+      label(h.x, h.y, h.z, phone ? '4 high' : '4 higher', phone ? -20 : -46, 0, b);
+      label(t.x, t.y, t.z, '1 at the top', 46, -22, b);
+      label(sub.x, 0.4, sub.z, '4 subs', 40, 22, b);
       const st = stones().filter(o => o.held)[0];
-      if (st) label(st.x, y0 + st.r * 0.6, st.z, 'this stone, heard from its 3 nearest speakers', 50, 80, b);
+
     }
   }
 
