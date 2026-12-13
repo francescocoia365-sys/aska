@@ -30,3 +30,4 @@ Salvataggio del giardino come video per Instagram (storie, reel).
   Da provare: iPhone Safari e Instagram, sul sito vero in https.
 
 - "audio" e' la quarta scelta accanto a story / post / square (chiesto da Francesco il 13.12: come voce fra le regolazioni non si capiva): riquadro con la forma del suono a righe sottili (`paintWave`, `readPeaks`), salva solo il suono in wav (pcm 16 bit), stesso inizio / fine e stessa sfumatura del video (`st8.f === "audio"`, `renderAudio()`).
+- Il file si prepara da solo 0,9 s dopo l'ultima regolazione del pannello (`plan`, `render` con un lavoro alla volta, il precedente si annulla): al tocco su share e' gia' pronto, e sul telefono il foglio di condivisione si apre subito. Ingresso dolce di 1 s, immagine e suono (`FADE_IN`, `SND_IN`), chiesto da Francesco il 13.12.
