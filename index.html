@@ -89,7 +89,6 @@
      in outline. Everything here only applies while the Latte look is on. */
   @font-face { font-family: H; src: url(fonts/HankenGrotesk-Regular.ttf); font-weight: 400; font-display: swap; }
   @font-face { font-family: H; src: url(fonts/HankenGrotesk-Medium.ttf); font-weight: 500; font-display: swap; }
-  @font-face { font-family: M; src: url(fonts/ShipporiMincho-subset.woff2); font-display: swap; }
   .lonly { display: none; }
   body.latte {
     --ink: #6d5d7c; --haze: #85779a; --ink2: #6d5d7c; --mute: #85779a; --bg: #faf7f5; --line: rgba(109,93,124,.25); --gold: #b89b4a;
@@ -98,7 +97,7 @@
     text-transform: lowercase;
   }
   .latte .lonly { display: revert; }
-  .latte .ponly, .latte .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .latte .ponly, .latte .name, .latte .role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .latte .corner { padding: max(26px, env(safe-area-inset-top)) 36px max(22px, env(safe-area-inset-bottom)); }
   .latte .tr { display: flex; gap: 24px; align-items: center; }
   .latte a, .latte button { text-decoration: none; text-transform: inherit; }
@@ -108,10 +107,11 @@
   .latte .pill { border: 1px solid var(--ink); border-radius: 20px; padding: 3px 12px; }
   .latte .pill:hover { text-decoration: none; background: var(--ink); color: #faf7f5; }
   .latte .bl { bottom: 46px; }
-  .latte .k { display: block; font-family: M, serif; font-weight: 400; font-size: clamp(48px, 9vh, 84px); line-height: 1; margin-bottom: 12px;
-              color: transparent; -webkit-text-stroke: 1px rgba(109,93,124,.55); text-transform: none; }
   .latte .role { color: var(--haze); margin: 0; }
+  body { transition: opacity .9s ease; } body.leaving { opacity: 0; pointer-events: none; }
   .latte .br a::after { content: " \2192"; }
+  .latte .br { padding-bottom: max(13px, env(safe-area-inset-bottom)); }
+  .latte .br a { font-size: clamp(21px, 1.9vw, 26px); line-height: 1.3; letter-spacing: -.01em; }   /* the way in, easy to see and to hit (Francesco, 13.12.2026) */
   .latte #lbar { position: fixed; left: 36px; right: 36px; bottom: calc(54px + env(safe-area-inset-bottom)); height: 1px; background: var(--line); z-index: 2; pointer-events: none; }
   .latte #lbar span { position: absolute; top: -1px; left: 0; height: 3px; width: 6%; border-radius: 2px; background: var(--gold); transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
   .latte .hint { bottom: 82px; }
@@ -130,11 +130,12 @@
   .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; transition: border-color .4s, opacity .5s; --d: 60px; }
   .g-ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; opacity: 0; animation: gpulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
   @keyframes gpulse { 0%, 32% { transform: scale(1); opacity: 0; } 34% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.34); opacity: 0; } }
-  /* the hand that shows what to do: a hairline drawing, its fingertip on the middle of the circle.
-     outline after the "pointer" icon of Lucide (ISC licence), closed and filled with the paper colour */
+  /* the hand that shows what to do: an open hand in hairline, its fingertips on the middle of the circle
+     (Francesco, 13.12.2026: "piu' una mano aperta"). outline after the "hand" icon of Lucide (ISC licence),
+     closed and filled with the paper colour */
   .g-hand { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; animation: ghand 2.6s cubic-bezier(.4,0,.2,1) infinite; }
-  .g-hand svg { --h: 46px; position: absolute; left: calc(var(--h) * -.333); top: calc(var(--h) * -.083); width: var(--h); height: var(--h); overflow: visible;
-    transform-origin: calc(var(--h) * .333) calc(var(--h) * .083); transform: rotate(-14deg);
+  .g-hand svg { --h: 46px; position: absolute; left: calc(var(--h) * -.5); top: calc(var(--h) * -.167); width: var(--h); height: var(--h); overflow: visible;
+    transform-origin: calc(var(--h) * .5) calc(var(--h) * .167); transform: rotate(-10deg);
     fill: var(--milk, #faf7f5); stroke: var(--ink); stroke-width: .62; stroke-linejoin: round; stroke-linecap: round; }
   @keyframes ghand { 0% { transform: translate(15px,22px); opacity: 0; } 22% { transform: none; opacity: 1; } 33% { transform: scale(.88); opacity: 1; }
     46% { transform: none; opacity: 1; } 72% { transform: none; opacity: 1; } 100% { transform: translate(15px,22px); opacity: 0; } }
@@ -147,11 +148,12 @@
     0% { transform: translate(15px,22px); opacity: 0; } 8% { transform: none; opacity: 1; } 13% { transform: scale(.88); opacity: 1; }
     34% { transform: translateY(calc(-1 * var(--d))) scale(.88); opacity: 1; } 50% { transform: scale(.88); opacity: 1; }
     72% { transform: translateY(var(--d)) scale(.88); opacity: 1; } 90% { transform: scale(.88); opacity: 1; } 100% { transform: translate(15px,22px); opacity: 0; } }
-  /* the last step is a word at the foot of the page: the hand stands above it and points down, without covering it */
-  #guide.nodot .g-ring i { animation: none; }
-  #guide.nodot .g-hand { top: -5px; opacity: 1; animation: ghpoint 2.6s ease-in-out infinite; }
-  #guide.nodot .g-hand svg { transform: rotate(166deg); }
-  @keyframes ghpoint { 0%, 100% { transform: translateY(-8px); } 50% { transform: none; } }
+  /* the last step is a word at the foot of the page: the hand stands beside it and shows it, without covering it */
+  #guide.nodot .g-ring { border-color: transparent; }
+  #guide.nodot .g-ring i { animation: none; opacity: 0; }
+  #guide.nodot .g-hand { left: -6px; opacity: 1; animation: ghpoint 2.6s ease-in-out infinite; }
+  #guide.nodot .g-hand svg { top: calc(var(--h) * -.08); transform-origin: calc(var(--h) * .5) calc(var(--h) * .08); transform: rotate(90deg); }
+  @keyframes ghpoint { 0%, 100% { transform: translateX(-8px); } 50% { transform: none; } }
   #guide.ok .g-ring { border-color: var(--gold); }
   #guide.ok .g-hand, #guide.ok .g-ring i { animation: none; opacity: 0; }
   #guide.out .g-ring { opacity: 0; }
@@ -168,11 +170,11 @@
   @media (prefers-reduced-motion: reduce) { .g-ring i { animation: none; opacity: .5; } .g-hand, #guide.drag .g-hand, #guide.nodot .g-hand { animation: none; opacity: 1; } }
   @media (max-width: 600px) {
     .g-hand svg { --h: 38px; stroke-width: .75; }
+    .latte .br a { font-size: 21px; }
     .g-foot { justify-content: flex-start; padding-left: 16px; gap: 16px; }
     .latte .corner { padding-left: 16px; padding-right: 16px; padding-top: max(18px, env(safe-area-inset-top)); }
     .latte #lbar { left: 16px; right: 16px; }
     .latte .tr { gap: 12px; }
-    .latte .k { font-size: 44px; margin-bottom: 8px; }
     .latte .hint, .latte .arec { bottom: 120px !important; }
   }
 </style>
@@ -184,7 +186,6 @@
 <div class="corner tl"><span class="mark ponly" aria-hidden="true">+++</span><span class="lmark lonly" aria-hidden="true">aska matsumiya</span></div>
 <div class="corner tr"><button id="guideBtn" class="lonly" type="button">guide</button><button id="sound" type="button" hidden>Sound off</button><a class="pill lonly" href="works/index.html">credits</a></div>
 <div class="corner bl">
-  <span class="k lonly" lang="ja" aria-hidden="true">庭</span>
   <h1 class="name">Aska Matsumiya</h1>
   <p class="role">Composer</p>
 </div>
@@ -197,7 +198,7 @@
 </div>
 
 <div id="guide">
-  <div class="g-ring"><i></i><b class="g-hand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14z"/><path d="M10 9v3.2M14 10v2.4M18 11v1.6" fill="none"/></svg></b><span class="g-up" aria-hidden="true">&uarr;</span><span class="g-dn" aria-hidden="true">&darr;</span></div>
+  <div class="g-ring"><i></i><b class="g-hand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14V6a2 2 0 0 1 4 0V4a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14z"/><path d="M10 6v4.5M14 6v4M18 8v3" fill="none"/></svg></b><span class="g-up" aria-hidden="true">&uarr;</span><span class="g-dn" aria-hidden="true">&darr;</span></div>
   <div class="g-cap" role="status"><p class="g-t"></p><p class="g-s"></p></div>
   <div class="g-foot"><span class="g-dots" aria-hidden="true"></span><button type="button" class="g-next" aria-label="next step">&rarr;</button><button type="button" class="g-skip" aria-label="close the guide">&times;</button></div>
 </div>
@@ -1148,6 +1149,27 @@ void main() {
     muted = !muted;
     master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.08);
     soundBtn.textContent = muted ? 'Sound on' : 'Sound off';
+  });
+
+  // Going in to the credits: the music does not stop dead, it fades with the page and then the door opens
+  // (Aska and Francesco, 13.12.2026). Only when something can be heard; otherwise the link is a link.
+  const LEAVE = 0.9;
+  let leaving = false;
+  document.querySelectorAll('a[href^="works/"]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    const heard = ctx && ctx.state === 'running' && !muted && (chain.on || ocean.on || STONES.some(b => b.held || b.energy > 0.03));
+    if (!heard || leaving) return;
+    e.preventDefault(); leaving = true;
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + LEAVE);
+    document.body.classList.add('leaving');
+    setTimeout(() => { location.href = a.href; }, LEAVE * 1000 + 40);
+  }));
+  // back from the credits with the browser's arrow: the garden is there again, and so is its sound
+  addEventListener('pageshow', () => {
+    if (!leaving) return;
+    leaving = false; document.body.classList.remove('leaving');
+    if (ctx && master) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(muted ? 0 : 1, t, 0.4); }
   });
 
   // Leaving the page does not stop the music (see the beat above). The lock screen, the keyboard's
