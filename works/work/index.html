@@ -118,7 +118,7 @@ function render(i){
  idx=(i+N)%N;vi=0;const m=W[idx],film=m.cat==='film';
  document.title='aska matsumiya · '+m.title;
  document.getElementById('wash').style.backgroundImage=`url(${m.img>=0?'../img/s/'+m.img+'.jpg':'../bg.jpg'})`;
- const meta=film?'':[t(m.cat),m.meta].filter(Boolean).join(' · ');
+ const meta='';
  const rows=[];
  if(film){
   if(m.director.length)rows.push(['directed by',list(m.director)]);
@@ -128,6 +128,7 @@ function render(i){
   if(m.released)rows.push(['released',esc(m.released)]);
   if(m.country)rows.push(['country',esc(m.country)+(m.language?' · '+esc(m.language):'')]);
  }
+ if(!film&&m.director&&m.director.length)rows.push(['directed by',list(m.director)]);
  (m.facts||[]).forEach(r=>rows.push([r[0],esc(r[1])]));
  rows.push([m.role,'aska matsumiya']);
  const v=m.videos.length,s=m.spotify;

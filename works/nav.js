@@ -57,7 +57,7 @@ const css=`
 let el=null,pv=null,tab='film',curSlug='';
 function build(){
  const col=c=>{const ws=WORKS.filter(w=>w.cat===c);return `<div class="col c-${c}${c===tab?' on':''}" data-c="${c}"><h3><span>${esc(t(c))}</span><span>${String(ws.length).padStart(2,'0')}</span></h3><ol>${ws.map((w,i)=>
-  `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(w.meta||'')}"${w.slug===curSlug?' class="cur"':''}><span class="n">${String(i+1).padStart(2,'0')}</span><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${w.meta||w.jp?`<small>${esc(jp&&w.jp?w.jp:w.meta||w.jp)}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
+  `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(sub(w))}"${w.slug===curSlug?' class="cur"':''}><span class="n">${String(i+1).padStart(2,'0')}</span><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${(jp&&w.jp)||sub(w)?`<small>${esc(jp&&w.jp?w.jp:sub(w))}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
  <div class="tabs">${CATS.map(c=>`<button data-tab="${c}"${c===tab?' class="on"':''}>${esc(t(c))}</button>`).join('')}</div>
  <div class="cols">${CATS.map(col).join('')}<div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
@@ -85,5 +85,6 @@ function open(slug){
 const close=()=>{if(el)el.classList.remove('open')};
 const isOpen=()=>!!el&&el.classList.contains('open');
 document.documentElement.lang=jp?'ja':'en';
-return {esc,pretty,t,onLang,setLang,isJp:()=>jp,url,img,open,close,isOpen,CATS};
+const sub=w=>w.cat==='film'?[w.type,w.year].filter(Boolean).join(' · '):'';
+return {sub,esc,pretty,t,onLang,setLang,isJp:()=>jp,url,img,open,close,isOpen,CATS};
 })();
