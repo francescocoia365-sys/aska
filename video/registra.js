@@ -264,24 +264,25 @@
     const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
     async function deliver() {
       if (busy) return; busy = true;
+      let msg = '';
       try {
         const fresh = !(made && madeKey === key());
         let b;
         try { b = await render(); }
-        catch (e) { b = master; hint.textContent = 'this browser can only keep the full vertical video'; }
+        catch (e) { b = master; msg = 'this browser can only keep the full vertical video'; }
         const ext = b.type.startsWith('video/mp4') ? 'mp4' : 'webm';
         const file = new File([b], `aska-garden-${st8.f}-${stamp()}.${ext}`, { type: b.type });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file] }); }
           catch (e) {                                  // rifiutato perche' e' passato troppo tempo dal tocco: basta toccare di nuovo
-            if (!(e && e.name === 'AbortError') && fresh) hint.textContent = 'ready: tap share again';
+            if (!(e && e.name === 'AbortError') && fresh) msg = 'ready: tap share again';
           }
         } else {
           const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = file.name;
           document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
-          hint.textContent = 'saved';
+          msg = 'saved';
         }
-      } finally { busy = false; paintControls(); }
+      } finally { busy = false; paintControls(); if (msg) hint.textContent = msg; }
     }
 
     // gesti nel pannello
