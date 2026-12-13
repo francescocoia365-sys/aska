@@ -170,3 +170,5 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   circa un'ottava sopra la registrazione (`TOP` 2,1), meno ondeggiamento d'intonazione (da 8-12 a 4-6 cent), le note
   suonate piu' in alto sono piu' piano. Niente note a un semitono da una che sta ancora suonando (`ringing`,
   `clash`: fa su mi, si su do battevano). Prove: /tmp `harsh1.js` (spettro e picco all'uscita). Non ascoltato.
+- 13.12.2026: l'ultimo passo della guida (la mano accanto a "share") dopo 6 secondi sfuma e la guida si chiude da
+  sola (`LAST_STAYS`), chiesto da Francesco: la mano non deve restare li'.
