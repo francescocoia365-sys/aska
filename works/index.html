@@ -71,42 +71,53 @@ footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-c
 <script>
 {
 const W=[
- ['film','beyond goodbye','さよならのつづき','netflix · 2024'],
- ['film','the listener','','steve buscemi'],
- ['film','kakushigoto','かくしごと','kosai sekine · 2024'],
- ['film','fastest woman on earth','',''],
- ['film','after yang','アフター・ヤン','kogonada · 2021'],
- ['film','skate kitchen','','crystal moselle · 2018'],
- ['film','37 seconds','37セカンズ','hikari · 2019'],
- ["film","i'm your woman",'','julia hart · 2020'],
- ['film','state like sleep','','meredith danluck · 2018'],
- ['film','nymphs','',''],
- ["film","i'm here",'','spike jonze · 2010'],
- ['film','momster','',''],
- ['film','selah and the spades','','tayarisha poe · 2019'],
- ['commissioned','roku · plant waves','',''],
- ['commissioned','soulmates × monster children','','ben briand'],
- ['commissioned','zeiss','','miles jay'],
- ['commissioned','chloé ss23','',''],
- ['commissioned','audi','',''],
- ['commissioned','porsche','',''],
- ['commissioned','chanel napoli','',''],
- ['commissioned','hermès','',''],
- ['commissioned','fade to blue','',''],
- ['commissioned','max mara ss17','',''],
- ['commissioned','max mara fw17','',''],
- ['projects','crystal bowls','','with spitfire audio'],
- ['projects','los angeles ladies choir','',''],
- ['projects','the sads','',''],
- ['projects','rainbow project','',''],
- ['projects','music as furniture','',''],
- ['projects','claire tabouret','','solo exhibition'],
- ['projects','clavadista','','watch'],
- ['projects','that one day','','watch'],
+ ['film','always lalisa','','sue kim · 2026',32],
+ ['film','bare','','lorna tucker · 2026',33],
+ ['film','beyond goodbye','さよならのつづき','netflix · 2024',0],
+ ['film','the listener','','steve buscemi',1],
+ ['film','kakushigoto','かくしごと','kosai sekine · 2024',2],
+ ['film','omnivore','','apple tv+ · 2024',34],
+ ['film','the spiderwick chronicles','','roku · 2024',35],
+ ['film','la fève','','félix rönisch · 2023',36],
+ ['film','all the songs we never sang','','2023',37],
+ ['film','fastest woman on earth','','',3],
+ ['film','phoenix rising','','hbo · 2022',38],
+ ['film','after yang','アフター・ヤン','kogonada · 2021',4],
+ ['film','bruised','','halle berry · 2020',39],
+ ['film','betty','','hbo · 2020',40],
+ ['film','home','','apple tv+ · 2020',41],
+ ['film','skate kitchen','','crystal moselle · 2018',5],
+ ['film','37 seconds','37セカンズ','hikari · 2019',6],
+ ["film","i'm your woman",'','julia hart · 2020',7],
+ ['film','state like sleep','','meredith danluck · 2018',8],
+ ['film','nymphs','','',9],
+ ["film","i'm here",'','spike jonze · 2010',10],
+ ['film','momster','','',11],
+ ['film','selah and the spades','','tayarisha poe · 2019',12],
+ ['commissioned','roku · plant waves','','',-1],
+ ['commissioned','soulmates × monster children','','ben briand',14],
+ ['commissioned','zeiss','','miles jay',15],
+ ['commissioned','chloé ss23','','',16],
+ ['commissioned','audi','','',17],
+ ['commissioned','porsche','','',18],
+ ['commissioned','chanel napoli','','',19],
+ ['commissioned','hermès','','',20],
+ ['commissioned','fade to blue','','',21],
+ ['commissioned','max mara ss17','','',22],
+ ['commissioned','max mara fw17','','',23],
+ ['projects','crystal bowls','','with spitfire audio',24],
+ ['projects','los angeles ladies choir','','',25],
+ ['projects','the sads','','',26],
+ ['projects','rainbow project','','',27],
+ ['projects','music as furniture','','',28],
+ ['projects','claire tabouret','','solo exhibition',29],
+ ['projects','clavadista','','watch',-1],
+ ['projects','that one day','','watch',31],
 ];
 // immagini: works/img/<n>.jpg, tutte 600x900 (2:3). Film = locandine da IMDb; gli altri = immagini del sito di oggi tagliate a 2:3.
 // Quelle che mancano mostrano il titolo.
-const IMG=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31]);
+// w[4] = numero del file in img/ (-1 = manca): resta fisso anche se l'ordine cambia
+const IM=w=>w[4]>=0;
 // titoli enormi: una lettera in corsivo calligrafico
 const SEC={film:['fil<i>m</i>','映画'],commissioned:['commiss<i>i</i>oned','委嘱'],projects:['pro<i>j</i>ects','プロジェクト']};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -116,7 +127,7 @@ W.forEach((w,n)=>{
  if(w[0]!==last){last=w[0];num=0;const c=W.filter(x=>x[0]===w[0]).length;
   html+=`<div class="sec" id="s-${w[0]}"><h2>${SEC[w[0]][0]}</h2><div class="micro"><span>${String(c).padStart(2,'0')} works</span><span>${SEC[w[0]][1]}</span></div></div>`;}
  num++;
- html+=`<a class="w" href="#${n}" data-i="${n}"><div class="ph">${IMG.has(n)?`<img src="img/${n}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w[1])+'</b>'}</div>
+ html+=`<a class="w" href="#${n}" data-i="${n}"><div class="ph">${IM(w)?`<img src="img/${w[4]}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w[1])+'</b>'}</div>
  <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w[1])}</span>${w[2]?' &nbsp;'+esc(w[2]):''}<br><span style="color:var(--mute)">${esc(w[3]||'')}</span></span></div></a>`;
 });
 html+=`<div class="end" id="s-contact"><h2>cont<i>a</i>ct</h2><div class="micro"><span>agent<br>management<br>publishing</span><span>(da compilare<br>con aska)</span><span>instagram<br>spotify<br>imdb</span></div></div>`;
@@ -147,7 +158,7 @@ const sheet=document.getElementById('sheet');let idx=0;
 function openS(i){idx=(i+W.length)%W.length;const w=W[idx];
  document.getElementById('sT').innerHTML=pretty(w[1]);
  document.getElementById('sC').innerHTML=(w[2]?esc(w[2])+'<br>':'')+esc(w[3]||'')+'<br>'+(w[0]==='film'?'original score':'music')+' by aska matsumiya';
- const si=document.getElementById('sI');si.style.visibility=IMG.has(idx)?'visible':'hidden';if(IMG.has(idx))si.src=`img/${idx}.jpg`;
+ const si=document.getElementById('sI');si.style.visibility=IM(w)?'visible':'hidden';if(IM(w))si.src=`img/${w[4]}.jpg`;
  sheet.classList.add('open');history.replaceState(null,'','#'+idx)}
 function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ')}
 row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();if(moved>4)return;openS(+a.dataset.i)});
