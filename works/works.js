@@ -1507,7 +1507,7 @@ const WORKS=[
 "meta": "with spitfire audio",
 "img": 24,
 "role": "music",
-"plot": "Crystal Bowls is a virtual instrument by Aska, made with Spitfire Audio. She recorded her seven quartz crystal singing bowls in a London chapel, so that composers and producers can play them from a keyboard.",
+"plot": "Crystal Bowls is a virtual instrument by Aska Matsumiya, created in collaboration with Spitfire Audio. Recorded in the natural acoustics of a round London chapel, the instrument captures the rich, resonant tones of her seven quartz crystal singing bowls.",
 "facts": [
 [
 "what",

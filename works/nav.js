@@ -8,7 +8,12 @@ const CATS=['film','commissioned','projects'];
 const JP={film:'映画',commissioned:'委嘱作品',projects:'プロジェクト',contact:'連絡先',about:'略歴',index:'目次',credits:'作品',close:'閉じる',garden:'庭',
  'directed by':'監督','created by':'企画','written by':'脚本',starring:'出演',released:'公開',country:'製作国','original score':'音楽',music:'音楽',
  trailer:'予告編',watch:'映像',soundtrack:'サウンドトラック',listen:'試聴',info:'詳細',works:'作品',scroll:'スクロール',
- studio:'スタジオ',management:'マネジメント',elsewhere:'リンク',year:'年',for:'クライアント',production:'制作',award:'受賞','presented by':'提供',length:'上映時間'};
+ studio:'スタジオ',management:'マネジメント',elsewhere:'リンク',year:'年',for:'クライアント',production:'制作',award:'受賞','presented by':'提供',length:'上映時間',email:'メール','crystal bowls':'クリスタルボウル',
+ documentary:'ドキュメンタリー',series:'シリーズ','doc series':'ドキュメンタリーシリーズ',miniseries:'ミニシリーズ',short:'短編','virtual instrument':'バーチャル・インストゥルメント',choir:'合唱団',band:'バンド','ambient music':'アンビエント',exhibition:'展覧会',
+ what:'種類','the bowls':'ボウル','recorded at':'録音場所','made with':'共同制作','virtual instrument, a plugin':'バーチャル・インストゥルメント（プラグイン）','seven, in quartz crystal':'七つ、クォーツ・クリスタル','round chapel, london':'Round Chapel（ロンドン）','gold, original music · ciclope 2020':'金賞（オリジナル音楽）· Ciclope 2020',
+ 'United States':'アメリカ','South Korea':'韓国','United Kingdom':'イギリス',Japan:'日本',Canada:'カナダ',Italy:'イタリア',Brazil:'ブラジル',Sweden:'スウェーデン',
+ English:'英語',Thai:'タイ語',Korean:'韓国語',Japanese:'日本語',Mandarin:'中国語',French:'フランス語',Dutch:'オランダ語',Spanish:'スペイン語',Italian:'イタリア語'};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let jp=false;try{jp=localStorage.getItem('aska-lang')==='jp'}catch(e){}
 const subs=[];
 const t=k=>jp&&JP[k]?JP[k]:k;
@@ -73,7 +78,7 @@ function build(){
   `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(sub(w))}"${w.slug===curSlug?' class="cur"':''}><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${(jp&&w.jp)||sub(w)?`<small>${esc(jp&&w.jp?w.jp:sub(w))}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
  <div class="cols"><nav class="menu">${CATS.map(c=>`<button data-tab="${c}">${esc(t(c))}<sup>${inCat(c).length}</sup></button>`).join('')}
- <a href="${BASE}index.html#bowls" data-a="go">crystal bowls</a><a href="${BASE}index.html#wavy" data-a="go">wavy</a><a href="${BASE}index.html#about" data-a="go">${esc(t('about'))}</a><a href="${BASE}index.html#contact" data-a="go">${esc(t('contact'))}</a></nav>
+ <a href="${BASE}index.html#bowls" data-a="go">${esc(t('crystal bowls'))}</a><a href="${BASE}index.html#wavy" data-a="go">WAVY</a><a href="${BASE}index.html#about" data-a="go">${esc(t('about'))}</a><a href="${BASE}index.html#contact" data-a="go">${esc(t('contact'))}</a></nav>
  <div class="sub">${CATS.map(col).join('')}</div><div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
  <div class="bot micro"><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
  pv=el.querySelector('#ixp');pick(tab);
@@ -97,6 +102,12 @@ function open(slug){
 const close=()=>{if(el)el.classList.remove('open')};
 const isOpen=()=>!!el&&el.classList.contains('open');
 document.documentElement.lang=jp?'ja':'en';
-const sub=w=>[w.type,w.year].filter(Boolean).join(' · ');
-return {sub,esc,pretty,t,onLang,setLang,isJp:()=>jp,url,img,open,close,isOpen,CATS};
+const sub=w=>[t(w.type),w.year].filter(Boolean).join(' · ');
+// testi lunghi e date nella lingua scelta (jp.js puo' mancare: allora resta l'inglese)
+const X=typeof JPX==='undefined'?null:JPX;
+const plot=w=>jp&&X&&X.plot[w.slug]||w.plot||'';
+const quote=w=>jp&&X&&X.quote[w.slug]||w.quote||'';
+const places=s=>jp?String(s||'').split(', ').map(t).join('、'):s;
+const date=s=>{if(!jp||!s)return s;const m=/^(\w+) (\d+), (\d{4})(?: \((.+)\))?$/.exec(s);return m?`${m[3]}年${MONTHS.indexOf(m[1])+1}月${+m[2]}日${m[4]?'（'+t(m[4])+'）':''}`:s};
+return {sub,plot,quote,places,date,esc,pretty,t,onLang,setLang,isJp:()=>jp,url,img,open,close,isOpen,CATS};
 })();

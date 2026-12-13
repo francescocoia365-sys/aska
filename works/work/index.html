@@ -101,6 +101,7 @@ dd .r{color:var(--mute)}
 </div>
 <script>window.ASKA_BASE='../'</script>
 <script src="../works.js"></script>
+<script src="../jp.js"></script>
 <script src="../nav.js"></script>
 <script>
 {
@@ -125,11 +126,11 @@ function render(i){
   if(m.creators.length)rows.push(['created by',list(m.creators)]);
   if(m.writers.length)rows.push(['written by',list(m.writers.slice(0,3))]);
   if(m.cast.length)rows.push(['starring','<div class="cast">'+m.cast.slice(0,6).map(c=>`<span>${esc(c.name)}${c.role?` <span class="r">${esc(c.role)}</span>`:''}</span>`).join('')+'</div>']);
-  if(m.released)rows.push(['released',esc(m.released)]);
-  if(m.country)rows.push(['country',esc(m.country)+(m.language?' · '+esc(m.language):'')]);
+  if(m.released)rows.push(['released',esc(Aska.date(m.released))]);
+  if(m.country)rows.push(['country',esc(Aska.places(m.country))+(m.language?' · '+esc(Aska.places(m.language)):'')]);
  }
  if(!film&&m.director&&m.director.length)rows.push(['directed by',list(m.director)]);
- (m.facts||[]).forEach(r=>rows.push([r[0],esc(r[1])]));
+ (m.facts||[]).forEach(r=>rows.push([r[0],esc(t(r[1]))]));
  if(!film&&m.year)rows.push(['year',esc(m.year)]);
  rows.push([m.role,'aska matsumiya']);
  const v=m.videos.length,s=m.spotify;
@@ -147,7 +148,7 @@ function render(i){
   <div><h1 id="h">${pretty(m.title)}</h1>${m.jp?`<div class="jp">${esc(m.jp)}</div>`:''}</div>
   <div class="act">${v?`<a class="go" href="${vUrl(m.videos[0])}" target="_blank" rel="noopener">${esc(t(film?'trailer':'watch'))}</a>`:''}${s?`<a href="${spUrl(s)}" target="_blank" rel="noopener">${esc(t(s.kind==='album'?'soundtrack':'listen'))} ↗</a>`:''}<button id="more">${esc(t('info'))}</button></div>
   <div class="det" id="det"><div class="x micro"><span class="mute">${esc(m.title)}</span><button class="pill" id="less">${esc(t('close'))}</button></div>
-   ${m.plot?`<p class="plot">${esc(m.plot)}</p>`:''}${m.quote?`<p class="q">“${esc(m.quote)}”<span class="mute"> — aska</span></p>`:''}
+   ${Aska.plot(m)?`<p class="plot">${esc(Aska.plot(m))}</p>`:''}${m.quote?`<p class="q">“${esc(Aska.quote(m))}”<span class="mute"> — aska</span></p>`:''}
    ${facts(' mo')}</div></div>${media}`;
  fit();squeeze();bindVideo(m);
  f.querySelectorAll('.vn button').forEach(b=>b.onclick=()=>{vi=+b.dataset.v;document.getElementById('vw').innerHTML=video(m);f.querySelectorAll('.vn button').forEach(x=>x.classList.toggle('on',x===b));bindVideo(m)});

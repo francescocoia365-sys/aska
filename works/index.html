@@ -70,17 +70,18 @@ nav .pill{opacity:1}
 .bio p:last-child{margin-bottom:0}.bio.flow p{break-inside:auto}
 .bio p{margin-bottom:1em;break-inside:avoid}.bio a{border-bottom:1px solid var(--gold)}.bio a:hover{color:var(--gold)}
 .end{flex:none;padding-left:20px;padding-right:8vw}
-.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(4,max-content);gap:32px;line-height:1.7}
+.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:32px;line-height:1.7}
 .end .micro b{font-weight:500;color:var(--mute);display:block}
 .end a:hover,nav button:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
-footer{position:absolute;left:36px;right:36px;bottom:16px;height:22px;z-index:5}
-#map button{position:absolute;left:0;top:0;white-space:nowrap;opacity:.5;transition:opacity .25s}#map button.on{opacity:1}#map button:hover{opacity:1}
-#map button::before{content:'';position:absolute;left:0;top:-13px;width:1px;height:7px;background:var(--ink);opacity:.45}
-#bar{position:absolute;left:36px;right:36px;bottom:48px;height:1px;background:var(--line)}
+#secs{display:flex;gap:clamp(14px,1.7vw,28px);margin-right:clamp(8px,1.6vw,26px)}
+#secs button{font-size:13.5px;font-weight:500;letter-spacing:.01em;opacity:.7;position:relative;padding:4px 0;transition:opacity .25s}
+#secs button.on{opacity:1}#secs button:hover{opacity:1;text-decoration:none}
+#secs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:2px;background:var(--gold)}
+#bar{position:absolute;left:36px;right:36px;bottom:34px;height:1px;background:var(--line)}
 #bar span{position:absolute;top:-1px;left:0;height:3px;border-radius:2px;background:var(--gold);will-change:transform}
 @media (max-width:760px){
  header,footer{left:16px;right:16px}header{top:18px}#bar{left:16px;right:16px}
- #map{display:none}nav{gap:10px}
+ #secs{display:none}nav{gap:10px}
  .w{width:58vw}.ph{height:87vw}.wv .ph{width:calc(87vw*471/1024)}.wv.wide .ph{width:calc(87vw*1.5)}.wv.plug .ph{height:60vw;width:calc(60vw*1.4147)}.wv .ph.sq{width:87vw}
  #row{gap:18px;padding:0 16px}
  .sec h2,.end h2{font-size:19vw}.sec .k,.end .k{display:block;font-size:14vw}
@@ -96,19 +97,20 @@ footer{position:absolute;left:36px;right:36px;bottom:16px;height:22px;z-index:5}
 #chips{display:none;position:absolute;left:16px;right:16px;bottom:64px;gap:16px;z-index:5}
 #chips button{opacity:.55;padding:6px 0;white-space:nowrap;flex:none}#chips button.on{opacity:1}
 @media (max-width:760px){#chips{display:flex;overflow-x:auto;scrollbar-width:none}}
+@media (min-width:761px) and (max-width:1020px){#secs{display:none}#chips{display:flex;left:36px;right:36px;bottom:52px;gap:22px;overflow-x:auto;scrollbar-width:none}}
 @media (prefers-reduced-motion:reduce){.ph{transition:none}}
 </style></head><body>
 <div class="panel">
 <header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">aska matsumiya</a>
-<nav class="micro"><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
+<nav class="micro"><span id="secs"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></span><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
 <div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></div>
 <div id="bar"><span></span></div>
-<footer class="micro" id="map"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></footer>
 </div>
 <script>window.ASKA_BASE=''</script>
 <script src="works.js"></script>
 <script src="bio.js"></script>
+<script src="jp.js"></script>
 <script src="nav.js"></script>
 <script>
 {
@@ -128,30 +130,29 @@ function draw(){
  });
  // crystal bowls: sezione sua (la scheda resta, ci si arriva dalla locandina e dai video)
  const CB=W.find(x=>x.slug==='crystal-bowls'),SF='https://www.spitfireaudio.com/aska-matsumiya-crystal-bowls';
- if(CB)html+=`<div class="sec" id="s-bowls"><span class="k" aria-hidden="true">静音</span><h2>crystal<br>bowls</h2><div class="micro">${jp?'バーチャル・インストゥルメント':'a virtual instrument'} · with spitfire audio</div></div>
+ if(CB)html+=`<div class="sec" id="s-bowls"><span class="k" aria-hidden="true">静音</span><h2>crystal<br>bowls</h2><div class="micro">${jp?'バーチャル・インストゥルメント · Spitfire Audio と共に':'a virtual instrument · with spitfire audio'}</div></div>
  <a class="wv plug" href="${SF}" target="_blank" rel="noopener"><div class="ph"><img src="bowls/plugin.jpg" alt="the crystal bowls plugin" loading="lazy" decoding="async" width="1600" height="1131"></div><div class="cap micro"><span>${jp?'プラグイン':'the plugin'}</span></div></a>
- <div class="wt big"><p>${jp?'松宮あすかが Spitfire Audio と作ったバーチャル・インストゥルメント。七つのクリスタルボウルをロンドンの礼拝堂で録音し、鍵盤で演奏できるようにしました。':esc(CB.plot)}</p>
- <div class="steps micro">${[['icon-bowl','seven crystal bowls'],['icon-brushes','mallets, brushes, forks'],['icon-plugin','one instrument to play']].map(x=>`<span><img src="bowls/${x[0]}.png" alt="" loading="lazy" decoding="async">${x[1]}</span>`).join('')}</div>
+ <div class="wt big"><p>${esc(Aska.plot(CB))}</p>
+ <div class="steps micro">${[['icon-bowl','seven crystal bowls','七つのクリスタルボウル'],['icon-brushes','mallets, brushes, forks','マレット、ブラシ、音叉'],['icon-plugin','one instrument to play','弾けるひとつの楽器']].map(x=>`<span><img src="bowls/${x[0]}.png" alt="" loading="lazy" decoding="async">${x[jp?2:1]}</span>`).join('')}</div>
  <p style="margin-top:26px"><a class="go" href="${SF}" target="_blank" rel="noopener">${jp?'Spitfire Audio で見る':'get it on spitfire audio'} ↗</a><span class="micro"><a href="${Aska.url(CB)}">${jp?'ビデオを見る':'watch the video'} →</a></span></p></div>
- <div class="wv wide"><div class="ph"><img src="bowls/recording.jpg" alt="aska matsumiya recording her crystal bowls" loading="lazy" decoding="async" width="1200" height="799"></div><div class="cap micro"><span>${jp?'録音セッション':'the recording session'}<br><span class="m">round chapel, london · photo spitfire audio</span></span></div></div>`;
+ <div class="wv wide"><div class="ph"><img src="bowls/recording.jpg" alt="aska matsumiya recording her crystal bowls" loading="lazy" decoding="async" width="1200" height="799"></div><div class="cap micro"><span>${jp?'録音セッション':'the recording session'}<br><span class="m">${jp?'Round Chapel（ロンドン）· 写真 Spitfire Audio':'round chapel, london · photo spitfire audio'}</span></span></div></div>`;
  // l'app di aska: WAVY, con il rimando al download
  const AS='https://apps.apple.com/app/wavy-deep-listening/id6749898891';
- html+=`<div class="sec" id="s-wavy"><span class="k" aria-hidden="true">波</span><h2>wavy</h2><div class="micro">${jp?'アプリ':'the app'} · ios</div></div>
- <div class="wt big"><p>${jp?'WAVY は松宮あすかによる iPhone のディープリスニング・アプリ。気分を選ぶと、本物のボウル、ゴング、オーシャンドラムが、二度と同じにならない音で流れます。':'WAVY is aska’s deep listening app for iPhone. Pick a mood, sleep or calm, and it plays her real bowls, gongs and ocean drums as one sound that never repeats.'}</p>
+ html+=`<div class="sec" id="s-wavy"><h2>WAVY</h2><div class="micro">${jp?'アプリ':'the app'} · ios</div></div>
+ <div class="wt big"><p>${jp?'WAVY は、アコースティック楽器（チベットのシンギングボウル、ゴング、オーシャンドラム）の高品質な録音と、合成音、自然の音から作られる、ジェネレーティブな空間オーディオの音楽を、いつでも届けるモバイルアプリです。':'WAVY is a mobile app that delivers on-demand, generative, spatial-audio compositions built from high-quality recordings of acoustic instruments (Tibetan singing bowls, gongs, ocean drums), synthesized sound and nature sounds.'}</p>
  <p class="micro" style="margin-top:14px;color:var(--mute)">${jp?'App Store で無料':'free on the app store'}</p>
- <p style="margin-top:22px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'ダウンロード':'download wavy'} ↗</a></p></div>
- ${[['yoru','sleep'],['komorebi','calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
+ <p style="margin-top:22px"><a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'ダウンロード':'download WAVY'} ↗</a></p></div>
+ ${[['yoru',jp?'眠り':'sleep'],['komorebi',jp?'落ち着き':'calm']].map(x=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
  <div class="gapz" id="s-zend"></div>`;
  html+=`<div class="abt" id="s-about"><div class="side"><div class="hd"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
-  <figure><div class="pho"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><figcaption class="micro">aska matsumiya &nbsp;<span class="m">photo by cara stricker</span></figcaption></figure></div>
- <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div></div>`;
+  <figure><div class="pho"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><figcaption class="micro">aska matsumiya &nbsp;<span class="m">${jp?'写真 Cara Stricker':'photo by cara stricker'}</span></figcaption></figure></div>
+ <div class="bio" id="bio">${(jp&&typeof JPX!=='undefined'?JPX.bio:BIO).map(p=>'<p>'+p+'</p>').join('')}</div></div>`;
  html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
- <span><b>${esc(t('studio'))}</b>aska matsumiya<br><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
- <span><b>${esc(t('film'))}</b>wme entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
- <span><b>${esc(t('management'))}</b>t. donnelly</span>
+ <span><b>${esc(t('email'))}</b><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
+ <span><b>${esc(t('film'))}</b>WME entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
  <span><b>${esc(t('elsewhere'))}</b><a href="https://www.instagram.com/askamatsumiya/" target="_blank" rel="noopener">instagram ↗</a><br><a href="https://open.spotify.com/artist/4Xe7FFX2aXXi3Q5lnfzhUU" target="_blank" rel="noopener">spotify ↗</a><br><a href="https://www.imdb.com/name/nm3780848/" target="_blank" rel="noopener">imdb ↗</a></span></div></div>`;
  row.innerHTML=html;
- document.querySelectorAll('[data-go]').forEach(b=>b.textContent=b.dataset.go==='bowls'?'crystal bowls':t(b.dataset.go));
+ document.querySelectorAll('[data-go]').forEach(b=>b.textContent=b.dataset.go==='bowls'?t('crystal bowls'):b.dataset.go==='wavy'?'WAVY':t(b.dataset.go));
  document.getElementById('ixb').textContent=t('index');
 }
 draw();
@@ -171,10 +172,6 @@ let ticking=0;strip.addEventListener('scroll',()=>{if(!raf)cur=target=strip.scro
 const bs=document.querySelector('#bar span'),navb=[...document.querySelectorAll('[data-go]')];
 const pad=()=>innerWidth<=760?16:36;
 function zones(){const L=id=>{const e=document.getElementById('s-'+id);return e?e.offsetLeft:0};[['bowls','wavy'],['wavy','zend']].forEach(([a,b])=>{let z=document.getElementById('z-'+a);if(!z){z=document.createElement('div');z.className='zone';z.id='z-'+a;row.appendChild(z)}const m=innerWidth*.14;z.style.left=(L(a)-m)+'px';z.style.width=(L(b)-L(a)+m*1.6)+'px'})}
-function map(){const mp=document.getElementById('map');if(!mp.offsetWidth)return;const W=mp.clientWidth,sw=strip.scrollWidth,bs=[...mp.children],g=18;let xs=bs.map(b=>{const e=document.getElementById('s-'+b.dataset.go);return e?e.offsetLeft/sw*W:0});
- for(let i=1;i<bs.length;i++)xs[i]=Math.max(xs[i],xs[i-1]+bs[i-1].offsetWidth+g);
- for(let i=bs.length-1;i>=0;i--)xs[i]=Math.min(xs[i],(i==bs.length-1?W:xs[i+1]-g)-bs[i].offsetWidth);
- bs.forEach((b,i)=>b.style.left=Math.max(0,xs[i])+'px')}
 // bio: titolo e foto a sinistra, testo in colonne bilanciate; si sceglie quante colonne e quanto larghe perche' stia in uno schermo e la foto resti quasi quadrata
 function layBio(){const ab=document.getElementById('s-about'),bio=document.getElementById('bio');if(!ab||!bio)return;const st=bio.style,G=36;
  if(innerWidth<=760){ab.style.removeProperty('--a');st.cssText='';bio.classList.add('flow');const sw=()=>{st.width='';return bio.scrollWidth};const H=bio.clientHeight,w0=sw();let lo=H*.5,hi=H;for(let i=0;i<8;i++){const m=(lo+hi)/2;st.height=m+'px';if(sw()>w0+2)lo=m;else hi=m}st.height=Math.ceil(hi)+'px';st.width=sw()+'px';return}
@@ -185,7 +182,7 @@ function layBio(){const ab=document.getElementById('s-about'),bio=document.getEl
  for(const flow of [0,1]){if(best)break;bio.classList.toggle('flow',!!flow);for(let n=2;n<=4;n++)for(let c=400;c>=270;c-=10){if(n*c+(n-1)*G>room)continue;const H=h(n,c);if(H>avail)continue;const d=Math.abs(H-ideal)-c*.05;if(!best||d<best[0])best=[d,n,c]}}
  if(!best)for(let n=2;n<=7&&!best;n++){const c=Math.max(270,Math.min(320,(room-(n-1)*G)/n));if(h(n,c)<=avail||n==7)best=[0,n,Math.round(c)]}
  h(best[1],best[2])}
-function measure(){layBio();secs=[...document.querySelectorAll('.sec,.end,.abt')].map(s=>[s.offsetLeft,s.id.slice(2)]);zones();map();bar()}
+function measure(){layBio();secs=[...document.querySelectorAll('.sec,.end,.abt')].map(s=>[s.offsetLeft,s.id.slice(2)]);zones();bar()}
 let lastOn='';
 function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
  let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;if(secs.length&&x>=m-2)on=secs[secs.length-1][1];
