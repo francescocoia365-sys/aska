@@ -1,4 +1,4 @@
-/* registra.js: il giardino si registra da solo dal primo suono; "export" salva o condivide
+/* registra.js: il giardino si registra da solo dal primo suono; "share" condivide (o salva)
    l'ultimo pezzo suonato come video verticale 9:16 con audio (storie e reel di Instagram).
    Uso: AskaRec.attach(window.askaGarden)  (askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw })
    Non tocca il giardino: copia il suo canvas su una tela 1080x1920 e ascolta il nodo `out`.
@@ -40,7 +40,7 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     const ui = document.createElement('div'); ui.className = 'arec off';
-    ui.innerHTML = `<span class="dot"></span><button aria-label="export a video of what you played">export</button>`;
+    ui.innerHTML = `<span class="dot"></span><button aria-label="share a video of what you played">share</button>`;
     document.body.appendChild(ui);
     const btn = ui.querySelector('button');
 
@@ -128,7 +128,8 @@
     }
 
     function exportNow() {
-      if (!slots.length || exporting) return;
+      if (exporting) return;
+      if (!slots.length) { if (blob) deliver(); return; }   // niente di nuovo: si ricondivide l'ultimo
       exporting = true;
       const keep = slots.reduce((a, b) => (age(b) > age(a) ? b : a)), keepS = age(keep) / 1000;
       slots.forEach(sl => { if (sl !== keep) drop(sl); });
@@ -144,16 +145,31 @@
           cancelAnimationFrame(raf); raf = 0; g.alwaysDraw = prevAlways;
           ui.classList.remove('live');
           if (vid.src) URL.revokeObjectURL(vid.src);
-          vid.src = URL.createObjectURL(blob); vid.muted = true; vid.play().catch(() => {});
-          sheet.querySelector('[data-a=sound]').textContent = 'sound on';
-          sheet.querySelector('[data-a=share]').hidden = !canShare();
-          sheet.classList.add('open');
+          vid.src = URL.createObjectURL(blob);
           window.dispatchEvent(new CustomEvent('askarec', { detail: { blob, type, seconds: keepS } }));
+          deliver();
         };
         keep.rec.stop();
       }, FADE * 1000 + 60);
     }
-
+    // un tocco: dove si puo' condividere un file si apre subito il foglio del sistema (Instagram, Salva video...);
+    // se il browser rifiuta (gesto troppo lontano) compare l'anteprima col suo "share"; dove non si puo', si salva il file
+    async function deliver() {
+      if (canShare()) {
+        try { await navigator.share({ files: [file()], text: o.url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+        openSheet(); return;
+      }
+      save(); flash('saved');
+    }
+    function openSheet() {
+      vid.muted = true; vid.play().catch(() => {});
+      sheet.querySelector('[data-a=sound]').textContent = 'sound on';
+      sheet.querySelector('[data-a=share]').hidden = !canShare();
+      sheet.classList.add('open');
+    }
+    function save() { const l = document.createElement('a'); l.href = vid.src; l.download = file().name; document.body.appendChild(l); l.click(); l.remove(); }
+    function flash(w) { btn.textContent = w; setTimeout(() => { btn.textContent = 'share'; }, 2200); }
     const ext = () => (type.startsWith('video/mp4') ? 'mp4' : 'webm');
     const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
     const file = () => new File([blob], `aska-garden-${stamp()}.${ext()}`, { type: blob.type });
@@ -164,7 +180,7 @@
       const a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === 'close') { sheet.classList.remove('open'); vid.pause(); }   // al prossimo suono si ricomincia da capo
       if (a === 'sound') { vid.muted = !vid.muted; e.target.textContent = vid.muted ? 'sound on' : 'sound off'; }
-      if (a === 'save') { const l = document.createElement('a'); l.href = vid.src; l.download = file().name; l.click(); }
+      if (a === 'save') save();
       if (a === 'share') { try { await navigator.share({ files: [file()], text: o.url }); } catch (_) {} }
     });
 
