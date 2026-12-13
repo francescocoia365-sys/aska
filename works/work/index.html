@@ -42,6 +42,7 @@ footer>button:hover,nav a:hover,nav button:hover{opacity:.6}
 h1{font-weight:500;font-size:clamp(40px,8.6vh,84px);letter-spacing:-.02em;line-height:1.05;overflow-wrap:normal;word-break:keep-all}
 .jp{font-family:M,serif;font-weight:400;font-size:clamp(26px,5vh,50px);line-height:1.3;margin-top:8px;color:transparent;-webkit-text-stroke:1px rgba(109,93,124,.55);letter-spacing:.02em}
 .by{font-size:clamp(17px,2.6vh,24px);margin-top:8px}
+.q{font-size:13px;line-height:1.6;max-width:44ch}
 .plot{font-size:15px;line-height:1.6;max-width:46ch;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 22px;text-align:left}
 dt{color:var(--mute)}
@@ -127,6 +128,7 @@ function render(i){
   if(m.released)rows.push(['released',esc(m.released)]);
   if(m.country)rows.push(['country',esc(m.country)+(m.language?' · '+esc(m.language):'')]);
  }
+ (m.facts||[]).forEach(r=>rows.push([r[0],esc(r[1])]));
  rows.push([m.role,'aska matsumiya']);
  const v=m.videos.length,s=m.spotify;
  const ext=[film?`<a href="https://www.imdb.com/title/${m.imdb}/" target="_blank" rel="noopener">imdb ↗</a>`:'',m.link?`<a href="${esc(m.link[1])}" target="_blank" rel="noopener">${esc(m.link[0])} ↗</a>`:''].filter(Boolean).join('');
@@ -143,7 +145,7 @@ function render(i){
   <div><h1 id="h">${pretty(m.title)}</h1>${m.jp?`<div class="jp">${esc(m.jp)}</div>`:''}<div class="by">aska matsumiya</div></div>
   <div class="act">${v?`<a class="go" href="${vUrl(m.videos[0])}" target="_blank" rel="noopener">${esc(t(film?'trailer':'watch'))}</a>`:''}${s?`<a href="${spUrl(s)}" target="_blank" rel="noopener">${esc(t(s.kind==='album'?'soundtrack':'listen'))} ↗</a>`:''}<button id="more">${esc(t('info'))}</button></div>
   <div class="det" id="det"><div class="x micro"><span class="mute">${esc(m.title)}</span><button class="pill" id="less">${esc(t('close'))}</button></div>
-   ${m.plot?`<p class="plot">${esc(m.plot)}</p>`:''}
+   ${m.plot?`<p class="plot">${esc(m.plot)}</p>`:''}${m.quote?`<p class="q">“${esc(m.quote)}”<span class="mute"> — aska</span></p>`:''}
    ${facts(' mo')}</div></div>${media}`;
  fit();squeeze();bindVideo(m);
  f.querySelectorAll('.vn button').forEach(b=>b.onclick=()=>{vi=+b.dataset.v;document.getElementById('vw').innerHTML=video(m);f.querySelectorAll('.vn button').forEach(x=>x.classList.toggle('on',x===b));bindVideo(m)});
@@ -166,6 +168,7 @@ function fit(){const h=document.getElementById('h');if(!h)return;h.style.fontSiz
  while((h.scrollWidth>h.clientWidth+1||h.offsetHeight>lim)&&fs>26){fs-=2;h.style.fontSize=fs+'px'}}
 // schermi bassi: si tolgono prima i nomi in piu', poi righe secondarie, finche' tutto sta senza scroll
 function squeeze(){if(innerWidth<=760)return;const n=document.querySelector('.in'),me=document.querySelector('.me'),pl=n&&n.querySelector('.plot');if(!n||!me)return;
+ const q=n.querySelector('.q');if(q){q.hidden=false;if(n.scrollHeight>n.clientHeight+1)q.hidden=true}
  if(pl)pl.style.webkitLineClamp='';for(let k=6;k>0&&pl&&n.scrollHeight>n.clientHeight+1;k--)pl.style.webkitLineClamp=k;
  me.querySelectorAll('[data-x],.cast>span').forEach(e=>e.hidden=false);const fr=me.querySelector('.sp iframe');if(fr)fr.hidden=false;
  const steps=[...me.querySelectorAll('.cast>span:nth-child(n+5)'),...me.querySelectorAll('[data-x]'),'fr',...me.querySelectorAll('.cast>span:nth-child(n+3)'),...me.querySelectorAll('.ext'),'fr0'];

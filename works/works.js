@@ -1276,7 +1276,7 @@ const WORKS=[
 "title": "roku · plant waves",
 "jp": "",
 "meta": "",
-"img": -1,
+"img": 43,
 "role": "music",
 "plot": "",
 "videos": [],
@@ -1466,11 +1466,13 @@ const WORKS=[
 "cat": "projects",
 "slug": "crystal-bowls",
 "title": "crystal bowls",
-"jp": "",
+"jp": "静音",
 "meta": "with spitfire audio",
 "img": 24,
 "role": "music",
-"plot": "",
+"plot": "A library of expansive, otherworldly textures made from seven quartz crystal singing bowls, curated by Aska and recorded in the resonant acoustics of the Round Chapel in Hackney, London. Released with Spitfire Audio.",
+"quote": "The essence and magic of crystal bowls lies in their unique vibrations — intrinsically linked to nature, their frequencies resonate at a cellular level, producing intense physical reactions.",
+"facts": [["instrument", "seven quartz crystal singing bowls"], ["tuning", "c d e f g a b · 432 hz"], ["recorded at", "round chapel, hackney, london"], ["played with", "mallets, brushes, sticks, hot rods, tuning forks"], ["warps", "windbells, memories, mega space, icicles, cd skip, snowfall"], ["released with", "spitfire audio"]],
 "videos": [
 "yt:BZq1fwm6-jw",
 "yt:T82swgKynfQ"
@@ -1567,7 +1569,7 @@ const WORKS=[
 "title": "clavadista",
 "jp": "",
 "meta": "watch",
-"img": -1,
+"img": 44,
 "role": "music",
 "plot": "",
 "videos": [

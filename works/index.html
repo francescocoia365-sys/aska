@@ -20,7 +20,7 @@ i{font-style:normal}
 .micro{font-size:12px;line-height:1.5;letter-spacing:.01em}
 header{position:absolute;left:36px;right:36px;top:26px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 .mark{font-size:15px}
-nav{display:flex;gap:24px;align-items:center}
+nav{display:flex;gap:clamp(12px,1.5vw,24px);align-items:center;white-space:nowrap}
 nav button{opacity:.55}nav button.on{opacity:1}
 nav .pill{opacity:1}
 .pill{border:1px solid var(--ink);border-radius:20px;padding:3px 12px}
@@ -45,6 +45,7 @@ nav .pill{opacity:1}
 .wt .go:hover{opacity:.85}.wt .micro a:hover{text-decoration:underline;text-underline-offset:3px}
 .wv{flex:none;user-select:none;-webkit-user-drag:none}
 .wv .ph{border-radius:22px;width:calc(49vh*471/1024)}.wv.wide .ph{border-radius:3px;width:calc(49vh*1.5)}
+.wv .ph.sq{width:49vh}
 .wv:hover .ph{transform:scale(1.015)}
 /* bio: il testo scorre in colonne, di lato come tutto il resto */
 .bio{flex:none;height:min(58vh,560px);column-width:min(76vw,330px);column-gap:36px;column-fill:auto;white-space:normal;font-size:14.5px;line-height:1.62;font-weight:400}
@@ -59,7 +60,7 @@ footer{position:absolute;left:36px;right:36px;bottom:22px;display:flex;justify-c
 @media (max-width:760px){
  header,footer{left:16px;right:16px}header{top:18px}#bar{left:16px;right:16px}
  nav button[data-go]{display:none}nav{gap:10px}
- .w{width:58vw}.ph{height:87vw}.wv .ph{width:calc(87vw*471/1024)}.wv.wide .ph{width:calc(87vw*1.5)}
+ .w{width:58vw}.ph{height:87vw}.wv .ph{width:calc(87vw*471/1024)}.wv.wide .ph{width:calc(87vw*1.5)}.wv .ph.sq{width:87vw}
  #row{gap:18px;padding:0 16px}
  .sec h2,.end h2{font-size:19vw}.sec .k,.end .k{display:block;font-size:14vw}
  .sec{padding-right:28px}
@@ -73,9 +74,9 @@ footer{position:absolute;left:36px;right:36px;bottom:22px;display:flex;justify-c
 </style></head><body>
 <div class="panel">
 <header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">aska matsumiya</a>
-<nav class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
+<nav class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
-<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></div>
+<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="bowls"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></div>
 <div id="bar"><span></span></div>
 <footer class="micro"><span id="now"></span><span id="hint"></span></footer>
 </div>
@@ -92,12 +93,23 @@ const row=document.getElementById('row'),strip=document.getElementById('strip');
 function draw(){
  let last='',num=0,html='';const jp=Aska.isJp();
  W.forEach((w,n)=>{
-  if(w.cat!==last){last=w.cat;num=0;const c=W.filter(x=>x.cat===w.cat).length;
+  if(w.slug==='crystal-bowls')return;
+  if(w.cat!==last){last=w.cat;num=0;const c=W.filter(x=>x.cat===w.cat&&x.slug!=='crystal-bowls').length;
    html+=`<div class="sec" id="s-${w.cat}"><span class="k" aria-hidden="true">${KJ[w.cat]}</span><h2>${w.cat}</h2><div class="micro">${String(c).padStart(2,'0')} ${esc(t('works'))}</div></div>`}
   num++;
   html+=`<a class="w" href="${Aska.url(w)}" data-s="${w.slug}"><div class="ph">${w.img>=0?`<img src="img/${w.img}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w.title)+'</b>'}</div>
   <div class="cap micro"><span><span class="t">${esc(w.title)}</span>${w.jp?' &nbsp;'+esc(w.jp):''}<br><span class="m">${esc(w.meta||'')}</span></span></div></a>`;
  });
+ // crystal bowls: sezione sua (la scheda resta, ci si arriva dalla locandina e dai video)
+ const CB=W.find(x=>x.slug==='crystal-bowls'),SF='https://www.spitfireaudio.com/aska-matsumiya-crystal-bowls';
+ if(CB)html+=`<div class="sec" id="s-bowls"><span class="k" aria-hidden="true">静音</span><h2>crystal<br>bowls</h2><div class="micro">with spitfire audio</div></div>
+ <a class="w" href="${Aska.url(CB)}" data-s="${CB.slug}"><div class="ph"><img src="img/${CB.img}.jpg" alt="" loading="lazy" decoding="async" width="600" height="900"></div><div class="cap micro"><span><span class="t">crystal bowls</span><br><span class="m">the sample library</span></span></div></a>
+ <div class="wt"><p>${esc(CB.plot)}</p>
+ <ul>${CB.facts.slice(0,5).map(f=>`<li><span>${esc(f[0])} —</span> ${esc(f[1])}</li>`).join('')}</ul>
+ <a class="go" href="${SF}" target="_blank" rel="noopener">spitfire audio ↗</a><span class="micro"><a href="${Aska.url(CB)}">watch →</a></span></div>
+ <div class="wt" style="font-size:19px;line-height:1.5;width:min(78vw,400px)"><p>“${esc(CB.quote)}”</p><p class="micro" style="margin-top:14px;color:var(--mute)">aska matsumiya</p></div>
+ <div class="wv wide"><div class="ph"><img src="wavy/aska-bowls.jpg" alt="aska matsumiya recording crystal bowls" loading="lazy" decoding="async" width="1024" height="683"></div><div class="cap micro"><span>recording the bowls, round chapel, london<br><span class="m">courtesy of wavy</span></span></div></div>
+ ${CB.videos.map((v,i)=>`<a class="wv wide" href="${Aska.url(CB)}"><div class="ph"><img src="work/t/${CB.thumbs[i]}.jpg" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div class="cap micro"><span>video ${i?'two':'one'}<br><span class="m">watch</span></span></div></a>`).join('')}`;
  // l'app di aska: WAVY, con il rimando al download
  const AS='https://apps.apple.com/app/wavy-deep-listening/id6749898891';
  html+=`<div class="sec" id="s-wavy"><span class="k" aria-hidden="true">波</span><h2>wavy</h2><div class="micro">${jp?'アプリ':'the app'} · ios</div></div>
@@ -105,9 +117,9 @@ function draw(){
  <ul><li>yoru <span>— sleep</span></li><li>komorebi <span>— calm</span></li><li>shinrin <span>— elevate</span></li><li>yūgen <span>— flow</span></li></ul>
  <a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'App Storeでダウンロード':'download on the app store'} ↗</a><span class="micro"><a href="https://bewavy.app/" target="_blank" rel="noopener">bewavy.app ↗</a></span></div>
  ${[['yoru','sleep'],['komorebi','calm'],['shinrin','elevate'],['yugen','flow'],['space','move each sound around you']].map((x,i)=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]==='yugen'?'yūgen':x[0]==='space'?'spatial':x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
- <div class="wv wide"><div class="ph"><img src="wavy/aska-bowls.jpg" alt="aska matsumiya recording crystal bowls" loading="lazy" decoding="async" width="1024" height="683"></div><div class="cap micro"><span>recording the crystal bowls, round chapel, london<br><span class="m">courtesy of wavy</span></span></div></div>`;
+ <div class="wv wide"><div class="ph"><img src="wavy/bowls-tibetan.jpg" alt="antique tibetan bowls" loading="lazy" decoding="async" width="1024" height="683"></div><div class="cap micro"><span>antique tibetan bowls, 200 to 500 years old<br><span class="m">courtesy of wavy</span></span></div></div>`;
  html+=`<div class="sec" id="s-about"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
- <div class="wv"><div class="ph" style="width:calc(49vh*2/3);border-radius:3px"><img src="aska.jpg" alt="aska matsumiya with her crystal bowls" loading="lazy" decoding="async" width="455" height="683"></div><div class="cap micro"><span>aska matsumiya<br><span class="m">photo courtesy of wavy</span></span></div></div>
+ <div class="wv"><div class="ph sq" style="border-radius:3px"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><div class="cap micro"><span>aska matsumiya<br><span class="m">photo by cara stricker</span></span></div></div>
  <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div>`;
  html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
  <span><b>${esc(t('studio'))}</b>aska matsumiya<br><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
@@ -115,7 +127,7 @@ function draw(){
  <span><b>${esc(t('management'))}</b>atc management<br>toby donnelly<br><a href="mailto:Toby@ATCManagement.com">toby@atcmanagement.com</a></span>
  <span><b>${esc(t('elsewhere'))}</b><a href="https://www.instagram.com/askamatsumiya/" target="_blank" rel="noopener">instagram ↗</a><br><a href="https://open.spotify.com/artist/4Xe7FFX2aXXi3Q5lnfzhUU" target="_blank" rel="noopener">spotify ↗</a><br><a href="https://www.imdb.com/name/nm3780848/" target="_blank" rel="noopener">imdb ↗</a></span></div></div>`;
  row.innerHTML=html;
- document.querySelectorAll('[data-go]').forEach(b=>b.textContent=t(b.dataset.go));
+ document.querySelectorAll('[data-go]').forEach(b=>b.textContent=b.dataset.go==='bowls'?'crystal bowls':t(b.dataset.go));
  document.getElementById('ixb').textContent=t('index');
  document.getElementById('hint').textContent=t('scroll')+' →';
  document.getElementById('now').textContent=jp?'now — 『さよならのつづき』Netflixで配信中':'now — beyond goodbye, streaming on netflix';
