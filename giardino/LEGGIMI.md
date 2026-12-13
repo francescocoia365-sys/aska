@@ -127,3 +127,9 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   pallini, `next` e `skip the guide`. Ogni passo aspetta che la cosa sia fatta davvero (o `next`). Parte da sola solo
   la prima volta (`localStorage` `aska.guide`); la parola `guide` in alto la riapre, `?guide` la forza, `?noguide` la
   toglie (per le prove). I tocchi passano attraverso la guida.
+- 13.12.2026 (guida senza testo), Francesco: "mi piace, proviamo a fare senza testo pero', solo indicazioni visive".
+  Tolta la scheda: resta il cerchio a filo, dentro un pallino d'oro che scende e preme come un dito (`.g-tap`,
+  `gtap`) e il cerchio risponde con un anello; per spostare, il pallino preme e scivola su e giu' fra due frecce
+  (`gdrag`, corsa `--d`); a cosa fatta il cerchio diventa d'oro (`#guide.ok`). In basso pallini, freccia (avanti),
+  croce (chiudi). I testi dei passi restano solo per i lettori di schermo (`.g-cap` nascosta). Veduta del video:
+  onde piu' lunghe, lente e basse (`uVw`, `UP.calm`).

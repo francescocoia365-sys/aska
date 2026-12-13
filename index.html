@@ -118,38 +118,44 @@
   .latte .hint .line { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; }
   .latte .hint .sub { margin-top: 6px; }
   .latte .arec { bottom: 82px !important; }
-  /* the guide: on a first visit the garden takes the visitor by the hand, one thing at a time. A hairline
-     circle round the thing to touch, a small card beside it that says what to do, and a line at the
-     bottom to go on or leave. Touches go through it to the garden. */
+  /* the guide: on a first visit the garden takes the visitor by the hand, one thing at a time, and
+     without a word (Francesco, 13.12.2026: only visual hints). A hairline circle round the thing to
+     touch; in it a dot of gold that comes down and presses, like a finger, and the circle answers
+     with a ring; for moving a stone the dot presses and slides up and down between two arrows.
+     When the thing has been done the circle turns gold and the guide goes on. At the bottom: the
+     steps as dots, an arrow to go on, a cross to leave. Touches go through it to the garden. */
   #guide { display: none; }
   .latte.guiding #guide { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   .guiding .hint { opacity: 0 !important; }
-  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; }
-  .g-ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; animation: gpulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
-  @keyframes gpulse { from { transform: scale(1); opacity: .7; } to { transform: scale(1.32); opacity: 0; } }
-  .g-ring span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--ink); display: none; }
-  .g-ring .g-up { bottom: calc(100% + 8px); } .g-ring .g-dn { top: calc(100% + 8px); }
+  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; transition: border-color .4s, opacity .5s; --d: 60px; }
+  .g-ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; opacity: 0; animation: gpulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
+  @keyframes gpulse { 0%, 32% { transform: scale(1); opacity: 0; } 34% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.34); opacity: 0; } }
+  .g-tap { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--gold); opacity: 0; animation: gtap 2.6s ease-in-out infinite; }
+  @keyframes gtap { 0% { transform: scale(2.4); opacity: 0; } 22% { transform: scale(1); opacity: 1; } 33% { transform: scale(.66); opacity: 1; } 46% { transform: scale(1); opacity: 1; } 72% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+  .g-ring span { position: absolute; left: 50%; transform: translateX(-50%); font-size: 15px; line-height: 1; color: var(--ink); display: none; }
+  .g-ring .g-up { bottom: calc(100% + 26px); } .g-ring .g-dn { top: calc(100% + 26px); }
   #guide.drag .g-ring span { display: block; }
-  #guide.drag .g-ring { animation: gdrag 3.2s ease-in-out infinite; }
-  @keyframes gdrag { 0%, 100% { margin-top: 0; } 25% { margin-top: -16px; } 75% { margin-top: 16px; } }
-  .g-cap { position: absolute; left: 0; top: 0; width: max-content; max-width: min(250px, calc(100vw - 28px)); padding: 12px 16px 13px;
-           background: rgba(250,247,245,.96); border: 1px solid var(--line); border-radius: 14px; will-change: transform; transition: opacity .5s; }
-  #guide.out .g-cap, #guide.out .g-ring { opacity: 0; transition: opacity .5s; }
-  .g-cap p { margin: 0; }
-  .g-n { color: var(--gold); font-size: 11px; letter-spacing: .06em; }
-  .g-t { font-size: 20px; line-height: 1.2; letter-spacing: -.02em; margin: 2px 0 5px !important; }
-  .g-s { color: var(--haze); }
-  .g-ok .g-n::after { content: "  \2713"; }
-  .g-foot { position: fixed; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 22px; }
-  .g-foot button { pointer-events: auto; padding: 6px 2px; }
+  #guide.drag .g-ring i { animation: none; }
+  #guide.drag .g-tap { animation: gdrag 5s ease-in-out infinite; }
+  @keyframes gdrag {
+    0% { transform: scale(2.4); opacity: 0; } 8% { transform: scale(1); opacity: 1; } 13% { transform: scale(.7); opacity: 1; }
+    34% { transform: translateY(calc(-1 * var(--d))) scale(.7); opacity: 1; } 50% { transform: scale(.7); opacity: 1; }
+    72% { transform: translateY(var(--d)) scale(.7); opacity: 1; } 90% { transform: scale(.7); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+  #guide.nodot .g-tap { display: none; }
+  #guide.ok .g-ring { border-color: var(--gold); }
+  #guide.ok .g-tap, #guide.ok .g-ring i { animation: none; opacity: 0; }
+  #guide.out .g-ring { opacity: 0; }
+  .g-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* said, not shown */
+  .g-foot { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 20px; }
+  .g-foot button { pointer-events: auto; padding: 6px 6px; font-size: 15px; line-height: 1; }
+  .latte .g-foot button:hover { text-decoration: none; color: var(--gold); }
   .g-skip { color: var(--haze); }
-  .g-next::after { content: " \2192"; }
   .g-dots { display: flex; gap: 6px; }
   .g-dots b { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
   .g-dots b.on { background: var(--gold); }
   .latte #guideBtn { color: var(--haze); }
   .guiding #guideBtn { visibility: hidden; }
-  @media (prefers-reduced-motion: reduce) { .g-ring i, #guide.drag .g-ring { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .g-ring i { animation: none; opacity: .5; } .g-tap, #guide.drag .g-tap { animation: none; opacity: 1; } }
   @media (max-width: 600px) {
     .g-foot { justify-content: flex-start; padding-left: 16px; gap: 16px; }
     .latte .corner { padding-left: 16px; padding-right: 16px; padding-top: max(18px, env(safe-area-inset-top)); }
@@ -180,9 +186,9 @@
 </div>
 
 <div id="guide">
-  <div class="g-ring"><i></i><span class="g-up">&uarr; higher</span><span class="g-dn">&darr; lower</span></div>
-  <div class="g-cap" role="status"><span class="g-n"></span><p class="g-t"></p><p class="g-s"></p></div>
-  <div class="g-foot"><span class="g-dots" aria-hidden="true"></span><button type="button" class="g-next">next</button><button type="button" class="g-skip">skip the guide</button></div>
+  <div class="g-ring"><i></i><b class="g-tap"></b><span class="g-up" aria-hidden="true">&uarr;</span><span class="g-dn" aria-hidden="true">&darr;</span></div>
+  <div class="g-cap" role="status"><p class="g-t"></p><p class="g-s"></p></div>
+  <div class="g-foot"><span class="g-dots" aria-hidden="true"></span><button type="button" class="g-next" aria-label="next step">&rarr;</button><button type="button" class="g-skip" aria-label="close the guide">&times;</button></div>
 </div>
 
 <script id="frag" type="x-shader/x-fragment">
@@ -1337,17 +1343,16 @@ void main() {
     { t: 'touch the water', s: 'the ocean drum comes and goes like a tide. the small stones in it change the sea.',
       at: () => ocean.R > 0 && { x: ocean.px - ocean.R * 0.62, y: ocean.py - ocean.R * 0.3, r: 14 }, done: () => ocean.on },
     { t: 'keep what you made', s: "share saves a short video of your garden. enter leads to aska's work.",
-      at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false },
+      at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false, quiet: true },
   ];
   function guideShow(i) {
     if (i >= GUIDE.length) return guideEnd();
-    GD.i = i; GD.doneAt = 0; GD.moved = false; GD.side = null;
+    GD.i = i; GD.doneAt = 0; GD.moved = false;
     const st = GUIDE[i], q = c => GD.el.querySelector(c);
-    q('.g-n').textContent = (i + 1) + ' / ' + GUIDE.length; q('.g-t').textContent = st.t; q('.g-s').textContent = st.s;
-    q('.g-cap').classList.remove('g-ok');
-    q('.g-next').textContent = i === GUIDE.length - 1 ? 'done' : 'next';
+    q('.g-t').textContent = st.t; q('.g-s').textContent = st.s;                 // for a screen reader only: nothing is written on the page
+    q('.g-next').setAttribute('aria-label', i === GUIDE.length - 1 ? 'done' : 'next step');
     q('.g-dots').innerHTML = GUIDE.map((_, k) => `<b${k <= i ? ' class="on"' : ''}></b>`).join('');
-    GD.el.classList.toggle('drag', !!st.drag); GD.el.classList.remove('out');
+    GD.el.classList.toggle('drag', !!st.drag); GD.el.classList.toggle('nodot', !!st.quiet); GD.el.classList.remove('out', 'ok');
     redraw = true;
   }
   function guideStart() { GD.on = true; GD.a = GD.b = GD.c = null; document.body.classList.add('guiding'); guideShow(0); }
@@ -1359,26 +1364,11 @@ void main() {
   function guideTick(now) {
     const st = GUIDE[GD.i], a = st.at();
     if (!a) return guideShow(GD.i + 1);                   // nothing to point at here (no water on this screen): go on
-    const ring = GD.el.firstElementChild, cap = ring.nextElementSibling, R = a.r + 13, gap = 14;
+    const ring = GD.el.firstElementChild, R = a.r + 13;
     ring.style.width = ring.style.height = 2 * R + 'px';
     ring.style.transform = `translate(${(a.x - R).toFixed(1)}px,${(a.y - R).toFixed(1)}px)`;
-    // the card goes beside the circle, on the side where it covers the least of the garden
-    const cw = cap.offsetWidth, ch = cap.offsetHeight, far = st.drag ? 34 : 0, m = W < 640 ? 14 : 30;
-    const fit = (x, y) => [Math.max(m, Math.min(W - cw - m, x)), Math.max(64, Math.min(H - 104 - ch, y))];
-    const sides = [[a.x + R + gap + 4, a.y - ch / 2], [a.x - R - gap - 4 - cw, a.y - ch / 2], [a.x - cw / 2, a.y + R + gap + far], [a.x - cw / 2, a.y - R - gap - far - ch]];
-    if (W < 640) sides.reverse();                         // on a phone: above or below first
-    const things = STONES.filter(b => !b.off).map(b => [b.sx, b.sy, b.sr + 8]).concat([[chain.px, chain.py, chain.R], [ocean.px, ocean.py, ocean.R], [a.x, a.y, R + (far ? 30 : 4)]]);
-    let x = 0, y = 0, best = 1e9;
-    for (const sd of sides) {
-      const [fx2, fy2] = fit(sd[0], sd[1]);
-      let cost = Math.hypot(fx2 - sd[0], fy2 - sd[1]) * 0.02;            // having to be pushed back onto the screen counts a little
-      for (const [tx, ty, tr] of things) { const dx = Math.max(fx2 - tx, 0, tx - fx2 - cw), dy = Math.max(fy2 - ty, 0, ty - fy2 - ch); if (Math.hypot(dx, dy) < tr) cost += tr === things[things.length - 1][2] && tx === a.x ? 50 : 1 + tr / 100; }
-      if (cost < best - 0.01) { best = cost; x = fx2; y = fy2; }
-    }
-    if (GD.side && GD.side.i === GD.i && Math.hypot(GD.side.ax - a.x, GD.side.ay - a.y) < 40) { x = GD.side.x + (a.x - GD.side.ax); y = GD.side.y + (a.y - GD.side.ay); }   // once chosen it stays on its side, and follows
-    else GD.side = { i: GD.i, x, y, ax: a.x, ay: a.y };
-    cap.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    if (!GD.doneAt && st.done()) { GD.doneAt = now; cap.classList.add('g-ok'); }
+    ring.style.setProperty('--d', (R + 14).toFixed(0) + 'px');           // how far the dot slides when it shows a stone being moved
+    if (!GD.doneAt && st.done()) { GD.doneAt = now; GD.el.classList.add('ok'); }
     if (GD.doneAt && now - GD.doneAt > 1500) GD.el.classList.add('out');
     if (GD.doneAt && now - GD.doneAt > 2100) guideShow(GD.i + 1);
   }
