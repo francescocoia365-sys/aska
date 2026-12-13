@@ -12,9 +12,13 @@
   const CLOTHES = ['#6d5d7c', '#8a7d9c', '#a99bb8', '#5e5470', '#b6a6a0', '#7f7488', '#c2b39a', '#93889f'];
 
   let cv, g2, G = null, W = 0, H = 0, dpr = 1, on = false, t0 = 0, last = 0;
-  let yaw = 0.7, tilt = 0.66, s = 30, cx = 0, cy = 0;
+  let yaw = 0.7, tilt = 0.66, s = 30, cx = 0, cy = 0, s0 = 30, cy0 = 0, phone = false;
   const people = [], rings = [], drops = [], watchers = [];
-  let nextIn = 0, mode = 'garden';
+  let nextIn = 0, mode = 'people';
+  // three views of the same model (Francesco, 13.12.2026): the people, the structure seen from outside, the sound.
+  // each is a place for the camera; the camera eases from one to the next
+  const VIEWS = { people: { tilt: 0.66, zoom: 1, spin: 0 }, structure: { tilt: 0.3, zoom: 0.86, spin: 0.09 }, sound: { tilt: 0.98, zoom: 0.8, spin: 0 } };
+  const cam = { tilt: 0.66, zoom: 1, spin: 0 }, fade = { people: 1, structure: 0, sound: 0 };
   const ringClock = {};               // when each singing stone sends its next ring
 
   // ---------------------------------------------------------------- projection (orthographic, a model on a table)
@@ -304,9 +308,8 @@
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
-    const phone = W < 700;
-    const free = W - 470;                               // on a computer the words take the left: the model stands in the rest
-    s = phone ? Math.min(W / 15, H / 16) : Math.min(free / 21.5, H / 16.5); cx = phone ? W / 2 : 470 + free / 2; cy = H * (phone ? 0.4 : 0.5);
+    phone = W < 700;
+    s0 = phone ? Math.min(W / 13, H / 15) : Math.min(W / 24, H / 18); cx = W / 2; cy0 = H * (phone ? 0.42 : 0.46);
   }
   function frame(nowMs) {
     if (!on) return;
@@ -315,14 +318,83 @@
     const full = real && ['size', 'move', 'hold', 'letGo', 'rain', 'ocean'].every(k => typeof real[k] === 'function') && real.stones && real.chain && real.oceanState && real.size()[0] > 0;
     G = full ? real : (now0() - t0 > 2.5 ? standIn() : null);   // a garden from an old cache, or none at all: the model plays silent
     const now = nowMs / 1000, dt = Math.min(0.05, now - (last || now)); last = now;
-    yaw = 0.62 + 0.2 * Math.sin((now - t0) * 0.035);   // the model turns a little, slowly, as if walked round
+    const V = VIEWS[mode], k = Math.min(1, Math.min(0.5, now - (frame.lastCam || now)) * 1.6); frame.lastCam = now;
+    cam.tilt += (V.tilt - cam.tilt) * k; cam.zoom += (V.zoom - cam.zoom) * k; cam.spin += V.spin * dt;
+    const dtw = Math.min(0.5, now - (frame.lastFade || now)); frame.lastFade = now;   // wall time, so a slow machine fades as fast
+    for (const m in fade) fade[m] += ((m === mode ? 1 : 0) - fade[m]) * Math.min(1, dtw * 2.2);
+    tilt = cam.tilt; s = s0 * cam.zoom; cy = cy0 + H * (0.04 * fade.structure - 0.02 * fade.sound);
+    yaw = 0.62 + 0.2 * Math.sin((now - t0) * 0.035) + cam.spin;   // the model turns a little, slowly, as if walked round; seen from outside it goes all the way round
     if (G) try {
       stepPeople(now, dt);
       for (const o of stones()) if (o.held && !(now < ringClock[o.i])) { rings.push({ x: o.x, z: o.z, r0: o.r * 0.9, grow: rnd(1.6, 2.6), t: now, life: rnd(3.5, 5) }); ringClock[o.i] = now + rnd(1.4, 2.4); }
     } catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
-    try { const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0); }
+    try { const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0); drawFrame(now, c0.y0); drawLabels(now, c0.y0); }
     catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }   // one bad frame must not stop the model
+  }
+
+  // ---------------------------------------------------------------- the structure: a light frame above, cameras, and words on the parts
+  const FRAME_Y = 3.75;
+  function drawFrame(now, y0) {
+    const a = fade.structure * 0.9 + fade.sound * 0.35;
+    if (a < 0.02) return;
+    const c = SPK.filter(sp => sp.kind === 'high');
+    g2.globalAlpha = a; g2.strokeStyle = C.ink; g2.lineWidth = 1;
+    g2.beginPath(); c.forEach((sp, k) => { const [X, Y] = P(sp.x, FRAME_Y, sp.z); k ? g2.lineTo(X, Y) : g2.moveTo(X, Y); }); g2.closePath(); g2.stroke();
+    c.forEach(sp => { const [X0, Y0] = P(sp.x, sp.y + 0.12, sp.z), [X1, Y1] = P(sp.x, FRAME_Y, sp.z); g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); });
+    // two cameras on the frame, looking down at the sand
+    CAMS.forEach(([x, z]) => {
+      box(x, FRAME_Y - 0.22, z, 0.13, 0.2, C.ink);
+      g2.globalAlpha = a * 0.5 * fade.structure; g2.setLineDash([2, 5]); g2.strokeStyle = C.ink;
+      const h = SIDE / 2;
+      [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([u, v]) => { const [X0, Y0] = P(x, FRAME_Y - 0.25, z), [X1, Y1] = P((x + u) / 2 + u * 0.5, y0, (z + v) / 2 + v * 0.5);
+        g2.beginPath(); g2.moveTo(X0, Y0); g2.lineTo(X1, Y1); g2.stroke(); });
+      g2.setLineDash([]); g2.globalAlpha = a;
+    });
+    g2.globalAlpha = 1;
+  }
+  const CAMS = [[-2.2, 0], [2.2, 0]];
+  function label(x, y, z, text, dx, dy, a) {
+    if (a < 0.03) return;
+    const [X, Y] = P(x, y, z), fs = phone ? 10.5 : 12.5;
+    g2.globalAlpha = a; g2.strokeStyle = C.haze; g2.lineWidth = 0.8; g2.fillStyle = C.ink;
+    g2.beginPath(); g2.arc(X, Y, 2, 0, 7); g2.fill();
+    const tx = X + dx * (phone ? 0.7 : 1), ty = Y + dy * (phone ? 0.7 : 1);
+    g2.beginPath(); g2.moveTo(X, Y); g2.lineTo(tx, ty); g2.lineTo(tx + (dx >= 0 ? 8 : -8), ty); g2.stroke();
+    g2.font = `400 ${fs}px H, system-ui, sans-serif`; g2.textAlign = dx >= 0 ? 'left' : 'right'; g2.textBaseline = 'middle';
+    // the words stay on the screen: on a narrow one they slide back inside the edge
+    const tw = g2.measureText(text).width; let x0 = tx + (dx >= 0 ? 12 : -12);
+    if (dx >= 0 && x0 + tw > W - 8) x0 = W - 8 - tw; else if (dx < 0 && x0 - tw < 8) x0 = 8 + tw;
+    g2.fillText(text, x0, ty);
+    g2.globalAlpha = 1;
+  }
+  function drawLabels(now, y0) {
+    const a = fade.structure, b = fade.sound, h = SIDE / 2, E = h + 0.35;
+    if (a > 0.03 && G) {
+      const c = chainAt(), pd = pondAt(), hi = SPK.find(sp => sp.kind === 'high' && P(sp.x, 0, sp.z)[0] < cx) || SPK[16];
+      const sub = SPK.filter(sp => sp.kind === 'sub').sort((p, q) => P(q.x, 0, q.z)[1] - P(p.x, 0, p.z)[1])[0];
+      const edge = SPK.filter(sp => sp.kind === 'edge').sort((p, q) => P(q.x, 0, q.z)[1] - P(p.x, 0, p.z)[1])[1];
+      label(-1.5, y0, 1.8, 'raked sand, about 12 x 12 m', -70, 60, a);
+      label(edge.x, 0.3, edge.z, 'low wooden edge, 16 speakers inside', 60, 46, a);
+      label(hi.x, hi.y, hi.z, '4 height speakers on light poles', -60, -30, a);
+      label(CAMS[1][0], FRAME_Y - 0.2, CAMS[1][1], 'cameras: where each stone is', 60, -40, a);
+      label(sub.x, 0.3, sub.z, '4 subwoofers', 50, 30, a);
+      label(c.x, y0 + 2.2, c.z, 'rain chain: tuning forks', -60, -36, a);
+      label(pd.x, y0, pd.z, 'pond: ocean drum', 50, -50, a);
+    }
+    if (b > 0.03) {                                    // every speaker has its channel number
+      g2.globalAlpha = b * 0.9; g2.fillStyle = C.haze; g2.font = `400 ${phone ? 9 : 11}px H, system-ui, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+      let e = 0, hh = 0;
+      SPK.forEach(sp => {
+        const out = 1 + 0.9 / Math.max(0.1, Math.hypot(sp.x, sp.z) / h);
+        const t = sp.kind === 'edge' ? String(++e) : sp.kind === 'high' ? 'h' + (++hh) : 'sub';
+        const [X, Y] = P(sp.x * (sp.kind === 'edge' ? 1.07 : 1), sp.kind === 'high' ? sp.y + 0.55 : 0.1, sp.z * (sp.kind === 'edge' ? 1.07 : 1));
+        g2.fillText(t, X, Y + (sp.kind === 'sub' ? s * 0.75 : sp.kind === 'edge' ? 0 : -2));
+      });
+      g2.globalAlpha = 1;
+      const st = stones().filter(o => o.held)[0];
+      if (st) label(st.x, y0 + st.r * 0.6, st.z, 'one stone = one channel, to its 3 nearest speakers', -40, -64, b);
+    }
   }
 
   // the stand-in: the same shape as window.askaGarden, with no sound (only if the real garden cannot be reached)
@@ -379,7 +451,7 @@
       for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + 0.4, R = SIDE / 2 + rnd(1.4, 2.6);
         watchers.push({ x: Math.cos(a) * R, z: Math.sin(a) * R, h: rnd(1.5, 1.85), col: CLOTHES[k % CLOTHES.length], state: 'stand', phase: 0 }); }
     },
-    set mode(m) { mode = m; },
+    set mode(m) { if (VIEWS[m]) mode = m; },
     get mode() { return mode; },
     start() { if (on) return; on = true; t0 = performance.now() / 1000; size(); nextIn = 0; requestAnimationFrame(frame); },
     // leaving the model: the people go, and everything they set playing falls silent, so the garden is yours

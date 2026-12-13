@@ -3,15 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>a garden you can play · aska matsumiya</title>
+<title>WAVY garden · aska matsumiya</title>
 <meta name="robots" content="noindex, nofollow">
 <!--
-  The pitch for a physical garden at a festival (Francesco, 13.12.2026). Not linked from anywhere.
-  Like the big song: headphones first, then the thing itself. Here that is the garden as a model in
-  axonometry (world.js), with people who walk in and play it. They play the real garden of the site
-  (../index.html, kept in an invisible frame: same sounds, same code), so what you hear is what you see.
-  Three views of the same model: the garden, the sound (the multichannel system), partners.
-  No chapters (Francesco: "non mi servono i capitoli").
+  WAVY garden: the pitch for a physical garden at a festival (Francesco, 13.12.2026). Not linked from anywhere.
+  Enter, then only the model (world.js) and three views, a few words each: the people, the structure seen
+  from outside, the sound (multichannel, more technical). The people play the real garden of the site
+  (../index.html in an invisible frame), so what you hear is what you see.
 -->
 <style>
   @font-face { font-family: H; src: url(../fonts/HankenGrotesk-Light.ttf); font-weight: 300; font-display: swap; }
@@ -22,151 +20,113 @@
   [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; }
   body { background: var(--milk); color: var(--ink); overflow: hidden; font: 500 12px/1.5 H, system-ui, sans-serif;
-    letter-spacing: .01em; text-transform: lowercase; -webkit-font-smoothing: antialiased; }
+    letter-spacing: .01em; -webkit-font-smoothing: antialiased; }
   iframe { position: fixed; left: 0; top: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
-  a, button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; text-transform: inherit; }
+  a, button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; }
   a:hover, button:hover { color: var(--gold); }
   a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
 
-  #door { position: fixed; inset: 0; z-index: 9; background: var(--milk); display: flex; flex-direction: column; justify-content: center;
-    padding: 0 max(36px, 9vw); transition: opacity 1.6s ease, visibility 0s 1.6s; }
+  #door { position: fixed; inset: 0; z-index: 9; background: var(--milk); display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 0 24px; transition: opacity 1.6s ease, visibility 0s 1.6s; }
   .in #door { opacity: 0; visibility: hidden; }
-  #door .k { color: var(--haze); font-size: 13px; }
-  #door h1 { margin: 14px 0 0; font-weight: 300; font-size: clamp(40px, 6.4vw, 88px); line-height: 1.02; letter-spacing: -.035em; }
-  #door p { margin: 22px 0 0; max-width: 440px; font-size: 15px; line-height: 1.5; color: var(--haze); font-weight: 400; }
-  #door .rule { margin-top: 34px; width: min(440px, 100%); height: 1px; background: var(--line); position: relative; }
-  #door .rule::before { content: ""; position: absolute; left: 0; top: -1px; width: 7%; height: 3px; border-radius: 2px; background: var(--gold); }
-  #enter { margin-top: 26px; align-self: flex-start; font-size: clamp(21px, 1.9vw, 26px); letter-spacing: -.01em; }
+  #door h1 { margin: 0; font-weight: 300; font-size: clamp(44px, 7vw, 96px); line-height: 1; letter-spacing: -.035em; }
+  #door .by { margin-top: 18px; color: var(--haze); font-size: 14px; font-weight: 400; }
+  #door .rule { margin-top: 34px; width: min(320px, 80vw); height: 1px; background: var(--line); position: relative; }
+  #door .rule::before { content: ""; position: absolute; left: 50%; top: -1px; width: 24px; margin-left: -12px; height: 3px; border-radius: 2px; background: var(--gold); }
+  #enter { margin-top: 26px; font-size: clamp(21px, 1.9vw, 26px); letter-spacing: -.01em; }
   #enter::after { content: " \2192"; }
+  #door .hp { margin-top: 14px; color: var(--haze); font-size: 12px; font-weight: 400; }
 
   #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--milk); touch-action: none; }
 
   .top { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: baseline;
-    padding: max(26px, env(safe-area-inset-top)) 36px 0; pointer-events: none; }
-  .top > * { pointer-events: auto; }
-  .top .r { display: flex; gap: 24px; color: var(--haze); }
+    padding: max(24px, env(safe-area-inset-top)) 32px 0; pointer-events: none; font-size: 13px; }
+  .top b { font-weight: 500; letter-spacing: .02em; }
+  .top span { color: var(--haze); font-weight: 400; }
 
-  /* the words, at the left: three views of the same model */
-  #panel { position: fixed; z-index: 3; left: 36px; top: 96px; bottom: 32px; width: min(400px, calc(100vw - 72px)); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
-  #views { display: flex; gap: 22px; margin-bottom: 22px; pointer-events: auto; font-size: 13px; }
-  #views button { color: var(--haze); padding-bottom: 5px; border-bottom: 1px solid transparent; }
+  /* the three views, at the foot: a word each, and one line under the chosen one */
+  .foot { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; padding: 0 24px max(26px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
+  #say { margin: 0 auto 18px; max-width: 620px; min-height: 2.9em; font-size: 15px; line-height: 1.45; font-weight: 400; color: var(--ink); transition: opacity .4s; }
+  #say small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--haze); }
+  #say.out { opacity: 0; }
+  #views { display: inline-flex; gap: 34px; pointer-events: auto; font-size: 14px; }
+  #views button { color: var(--haze); padding-bottom: 6px; border-bottom: 1px solid transparent; }
   #views button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
-  .view { pointer-events: auto; overflow: auto; scrollbar-width: none; max-height: 100%; }
-  .view::-webkit-scrollbar { display: none; }
-  .view h2 { margin: 0; font-weight: 300; font-size: clamp(26px, 2.8vw, 38px); line-height: 1.06; letter-spacing: -.03em; }
-  .view p { margin: 14px 0 0; font-size: 14.5px; line-height: 1.55; font-weight: 400; color: var(--haze); text-transform: none; }
-  .view p.do { color: var(--ink); font-size: 13px; text-transform: lowercase; }
-  .view p.do::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 9px; vertical-align: 1px; }
-  .view .note { font-size: 12px; text-transform: lowercase; }
-  .view ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 16px; }
-  .view li { font-size: 14px; line-height: 1.5; font-weight: 400; color: var(--haze); text-transform: none; padding-left: 14px; border-left: 1px solid var(--line); }
-  .view li b { display: block; font-weight: 500; color: var(--ink); text-transform: lowercase; margin-bottom: 2px; }
-  .view li a, .view p a { color: var(--ink); border-bottom: 1px solid var(--line); }
-  .links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 13px; color: var(--ink); }
-  .links a::after { content: " \2192"; }
-  .legend { margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--haze); font-weight: 400; }
-  .legend i { display: inline-block; width: 18px; height: 0; border-top: 1.5px dashed var(--gold); }
-  .legend s { display: inline-block; width: 9px; height: 9px; background: var(--ink); text-decoration: none; }
-  .legend u { display: inline-block; width: 9px; height: 9px; background: var(--gold); }
-
-  @media (max-width: 760px) {
-    .top { padding-left: 22px; padding-right: 22px; }
-    .top .r .wide { display: none; }
-    #panel { left: 22px; right: 22px; width: auto; top: 58%; bottom: 18px; justify-content: flex-start; }
-    #panel::before { content: ""; position: fixed; left: 0; right: 0; top: 56%; bottom: 0; background: linear-gradient(rgba(250,247,245,0), var(--milk) 30px); z-index: -1; }
-    #views { margin-bottom: 14px; }
-    .view h2 { font-size: 24px; }
-    .view p, .view li { font-size: 13.5px; }
+  @media (max-width: 700px) {
+    .top { padding-left: 20px; padding-right: 20px; font-size: 12px; }
+    #say { font-size: 14px; min-height: 4.4em; }
+    #say small { font-size: 12px; }
+    #views { gap: 26px; font-size: 14px; }
   }
 </style>
 </head>
 <body>
-<iframe id="g" title="the sound of the garden" src="../index.html?noguide&amp;pitch=3" tabindex="-1" aria-hidden="true"></iframe>
-<canvas id="world" role="img" aria-label="the garden at a festival, seen as a model: people walk in, touch and carry the stones, and the garden plays. click a stone to play it, drag it to move it."></canvas>
+<iframe id="g" title="the sound of the garden" src="../index.html?noguide&amp;pitch=4" tabindex="-1" aria-hidden="true"></iframe>
+<canvas id="world" role="img" aria-label="WAVY garden at a festival, seen as a model: people walk in, touch and carry the stones, and the garden plays. click a stone to play it, drag it to move it."></canvas>
 
 <div id="door">
-  <span class="k">aska matsumiya · an installation proposal</span>
-  <h1>a garden<br>you can play</h1>
-  <p>A zen garden at the edge of a festival. People walk in, move the stones, and the music changes with them.<br><br>Headphones on, then enter.</p>
+  <h1>WAVY garden</h1>
+  <div class="by">an installation by aska matsumiya</div>
   <div class="rule"></div>
   <button id="enter" type="button">enter</button>
+  <div class="hp">headphones on</div>
 </div>
 
-<div class="top" hidden>
-  <span>aska matsumiya</span>
-  <span class="r"><span class="wide">an installation proposal</span><a href="../index.html">play it online</a></span>
-</div>
+<div class="top" hidden><b>WAVY garden</b><span>aska matsumiya</span></div>
 
-<div id="panel" hidden>
+<div class="foot" hidden>
+  <p id="say" role="status" aria-live="polite"></p>
   <div id="views" role="tablist">
-    <button type="button" role="tab" data-v="garden" aria-selected="true">the garden</button>
-    <button type="button" role="tab" data-v="sound" aria-selected="false">the sound</button>
-    <button type="button" role="tab" data-v="partners" aria-selected="false">partners</button>
+    <button type="button" role="tab" data-v="people" aria-selected="true">people</button>
+    <button type="button" role="tab" data-v="structure" aria-selected="false">structure</button>
+    <button type="button" role="tab" data-v="sound" aria-selected="false">sound</button>
   </div>
-
-  <section class="view" data-v="garden">
-    <h2>a garden at the edge of a festival</h2>
-    <p>About twelve by twelve metres of pale raked sand, eight stones, no stage. People step in, touch the stones and carry them, and the music changes with them.</p>
-    <p>Each stone plays Aska's crystal bowls, tuned to 432 Hz. Bigger stones sing lower, and a stone carried toward the far side rises in pitch. A rain chain drips onto her tuning forks, and a small pond breathes with her ocean drum. The rings on the sand are the cymatics of the sound frequencies.</p>
-    <p>Everything stays in a major pentatonic scale, slow and sparse, after Music for Airports. There are no wrong moves, only different ones, and every visitor walks into the garden the last one left behind.</p>
-    <p class="do">what you hear is the garden, played by the people in the model. click a stone to join in, drag it to move it.</p>
-  </section>
-
-  <section class="view" data-v="sound" hidden>
-    <h2>every stone is a channel</h2>
-    <p>The garden is not mixed to stereo. Each stone, the rain and the pond is a sound object with its own place on the sand. A spatial processor sends each one to the speakers nearest to it, so a bowl is heard exactly where its stone lies. Carry a stone across the garden and its voice walks with it, from speaker to speaker.</p>
-    <p>Sixteen speakers sit in the low wooden edge, facing in. Four more stand above the corners on thin poles, for height, and four subwoofers stay outside the corners. Cameras overhead follow the stones, and the same engine that plays the garden online renders the sound, one channel per object.</p>
-    <div class="legend"><i></i><span>which speakers carry each sound, right now</span><u></u><span>a speaker playing</span><s></s><span>a speaker at rest</span></div>
-    <p class="note">a first proposal, to be designed with the audio partner.</p>
-  </section>
-
-  <section class="view" data-v="partners" hidden>
-    <h2>made with a spatial sound partner</h2>
-    <p>The garden is built to live inside an immersive sound system, and it brings that system a new kind of audience: people who play it instead of only listening.</p>
-    <ul>
-      <li><b>l-acoustics l-isa</b>Already part of Coachella: in 2022 about sixty L-Acoustics speakers ran L-ISA inside Cristopher Cichocki's installation Circular Dimensions x Microscape (<a href="https://www.mixonline.com/live-sound/venues/putting-l-acoustics-l-isa-under-the-microscape-at-coachella" target="_blank" rel="noopener">Mix</a>). In 2025 an L-ISA dome of about 125 speakers held Polygon Live in Crystal Palace Park, London (<a href="https://www.l-acoustics.com/press-releases/polygon-live-delivers-uks-largest-outdoor-360-immersive-sound-festival-experience-at-crystal-palace-park/" target="_blank" rel="noopener">L-Acoustics</a>).</li>
-      <li><b>4dsound</b>An Amsterdam studio that treats the room as an instrument, with omnidirectional speakers on the floor and in the air. Kali Malone and Max Cooper have made works with it (<a href="https://www.electronicsound.co.uk/features/long-reads/4dsound-spatial-delivery/" target="_blank" rel="noopener">Electronic Sound</a>).</li>
-      <li><b>institute for sound and music, berlin</b>Its Hexadome, a dome of sound and projection, opened in 2018 with a generative installation by Brian Eno and Peter Chilvers at the Martin Gropius Bau (<a href="https://cdm.link/2018/03/inside-a-new-immersive-av-system-as-brian-eno-premieres-it-in-berlin/" target="_blank" rel="noopener">CDM</a>). A natural home for an ambient garden.</li>
-      <li><b>spitfire audio</b>Aska's partner on Crystal Bowls, the virtual instrument of the same seven bowls that sing in the garden.</li>
-    </ul>
-    <p>The garden also grows from the same instinct as WAVY, Aska's app of generative, spatial compositions: music that is never finished, shaped by whoever is listening.</p>
-    <div class="links"><a href="../index.html">play it online</a><a href="../works/index.html">aska's work</a><a href="mailto:askamatsumiya@gmail.com">write to aska</a></div>
-  </section>
 </div>
 
-<script src="world.js?v=4"></script>
+<script src="world.js?v=7"></script>
 <script>
 (() => {
-  const frame = document.getElementById('g');
+  const SAY = {
+    people: ['people walk in, move the stones, and the music moves with them.', 'touch or drag a stone yourself.'],
+    structure: ['a bed of raked sand, a low edge, a light frame above.', 'about 12 x 12 m, open on every side.'],
+    sound: ['every stone is its own channel.', '10 sound objects (8 stones, rain, pond) · stone positions from the cameras, 30 times a second · spatial renderer · 16 edge + 4 height speakers, 4 subs'],
+  };
+  const frame = document.getElementById('g'), say = document.getElementById('say');
   let G = null;
   const garden = () => { try { G = frame.contentWindow && frame.contentWindow.askaGarden || null; } catch (e) { G = null; } return G; };
   askaWorld.mount(document.getElementById('world'), garden);
-
-  // the garden's own words step aside: here only its sound is used
   frame.addEventListener('load', () => {
     try { const d = frame.contentDocument, st = d.createElement('style');
       st.textContent = '.corner, #guide, #hint, .hint, #lbar, #looks, .arec { display: none !important; }'; d.head.appendChild(st); } catch (e) {}
   });
 
+  const ORDER = ['people', 'structure', 'sound'];
+  let cur = 'people';
   function view(v) {
+    cur = v;
     document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v ? 'true' : 'false'));
-    document.querySelectorAll('.view').forEach(s => { s.hidden = s.dataset.v !== v; });
-    askaWorld.mode = v === 'sound' ? 'sound' : 'garden';
+    askaWorld.mode = v;
+    say.classList.add('out');
+    setTimeout(() => { say.innerHTML = ''; say.append(SAY[v][0]); const sm = document.createElement('small'); sm.textContent = SAY[v][1]; say.append(sm); say.classList.remove('out'); }, 260);
   }
   document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => view(b.dataset.v)));
 
   function enter() {
     if (document.body.classList.contains('in')) return;
     document.body.classList.add('in');
-    document.querySelector('.top').hidden = false; document.getElementById('panel').hidden = false;
+    document.querySelector('.top').hidden = false; document.querySelector('.foot').hidden = false;
     // the first stone starts with the click, while it still counts as the visitor's: the sound is awake from here on
-    if (garden() && G.stones) { const i = G.stones.findIndex(b => !b.off); if (i >= 0) G.hold(i); }
+    if (garden() && G.stones && G.hold) { const i = G.stones.findIndex(b => !b.off); if (i >= 0) G.hold(i); }
     askaWorld.start();
+    view(new URLSearchParams(location.search).get('view') || 'people');
   }
   document.getElementById('enter').addEventListener('click', enter);
-  addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
-  // ?view=sound|partners opens on that view (for links and screenshots)
-  const v0 = new URLSearchParams(location.search).get('view'); if (v0) view(v0);
+  addEventListener('keydown', e => {
+    if (e.key === 'Enter') enter();
+    const k = ORDER.indexOf(cur);
+    if (e.key === 'ArrowRight' && k < 2) view(ORDER[k + 1]);
+    if (e.key === 'ArrowLeft' && k > 0) view(ORDER[k - 1]);
+  });
 })();
 </script>
 </body>
