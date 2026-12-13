@@ -1131,7 +1131,12 @@ const WORKS=[
 }
 ],
 "plot": "A young man faces the abrupt loss of his friend.",
-"spotify": null,
+"spotify": {
+"kind": "track",
+"id": "0YPul5qY4RnHpGY4OU3wJV",
+"title": "There Are Many of Us",
+"artist": "Aska Matsumiya"
+},
 "role": "music",
 "videos": [
 "yt:Qow5_R0ab7w"
