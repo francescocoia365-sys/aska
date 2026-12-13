@@ -311,16 +311,32 @@
   function frame(nowMs) {
     if (!on) return;
     requestAnimationFrame(frame);
-    try { G = window.__garden(); } catch (e) { G = null; }
+    let real = null; try { real = window.__garden(); } catch (e) {}
+    const full = real && ['size', 'move', 'hold', 'letGo', 'rain', 'ocean'].every(k => typeof real[k] === 'function') && real.stones && real.chain && real.oceanState && real.size()[0] > 0;
+    G = full ? real : (now0() - t0 > 2.5 ? standIn() : null);   // a garden from an old cache, or none at all: the model plays silent
     const now = nowMs / 1000, dt = Math.min(0.05, now - (last || now)); last = now;
     yaw = 0.62 + 0.2 * Math.sin((now - t0) * 0.035);   // the model turns a little, slowly, as if walked round
-    if (G && G.size()[0] > 0) {
+    if (G) try {
       stepPeople(now, dt);
       for (const o of stones()) if (o.held && !(now < ringClock[o.i])) { rings.push({ x: o.x, z: o.z, r0: o.r * 0.9, grow: rnd(1.6, 2.6), t: now, life: rnd(3.5, 5) }); ringClock[o.i] = now + rnd(1.4, 2.4); }
-    }
+    } catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
     try { const c0 = drawGarden(now); drawRings(now, c0.y0); drawSpeakers(now, c0.y0, false); drawThings(now, c0); }
     catch (e) { if (!frame.warned) { frame.warned = true; console.error(e); } }   // one bad frame must not stop the model
+  }
+
+  // the stand-in: the same shape as window.askaGarden, with no sound (only if the real garden cannot be reached)
+  let SI = null;
+  const now0 = () => performance.now() / 1000;
+  function standIn() {
+    if (SI) return SI;
+    const Wv = 1400, Hv = 900, u = Hv / 2;
+    const at = [[.30, .30, .16], [.47, .22, .09], [.62, .42, .13], [.40, .55, .2], [.23, .70, .1], [.56, .70, .14], [.76, .78, .08], [.42, .82, .075]];
+    const st = at.map(([x, y, r]) => ({ px: x * Wv, py: y * Hv, rock: r * u, held: 0, off: false }));
+    SI = { stones: st, size: () => [Wv, Hv], chain: { px: .19 * Wv, py: .29 * Hv, R: 30, on: false }, oceanState: { px: Wv, py: .5 * Hv, R: .46 * u, on: false },
+      hold: i => { st[i].held = 1; }, letGo: i => { st[i].held = 0; }, move: (i, fx, fy) => { st[i].px = fx * Wv; st[i].py = fy * Hv; },
+      rain: () => { SI.chain.on = !SI.chain.on; }, ocean: on => { SI.oceanState.on = !!on; }, silent: true };
+    return SI;
   }
 
   // ---------------------------------------------------------------- touching the model
