@@ -7,7 +7,7 @@ e la sabbia intorno si muove col volume vero del suono.
   (`Aska Matsumiya - Website/01 Samples`, non toccati): solo la parte tenuta (19-26 s), mono, 64 kbps,
   volumi pareggiati (+4..+18 dB), dissolvenza finale. I `fetch` vogliono http(s): da `file://` non suona.
 - Suono: entra in 0,8 s, tenendo premuto l'altra take entra sotto prima che finisca, al rilascio sfuma
-  piano (costante 2,6 s) e la sabbia continua a muoversi finche' si sente. Tasti 1-7 = le pietre.
+  piano (costante 2,6 s) e la sabbia continua a muoversi finche' si sente. Tasti 1-8 = le pietre, 9 = pioggia, 0 = ocean drum.
 - Per il video: `window.askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw }`, agganciato a
   `../video/registra.js` in fondo alla pagina; la parola "record" e' spostata in basso al centro
   (in basso a destra c'e' "Enter").
@@ -20,10 +20,14 @@ Via muschio, bordo e granito: sabbia e sette ciottoli lisci. Cinque proposte da 
 (o `?v=1..5`, tasti q w e r t): still, rings, raked, night, paper (`LOOKS` nel codice). Scelta una, le parole in alto spariscono.
 
 Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta da Francesco; le altre con `?looks`).
-- Catena della pioggia: catena dall'alto e vaschetta in alto a sinistra. Un tocco sulla vaschetta (o tasto 8) fa
+- Catena della pioggia: catena dall'alto e vaschetta in alto a sinistra. Un tocco sulla vaschetta (o tasto 9) fa
   piovere, un altro ferma: ogni goccia scende lungo la catena e suona un tuning fork a caso
   (`audio/forks/<nota>_<take>.mp3`, 16 campioni ShortTremoloHits C..B + C alto = `C8`, primi 7 s, mono 64 kbps, picco pareggiato).
 - Piu' leggera: una sola lettura della sabbia per pixel (`OES_standard_derivatives`, misurato 3x i fotogrammi nel
   browser senza scheda video), risoluzione al massimo 1,5x, panner `equalpower` al posto di HRTF.
 - Tocco: suono e campioni pronti all'apertura della pagina (il primo tocco li sveglia soltanto), attacco 0,35 s,
   zona di tocco di almeno 26 px, niente menu / selezione col dito tenuto.
+- 13.12.2026: otto pietre, grandezza secondo l'altezza (la piu' grande = ciotola bassa `audio/L_*.mp3`, poi C..B).
+  Le onde sulla sabbia sono la forma d'onda vera di ogni pietra (analizzatore -> texture `uW`, una riga per pietra,
+  agganciata al passaggio per lo zero) e si sommano fra loro. Ocean drum: disco sul bordo destro, `audio/ocean.mp3`
+  in loop, sale piano tenendo premuto (`OCEAN_MAX` 0,42), resta un po' e scende in circa 10 s.

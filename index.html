@@ -85,7 +85,7 @@
 </style>
 </head>
 <body>
-<canvas id="room" role="img" aria-label="A dry garden seen from above: pale sand and seven stones. Hold a stone to hear one of Aska's crystal bowls and watch the sand move, or hold keys 1 to 7. Tap the basin under the rain chain, or press 8, to let it rain on the tuning forks."></canvas>
+<canvas id="room" role="img" aria-label="A dry garden seen from above: pale sand and eight stones. Hold a stone to hear one of Aska's crystal bowls and watch the sand move, or hold keys 1 to 8. Tap the basin under the rain chain, or press 9, to let it rain on the tuning forks. Hold the wide drum at the edge, or key 0, for the ocean drum."></canvas>
 
 <nav id="looks" aria-label="Looks to compare"></nav>
 <div class="corner tl"><span class="mark" aria-hidden="true">+++</span></div>
@@ -103,7 +103,7 @@
 
 <script id="frag" type="x-shader/x-fragment">
 precision highp float;
-#define N 7
+#define N 8
 #define G 4
 #define TAU 6.2831853
 uniform vec2 uRes;        // css px
@@ -116,6 +116,10 @@ uniform vec4 uV;          // look: straight lines, rings at rest, grain, flat (p
 uniform vec3 uSand, uStone;
 uniform vec4 uE;          // garden elements: moss, stepping stones, shade of a tree, -
 uniform vec4 uP[5];
+uniform sampler2D uW;     // the sound of each stone right now: one row per stone, 512 samples of its waveform
+uniform float uWk;        // samples of that waveform per pixel of sand
+uniform vec4 uO;          // ocean drum: x, y, radius, how loud
+uniform float uOt;        // how far its beads have rolled
 uniform vec4 uC;          // rain chain: x, y of the basin, its radius, raining
 uniform vec4 uR;          // ages of the last three ripples in the basin (s), where the drop is on the chain (0..1)       // stepping stones: x, y, size, turn
 
@@ -131,6 +135,13 @@ float smin(float a, float b, float k) {
 
 // Height of the sand. Flat, or raked, depending on the look; a sound draws
 // rings around its stone and sends ripples out through the sand.
+// The waveform of stone i, x samples from its start (16 bit, two channels).
+float wave(float x, float row) {
+  float i = floor(x), f = x - i;
+  vec2 a = texture2D(uW, vec2((i + .5) / 512., row)).rg, b = texture2D(uW, vec2((i + 1.5) / 512., row)).rg;
+  return mix(a.r * 65280. + a.g * 255., b.r * 65280. + b.g * 255., f) / 32767.5 - 1.;
+}
+
 float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
 
 float field(vec2 p, out float moss, out float shake) {
@@ -149,25 +160,31 @@ float field(vec2 p, out float moss, out float shake) {
   float uLine = (p.y + 3.) / uLam + wob;
   float uRing = max(bestD, 0.) / uLam + wob * .3;
 
-  shake = 0.; float wake = 0., rip = 0., du = 0.;
+  // What the sand does with a sound: the waveform itself, as it is at this
+  // moment, laid out from the stone outwards. Low notes make long waves,
+  // high notes short ones, and the waves of two stones simply add up, so
+  // where they meet they cross and cancel the way real waves do.
+  shake = 0.; float wake = 0., waves = 0.;
   for (int i = 0; i < N; i++) {
-    float d = length(p - uS[i].xy) - uS[i].z;
-    float near = exp(-max(d, 0.) / (240. * uScale));
-    wake += uD[i].z * exp(-max(d, 0.) / (120. * uScale));
-    float amp = uD[i].y * uD[i].z;
-    if (amp > .002) {
-      float a = amp * near * (1. - smoothstep(uD[i].x - 60. * uScale, uD[i].x, d));
-      du += a * sin(d * .07 / uScale - uT * 3.2 + uL[i].x);
-      rip += a * sin(TAU * d / (uLam * 1.6) - uT * 2.6);
-      shake += a;
+    if (uD[i].z > .002) {
+      float d = max(length(p - uS[i].xy) - uS[i].z, 0.);
+      float x = d * uWk;
+      if (x < 509.) {
+        float a = uD[i].z * (1. - smoothstep(uD[i].x - 70. * uScale, uD[i].x, d))
+                * exp(-d / (230. * uScale)) * (1. - smoothstep(380., 509., x));
+        float w = wave(x, (float(i) + .5) / 8.);
+        waves += w * a;
+        wake += a;
+        shake += abs(w) * a;
+      }
     }
   }
-  wake = clamp(wake, 0., 1.);
-  float rl = .5 + .5 * cos(TAU * (uLine + du * .9));
-  float rr = .5 + .5 * cos(TAU * (uRing + du * .5));
-  float h = .5 + (rl * rl * (3. - 2. * rl) - .5) * uV.x * (1. - inRing);
-  h += (rr * rr * (3. - 2. * rr) - .5) * inRing * mix(uV.y, 1., wake);
-  h += rip * .55 * (1. - inRing) * (1. - uV.x * .6);
+  wake = clamp(wake * 1.6, 0., 1.);
+  float rl = .5 + .5 * cos(TAU * uLine);
+  float rr = .5 + .5 * cos(TAU * uRing);
+  float h = .5 + (rl * rl * (3. - 2. * rl) - .5) * uV.x * (1. - inRing) * (1. - wake * .7);
+  h += (rr * rr * (3. - 2. * rr) - .5) * inRing * uV.y * (1. - wake);
+  h += waves * 1.5;
   return mix(.5, h, smoothstep(0., 4. * uScale, bestD));
 }
 
@@ -244,6 +261,28 @@ void main() {
       col = mix(col, st, smoothstep(1., -1., ds));
     }
   }
+  // the ocean drum: a wide shallow drum lying at the edge of the garden, its beads rolling when it sounds
+  if (uO.z > 0.) {
+    float R = uO.z;
+    vec2 v = p - uO.xy;
+    float d = length(v);
+    col *= 1. - .12 * (1. - smoothstep(R * .98, R * 1.12, length(v - vec2(.03, .04) * R)));
+    if (d < R + 1.5) {
+      vec3 skin = uSand * vec3(1.035, 1.035, 1.03);
+      skin *= 1. - .07 * smoothstep(R * .78, R * .93, d);            // the skin dips towards the frame
+      vec2 roll = vec2(sin(uOt * .9), cos(uOt * .61)) * R * .16 + vec2(sin(uOt * 2.3 + v.y * .02), 0.) * R * .03;
+      vec2 q = (v + roll) / (5.2 * uScale), id = floor(q);
+      float hsh = hash(id);
+      vec2 c = id + .5 + .5 * (vec2(hsh, hash(id + 7.7)) - .5);
+      float bead = 1. - smoothstep(.16, .3, length(q - c));
+      float thin = step(.45, hsh);                                     // not every place has a bead
+      skin = mix(skin, uStone * 1.9, bead * thin * (.55 + .35 * uO.w) * (1. - smoothstep(R * .8, R * .9, d)));
+      vec3 frame = uSand * vec3(.8, .805, .81) * (.95 + .1 * clamp(dot(normalize(v + 1e-4), -L.xy), -1., 1.));
+      vec3 oc = mix(skin, frame, smoothstep(R * .93 - 1., R * .93 + 1., d));
+      col = mix(col, oc, smoothstep(1.5, -.5, d - R));
+    }
+  }
+
   // the rain chain and the basin it drips into
   if (uC.z > 0.) {
     float R = uC.z;
@@ -308,10 +347,10 @@ void main() {
   'use strict';
 
   // -------------------------------------------------------------- garden
-  // Seven stones in four islands, set the way they sit in a dry garden:
-  // uneven, with a lot of open, raked ground. x, y in -1..1, r relative to
-  // the short side of the screen. Each stone plays one of Aska's crystal
-  // bowls, rubbed (two takes each).
+  // Eight stones in four islands, set the way they sit in a dry garden:
+  // uneven, with a lot of open ground. The lower the bowl, the bigger its
+  // stone. x, y in -1..1, r relative to the short side of the screen.
+  // L is the low bowl (struck), the others Aska's crystal bowls, rubbed.
   const GROUPS = [
     { rings: 4, moss: 1 },
     { rings: 4 },
@@ -319,13 +358,14 @@ void main() {
     { rings: 3 },
   ];
   const STONES = [
-    { note: 'C', g: 0, x: -0.50, y:  0.10, r: 0.30 },
-    { note: 'D', g: 1, x:  0.48, y: -0.34, r: 0.25 },
-    { note: 'E', g: 2, x:  0.16, y:  0.44, r: 0.20 },
-    { note: 'F', g: 0, x: -0.30, y:  0.30, r: 0.15 },
-    { note: 'G', g: 2, x:  0.34, y:  0.56, r: 0.13 },
-    { note: 'A', g: 3, x: -0.10, y: -0.42, r: 0.15 },
-    { note: 'B', g: 1, x:  0.64, y: -0.16, r: 0.11 },
+    { note: 'L', g: 0, x: -0.56, y:  0.22, r: 0.46 },
+    { note: 'C', g: 1, x:  0.46, y: -0.36, r: 0.33 },
+    { note: 'D', g: 2, x:  0.10, y:  0.48, r: 0.27 },
+    { note: 'E', g: 3, x: -0.10, y: -0.46, r: 0.22 },
+    { note: 'F', g: 0, x: -0.28, y:  0.50, r: 0.18 },
+    { note: 'G', g: 2, x:  0.32, y:  0.62, r: 0.14 },
+    { note: 'A', g: 3, x:  0.08, y: -0.20, r: 0.11 },
+    { note: 'B', g: 1, x:  0.66, y: -0.14, r: 0.085 },
   ].map((b, i) => ({ ...b, i, seed: 1.3 + i * 2.17, tone: 0.82 + (i * 0.37 % 1) * 0.32,
                      bufs: [], take: 0, live: [], held: 0, timer: 0,
                      energy: 0, depth: 0, front: 0 }));
@@ -375,6 +415,7 @@ void main() {
       b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
     }
+    ocean.px = W / 2 + ocean.x * W / 2; ocean.py = H / 2 + ocean.y * H / 2; ocean.R = 0.34 * unit;
     chain.px = W / 2 + chain.x * W / 2 * 0.9; chain.py = H / 2 + chain.y * H / 2; chain.R = Math.max(0.085 * unit, 22);
     if (chain.panner) place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     STEPS.forEach((t, i) => Pu.set([W / 2 + t[0] * W / 2, H / 2 + t[1] * H / 2, t[2] * unit * 2 * 0.55, t[3]], i * 4));
@@ -422,7 +463,46 @@ void main() {
   }
   function toggleRain() { chain.on = !chain.on; if (chain.on) chain.next = clock; redraw = true; }
 
-  const stoneAt = (x, y) => STONES.find(b => Math.hypot(x - b.px, y - b.py) <= Math.max(b.rock * 1.3, 26)) || null;
+  // ----------------------------------------------------------- ocean drum
+  // Hold the wide drum at the edge: the sea comes in slowly, stays a little
+  // after you let go, and never gets loud.
+  const ocean = { x: 1.03, y: 0.30, px: 0, py: 0, R: 0, held: 0, level: 0, target: 0, since: 0, roll: 0, buf: null, src: null, g: null };
+  const OCEAN_MAX = 0.42;
+  const oceanAt = (x, y) => Math.hypot(x - ocean.px, y - ocean.py) <= ocean.R;
+  function loadOcean() {
+    fetch('giardino/audio/ocean.mp3').then(r => r.arrayBuffer())
+      .then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)))
+      .then(buf => { ocean.buf = buf; if (ocean.held) oceanStart(); }).catch(() => {});
+  }
+  function oceanStart() {
+    if (!ctx || !ocean.buf) return;
+    if (!ocean.src) {
+      ocean.src = ctx.createBufferSource(); ocean.src.buffer = ocean.buf; ocean.src.loop = true;
+      ocean.g = ctx.createGain(); ocean.g.gain.value = 0;
+      ocean.src.connect(ocean.g); ocean.g.connect(master);
+      ocean.src.start(0, Math.random() * ocean.buf.duration);
+    }
+    const t = ctx.currentTime;
+    ocean.g.gain.cancelScheduledValues(t);
+    ocean.g.gain.setTargetAtTime(OCEAN_MAX, t, 1.3);                  // a slow way in
+  }
+  function oceanHold() { if (ocean.held++) return; ocean.target = 1; ocean.since = clock; oceanStart(); redraw = true; }
+  function oceanLetGo() {
+    if (!ocean.held || --ocean.held) return;
+    ocean.target = 0;
+    if (!ctx || !ocean.g) return;
+    const t = ctx.currentTime, stay = Math.max(0.6, 2.5 - (clock - ocean.since));   // even a tap gets its swell
+    ocean.stay = clock + stay;
+    ocean.g.gain.setTargetAtTime(0, t + stay, 3.2);                   // and a slower way out
+  }
+  function sea(dt) {
+    const up = ocean.target > 0 || clock < (ocean.stay || 0);
+    ocean.level += ((up ? 1 : 0) - ocean.level) * (1 - Math.exp(-dt / (up ? 1.3 : 3.2)));
+    ocean.roll += dt * (0.25 + ocean.level * 1.4) * (ocean.level > 0.004 ? 1 : 0);
+    return ocean.level > 0.004 || ocean.held > 0;
+  }
+
+  const stoneAt = (x, y) => STONES.find(b => Math.hypot(x - b.px, y - b.py) <= Math.max(b.rock * 1.25, 26)) || null;
 
   // the listener: where your hand is in the garden
   const me = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -486,7 +566,7 @@ void main() {
       p.connect(master); p.connect(wet);
       b.panner = p;
       b.bus = ctx.createGain(); b.bus.gain.value = 1.6; b.bus.connect(p);
-      b.an = ctx.createAnalyser(); b.an.fftSize = 512; b.bus.connect(b.an);
+      b.an = ctx.createAnalyser(); b.an.fftSize = 4096; b.bus.connect(b.an);
     }
     chain.panner = ctx.createPanner(); chain.panner.panningModel = 'equalpower'; chain.panner.distanceModel = 'inverse';
     chain.panner.refDistance = 1.2; chain.panner.rolloffFactor = 0.7; chain.panner.maxDistance = 30;
@@ -494,6 +574,7 @@ void main() {
     chain.panner.connect(master); chain.panner.connect(wet);
     chain.bus = ctx.createGain(); chain.bus.gain.value = 1; chain.bus.connect(chain.panner);
     loadForks();
+    loadOcean();
     loadSamples();
   }
 
@@ -571,28 +652,32 @@ void main() {
     startAudio();
     me.tx = e.clientX; me.ty = e.clientY;
     if (basinAt(e.clientX, e.clientY)) { toggleRain(); return; }
+    if (oceanAt(e.clientX, e.clientY)) { fingers.set(e.pointerId, ocean); oceanHold(); return; }
     const b = stoneAt(e.clientX, e.clientY);
     if (b) { fingers.set(e.pointerId, b); hold(b); }
   });
-  const lift = e => { const b = fingers.get(e.pointerId); if (b) { fingers.delete(e.pointerId); letGo(b); } };
+  const drop = b => b === ocean ? oceanLetGo() : letGo(b);
+  const lift = e => { const b = fingers.get(e.pointerId); if (b) { fingers.delete(e.pointerId); drop(b); } };
   addEventListener('pointerup', lift);
   addEventListener('pointercancel', lift);
-  addEventListener('blur', () => { for (const b of fingers.values()) letGo(b); fingers.clear(); });
+  addEventListener('blur', () => { for (const b of fingers.values()) drop(b); fingers.clear(); });
 
   canvas.addEventListener('pointermove', e => {
     me.tx = e.clientX; me.ty = e.clientY;
-    canvas.style.cursor = stoneAt(e.clientX, e.clientY) || basinAt(e.clientX, e.clientY) ? 'pointer' : 'default';
+    canvas.style.cursor = stoneAt(e.clientX, e.clientY) || basinAt(e.clientX, e.clientY) || oceanAt(e.clientX, e.clientY) ? 'pointer' : 'default';
   });
 
   const keys = new Set();
   addEventListener('keydown', e => {
-    if (e.key === '8' && !e.repeat) { startAudio(); toggleRain(); return; }
-    const i = '1234567'.indexOf(e.key);
+    if (e.key === '9' && !e.repeat) { startAudio(); toggleRain(); return; }
+    if (e.key === '0' && !e.repeat) { startAudio(); oceanHold(); return; }
+    const i = '12345678'.indexOf(e.key);
     if (i < 0 || e.repeat || e.metaKey || e.ctrlKey || e.altKey || keys.has(i)) return;
     startAudio(); keys.add(i); hold(STONES[i]);
   });
   addEventListener('keyup', e => {
-    const i = '1234567'.indexOf(e.key);
+    if (e.key === '0') { oceanLetGo(); return; }
+    const i = '12345678'.indexOf(e.key);
     if (keys.delete(i)) letGo(STONES[i]);
   });
 
@@ -626,34 +711,70 @@ void main() {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    waveSetup();
     U = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP', 'uC', 'uR']) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt']) U[n] = gl.getUniformLocation(prog, n);
   }
 
-  const S = new Float32Array(28), D = new Float32Array(28), Lu = new Float32Array(28), Gu = new Float32Array(16);
-  const scope = new Float32Array(512);
+  const S = new Float32Array(32), D = new Float32Array(32), Lu = new Float32Array(32), Gu = new Float32Array(16);
+  const scope = new Float32Array(4096);
+  // The waveform of every stone, for the sand: 512 points each, one row per stone.
+  const WPX = 0.62;                                      // pixels of sand per point: middle C makes waves about 28 px long
+  const wavePix = new Uint8Array(512 * 8 * 4).fill(128);
+  let waveTex = null;
+  function waveSetup() {
+    waveTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, waveTex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 512, 8, 0, gl.RGBA, gl.UNSIGNED_BYTE, wavePix);
+  }
+  // Lay the last 2048 samples of a stone out along its row. The start is
+  // locked to a rising zero crossing, so the picture stands still instead of
+  // flickering, and then let slip so the waves walk slowly outwards.
+  function waveRow(b, i) {
+    let c0 = -1, c1 = -1, n = 0, prev = 0, lp = 0;
+    for (let k = 0; k < 2040; k++) {
+      lp += (scope[k] - lp) * 0.2;
+      if (prev <= 0 && lp > 0 && k > 4) { if (c0 < 0) c0 = k; c1 = k; n++; }
+      prev = lp;
+    }
+    const period = n > 1 ? (c1 - c0) / (n - 1) : 200;
+    if (c0 < 0) c0 = 0;
+    b.slip = ((b.slip || 0) + lastDt * 0.55) % 1;
+    const start = Math.min(2040, Math.round(c0 + period * (1 - b.slip)));
+    const o = i * 512 * 4;
+    for (let k = 0; k < 512; k++) {
+      const j = start + k * 4;
+      const v = (scope[j] + scope[j + 1] + scope[j + 2] + scope[j + 3]) * 0.25 * 3.2;      // loudness stays real: no normalising
+      const q = Math.round((Math.max(-1, Math.min(1, v)) + 1) * 32767.5);
+      wavePix[o + k * 4] = q >> 8; wavePix[o + k * 4 + 1] = q & 255;
+    }
+  }
+  let lastDt = 0.016;
   let prev = performance.now();
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now; lastDt = dt;
     let busy = redraw || garden.alwaysDraw; redraw = false;
     if (rain(dt)) busy = true;
+    if (sea(dt)) busy = true;
 
     me.x += (me.tx - me.x) * Math.min(1, dt * 10);
     me.y += (me.ty - me.y) * Math.min(1, dt * 10);
     moveListener();
 
+    let waveDirty = false;
     STONES.forEach((b, i) => {
       // how loud the bowl actually is right now
       b.energy *= Math.exp(-dt / 0.6);
       if (b.an) {
         b.an.getFloatTimeDomainData(scope);
         let sum = 0;
-        for (let k = 0; k < 512; k++) sum += scope[k] * scope[k];
-        b.energy = Math.max(b.energy, Math.min(1, Math.sqrt(sum / 512) * 3.2));
+        for (let k = 0; k < 4096; k += 4) sum += scope[k] * scope[k];
+        b.energy = Math.max(b.energy, Math.min(1, Math.sqrt(sum / 1024) * 3.2));
+        if (b.depth > 0 || b.held) { waveRow(b, i); waveDirty = true; }
       }
       if (b.held) {
-        b.energy = Math.max(b.energy, 0.25);
         b.depth += (1 - b.depth) * Math.min(1, dt * 1.5);
       } else if (b.depth > 0) {
         // after the sound has gone the sand settles, slowly
@@ -669,6 +790,9 @@ void main() {
     GROUPS.forEach((g, i) => Gu.set([g.rings * lam, 0, g.moss || 0, 0], i * 4));
 
     if (U && busy) {
+      if (waveDirty) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 8, gl.RGBA, gl.UNSIGNED_BYTE, wavePix);
+      gl.uniform1i(U.uW, 0); gl.uniform1f(U.uWk, 1 / (WPX * scale));
+      gl.uniform4f(U.uO, ocean.px, ocean.py, ocean.R, ocean.level); gl.uniform1f(U.uOt, ocean.roll);
       gl.uniform2f(U.uRes, W, H);
       gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uT, now / 1000 % 1000); gl.uniform1f(U.uScale, scale);
       gl.uniform1f(U.uLam, lam);
@@ -685,7 +809,7 @@ void main() {
   const garden = window.askaGarden = {
     canvas, ctx: null, out: null, alwaysDraw: false,
     onAudio(cb) { if (awake) cb(ctx, out); else audioWaiters.push(cb); },
-    pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
+    pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, ocean: on => { startAudio(); on ? oceanHold() : oceanLetGo(); }, oceanState: ocean, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
   };
 
   // Francesco chose look 5, Paper (13.12.2026). The others stay in the code:
