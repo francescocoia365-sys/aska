@@ -1426,6 +1426,15 @@ void main() {
     gap: () => { const on = STONES.filter(b => !b.off); let m = 1e9; on.forEach((a, i) => on.forEach((b, j) => { if (j > i) m = Math.min(m, Math.hypot(a.px - b.px, a.py - b.py) - a.rock - b.rock); })); return m / unit; },
     onAudio(cb) { if (awake) cb(ctx, out); else audioWaiters.push(cb); },
     pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, ocean: on => { startAudio(); oceanSet(on); }, oceanState: ocean, stones: STONES, colours: Ku, guide: GD, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
+    // carry stone i to (fx, fy), a fraction of the page, as a finger would: its pitch and place in the stereo follow.
+    // only the pitch page (pitch/) uses it, for the people of its garden seen in 3D
+    move: (i, fx, fy) => { const b = STONES[i]; if (!b || b.off) return;
+      b.px = Math.max(b.rock, Math.min(W - b.rock, fx * W)); b.py = Math.max(b.rock, Math.min(H - b.rock, fy * H));
+      b.wx = (b.px - W / 2) / unit * METERS; b.wz = (b.py - H / 2) / unit * METERS;
+      if (b.panner) place(b.panner, b.wx, b.wz);
+      if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) { swell(b, { up: 0, vel: 0.4 }, ctx.currentTime, true); if (rnd() < 0.5) evolve(b, ctx.currentTime); }
+      redraw = true; },
+    size: () => [W, H],
   };
 
   // Francesco chose look 5, Paper (13.12.2026). The others stay in the code:
