@@ -5,7 +5,7 @@ const BASE=window.ASKA_BASE||'';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pretty=esc;
 const CATS=['film','commissioned','projects'];
-const JP={film:'映画',commissioned:'委嘱作品',projects:'プロジェクト',contact:'連絡先',index:'目次',credits:'作品',close:'閉じる',garden:'庭',
+const JP={film:'映画',commissioned:'委嘱作品',projects:'プロジェクト',contact:'連絡先',about:'略歴',index:'目次',credits:'作品',close:'閉じる',garden:'庭',
  'directed by':'監督','created by':'企画','written by':'脚本',starring:'出演',released:'公開',country:'製作国','original score':'音楽',music:'音楽',
  trailer:'予告編',watch:'映像',soundtrack:'サウンドトラック',listen:'試聴',info:'詳細',works:'作品',scroll:'スクロール',
  studio:'スタジオ',management:'マネジメント',elsewhere:'リンク'};
@@ -61,7 +61,7 @@ function build(){
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
  <div class="tabs">${CATS.map(c=>`<button data-tab="${c}"${c===tab?' class="on"':''}>${esc(t(c))}</button>`).join('')}</div>
  <div class="cols">${CATS.map(col).join('')}<div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
- <div class="bot micro"><a href="${BASE}index.html#wavy">wavy</a><a href="${BASE}index.html#contact">${esc(t('contact'))}</a><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
+ <div class="bot micro"><a href="${BASE}index.html#wavy">wavy</a><a href="${BASE}index.html#about">about</a><a href="${BASE}index.html#contact">${esc(t('contact'))}</a><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
  // i titoli piu' lunghi della colonna si stringono invece di essere tagliati
  pv=el.querySelector('#ixp');show(el.querySelector('a.cur')||el.querySelector('a[data-im]:not([data-im=""])'));
  requestAnimationFrame(()=>{if(innerWidth<=760)return;el.querySelectorAll('li a').forEach(x=>{const sp=x.lastElementChild;let k=1;while(sp.scrollWidth>sp.clientWidth+1&&k>.62){k-=.04;x.style.fontSize=`calc(var(--fs)*${k})`}})});

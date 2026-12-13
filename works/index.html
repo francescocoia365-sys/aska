@@ -46,6 +46,9 @@ nav .pill{opacity:1}
 .wv{flex:none;user-select:none;-webkit-user-drag:none}
 .wv .ph{border-radius:22px;width:calc(49vh*471/1024)}.wv.wide .ph{border-radius:3px;width:calc(49vh*1.5)}
 .wv:hover .ph{transform:scale(1.015)}
+/* bio: il testo scorre in colonne, di lato come tutto il resto */
+.bio{flex:none;height:min(58vh,560px);column-width:min(76vw,330px);column-gap:36px;column-fill:auto;white-space:normal;font-size:14.5px;line-height:1.62;font-weight:400}
+.bio p{margin-bottom:1em}.bio a{border-bottom:1px solid var(--gold)}.bio a:hover{color:var(--gold)}
 .end{flex:none;width:min(60vw,760px);padding-left:20px}
 .end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(4,max-content);gap:32px;line-height:1.7}
 .end .micro b{font-weight:500;color:var(--mute);display:block}
@@ -65,18 +68,20 @@ footer{position:absolute;left:36px;right:36px;bottom:22px;display:flex;justify-c
 }
 #chips{display:none;position:absolute;left:16px;right:16px;bottom:64px;gap:16px;z-index:5}
 #chips button{opacity:.55;padding:6px 0}#chips button.on{opacity:1}
+@media (max-width:760px){#chips{display:flex;overflow-x:auto;scrollbar-width:none}}
 @media (prefers-reduced-motion:reduce){.ph{transition:none}}
 </style></head><body>
 <div class="panel">
 <header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">aska matsumiya</a>
-<nav class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="wavy"></button><button data-go="contact"></button><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
+<nav class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
-<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="wavy"></button><button data-go="contact"></button></div>
+<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="wavy"></button><button data-go="about"></button><button data-go="contact"></button></div>
 <div id="bar"><span></span></div>
 <footer class="micro"><span id="now"></span><span id="hint"></span></footer>
 </div>
 <script>window.ASKA_BASE=''</script>
 <script src="works.js"></script>
+<script src="bio.js"></script>
 <script src="nav.js"></script>
 <script>
 {
@@ -101,6 +106,9 @@ function draw(){
  <a class="go" href="${AS}" target="_blank" rel="noopener">${jp?'App Storeでダウンロード':'download on the app store'} ↗</a><span class="micro"><a href="https://bewavy.app/" target="_blank" rel="noopener">bewavy.app ↗</a></span></div>
  ${[['yoru','sleep'],['komorebi','calm'],['shinrin','elevate'],['yugen','flow'],['space','move each sound around you']].map((x,i)=>`<a class="wv" href="${AS}" target="_blank" rel="noopener"><div class="ph"><img src="wavy/${x[0]}.jpg" alt="WAVY, ${x[0]}" loading="lazy" decoding="async" width="471" height="1024"></div><div class="cap micro"><span>${x[0]==='yugen'?'yūgen':x[0]==='space'?'spatial':x[0]}<br><span class="m">${x[1]}</span></span></div></a>`).join('')}
  <div class="wv wide"><div class="ph"><img src="wavy/aska-bowls.jpg" alt="aska matsumiya recording crystal bowls" loading="lazy" decoding="async" width="1024" height="683"></div><div class="cap micro"><span>recording the crystal bowls, round chapel, london<br><span class="m">courtesy of wavy</span></span></div></div>`;
+ html+=`<div class="sec" id="s-about"><span class="k" aria-hidden="true">略歴</span><h2>about</h2></div>
+ <div class="wv"><div class="ph" style="width:calc(49vh*2/3);border-radius:3px"><img src="aska.jpg" alt="aska matsumiya with her crystal bowls" loading="lazy" decoding="async" width="455" height="683"></div><div class="cap micro"><span>aska matsumiya<br><span class="m">photo courtesy of wavy</span></span></div></div>
+ <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div>`;
  html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
  <span><b>${esc(t('studio'))}</b>aska matsumiya<br><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
  <span><b>${esc(t('film'))}</b>wme entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
@@ -128,7 +136,7 @@ addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag')});
 let ticking=0;strip.addEventListener('scroll',()=>{if(!raf)cur=target=strip.scrollLeft;if(!ticking){ticking=1;requestAnimationFrame(()=>{ticking=0;bar()})}},{passive:true});
 const bs=document.querySelector('#bar span'),hint=document.getElementById('hint'),navb=[...document.querySelectorAll('[data-go]')];
 const pad=()=>innerWidth<=760?16:36;
-function measure(){secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);bar()}
+function measure(){const bio=document.getElementById('bio');if(bio){bio.style.width='';bio.style.width=bio.scrollWidth+'px'}secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);bar()}
 let lastOn='';
 function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
  hint.style.opacity=x>40?0:1;let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;
