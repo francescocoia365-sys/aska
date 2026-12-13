@@ -5,7 +5,7 @@ Nuovo sito di Aska Matsumiya. Un solo sito: si entra nel giardino (landing) e da
 | cartella | cosa | stato |
 |---|---|---|
 | `giardino/` | landing: giardino che suona (ciotole di cristallo) | fatto (vedi LEGGIMI nella cartella) |
-| `works/` | il "rotolo": tutti i lavori in una striscia orizzontale, scheda per ogni lavoro | prototipo (immagini, anni e musica segnaposto) |
+| `works/` | i crediti: `index.html` = il "rotolo" (striscia orizzontale), `work/index.html#<titolo>` = la scheda di ogni lavoro, `nav.js` = indice a tutto schermo e lingua, `works.js` = tutti i dati (una voce per lavoro) | in corso |
 | `video/` | salvataggio del giardino come video per Instagram | fatto (vedi LEGGIMI nella cartella) |
 
 - `index.html` alla radice = ingresso del sito (e' il giardino stesso: la landing; i campioni in `giardino/audio/`).

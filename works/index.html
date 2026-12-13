@@ -4,6 +4,7 @@
 <title>aska matsumiya · credits</title>
 <meta name="claude:search" content="Credits page of a composer's website: films, commissioned work and projects on a horizontal strip of identical colour posters, scrolled sideways; each film opens its own page. Huge grotesk titles mixed with a calligraphic italic letter, tiny uppercase captions, a light panel inside a black frame.">
 <style>
+@view-transition{navigation:auto}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Regular.ttf);font-weight:400}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Medium.ttf);font-weight:500}
 @font-face{font-family:C;src:url(../fonts/CormorantGaramond-Italic.woff2);font-style:italic;font-weight:300 700}
@@ -32,148 +33,108 @@ nav button{opacity:.45}nav button.on{opacity:1}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ph b{position:absolute;left:16px;right:16px;bottom:14px;color:#f1f1ef;font-family:C,serif;font-style:italic;font-weight:300;font-size:38px;line-height:1}
 .w:hover .ph{transform:scale(1.015)}
+.w:focus-visible{outline:1px solid var(--ink);outline-offset:6px}
 
 .cap{display:grid;grid-template-columns:28px 1fr;gap:8px;margin-top:12px;min-height:2.8em}
 .cap .t{font-weight:500}
 .end{flex:none;width:min(60vw,760px);padding-left:20px}
 .end h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8}
 .end h2 i{font-weight:300;font-size:1.18em}
-.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:28px}
+.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(4,max-content);gap:28px;line-height:1.6}
+.end .micro b{font-weight:400;color:var(--mute);display:block}
+.end a:hover,nav button:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 #bar{position:absolute;left:28px;right:28px;bottom:46px;height:1px;background:rgba(0,0,0,.15)}
 #bar span{position:absolute;top:0;left:0;height:1px;background:var(--ink);will-change:transform}
-/* scheda */
-#sheet{position:absolute;inset:0;z-index:10;background:var(--bg);display:grid;grid-template-columns:auto 1fr;opacity:0;pointer-events:none;transition:opacity .35s}
-#sheet.open{opacity:1;pointer-events:auto}
-#sheet .img{height:calc(100% - 92px);aspect-ratio:2/3;margin:64px 0 28px 28px;border-radius:4px;background:#1a1a1a;overflow:hidden}
-#sheet .img img{width:100%;height:100%;object-fit:cover;display:block}
-#sheet .txt{padding:64px 28px 28px 40px;display:flex;flex-direction:column;justify-content:flex-end;gap:28px;min-width:0}
-#sT{font-weight:400;font-size:clamp(48px,9vh,120px);letter-spacing:-.05em;line-height:.9}
-#sT i{font-weight:300;font-size:1.15em}
 @media (max-width:760px){
  header,footer{left:16px;right:16px}#bar{left:16px;right:16px}
- nav button:not(#lang){display:none}
+ nav button[data-go]{display:none}
  .w{width:58vw}.ph{height:87vw}
  #row{gap:18px;padding:0 16px}
- #sheet{grid-template-columns:1fr;grid-template-rows:auto 1fr}#sheet .img{height:52vh;margin:58px auto 0}#sheet .txt{padding:16px}
+ .sec h2,.end h2{font-size:25vw}
+ .end{width:86vw;padding-left:0}.end .micro{grid-template-columns:1fr 1fr;gap:18px}
+ #chips{display:flex}
 }
+#chips{display:none;position:absolute;left:16px;right:16px;bottom:58px;gap:16px;z-index:5}
+#chips button{opacity:.45;padding:6px 0}#chips button.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.ph{transition:none}}
 </style></head><body>
 <div class="panel">
-<header><a class="mark" href="../giardino/index.html">a<i>m</i></a>
-<nav class="micro"><button data-go="film">film</button><button data-go="commissioned">commissioned</button><button data-go="projects">projects</button><button data-go="contact">contact</button><button id="lang" class="pill">en / 日本語</button></nav></header>
+<header><a class="mark" href="../giardino/index.html" aria-label="aska matsumiya, garden">a<i>m</i></a>
+<nav class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="contact"></button><button id="ixb" class="pill"></button><button id="lang" class="pill">en / 日本語</button></nav></header>
 <div id="strip"><div id="row"></div></div>
+<div id="chips" class="micro"><button data-go="film"></button><button data-go="commissioned"></button><button data-go="projects"></button><button data-go="contact"></button></div>
 <div id="bar"><span></span></div>
-<footer class="micro"><span id="now">now — beyond goodbye, streaming on netflix</span><span id="hint">scroll →</span></footer>
-<section id="sheet"><div class="img"><img id="sI" alt=""></div><div class="txt">
-<h1 id="sT"></h1><div class="micro" id="sC"></div>
-<div class="micro" style="display:flex;gap:18px"><button id="prev">← prev</button><button id="next">next →</button><button id="close" class="pill">close</button></div></div></section>
+<footer class="micro"><span id="now"></span><span id="hint"></span></footer>
 </div>
+<script>window.ASKA_BASE=''</script>
+<script src="works.js"></script>
+<script src="nav.js"></script>
 <script>
 {
-const W=[
- ['film','always lalisa','','sue kim · 2026',32],
- ['film','bare','','lorna tucker · 2026',33],
- ['film','beyond goodbye','さよならのつづき','netflix · 2024',0],
- ['film','the listener','','steve buscemi',1],
- ['film','kakushigoto','かくしごと','kosai sekine · 2024',2],
- ['film','omnivore','','apple tv+ · 2024',34],
- ['film','the spiderwick chronicles','','roku · 2024',35],
- ['film','la fève','','félix rönisch · 2023',36],
- ['film','all the songs we never sang','','2023',37],
- ['film','fastest woman on earth','','',3],
- ['film','phoenix rising','','hbo · 2022',38],
- ['film','after yang','アフター・ヤン','kogonada · 2021',4],
- ['film','bruised','','halle berry · 2020',39],
- ['film','betty','','hbo · 2020',40],
- ['film','home','','apple tv+ · 2020',41],
- ['film','skate kitchen','','crystal moselle · 2018',5],
- ['film','37 seconds','37セカンズ','hikari · 2019',6],
- ["film","i'm your woman",'','julia hart · 2020',7],
- ['film','state like sleep','','meredith danluck · 2018',8],
- ['film','nymphs','','',9],
- ["film","i'm here",'','spike jonze · 2010',10],
- ['film','momster','','',11],
- ['film','selah and the spades','','tayarisha poe · 2019',12],
- ['commissioned','roku · plant waves','','',-1],
- ['commissioned','soulmates × monster children','','ben briand',14],
- ['commissioned','zeiss','','miles jay',15],
- ['commissioned','chloé ss23','','',16],
- ['commissioned','audi','','',17],
- ['commissioned','porsche','','',18],
- ['commissioned','chanel napoli','','',19],
- ['commissioned','hermès','','',20],
- ['commissioned','fade to blue','','',21],
- ['commissioned','max mara ss17','','',22],
- ['commissioned','max mara fw17','','',23],
- ['projects','crystal bowls','','with spitfire audio',24],
- ['projects','los angeles ladies choir','','',25],
- ['projects','the sads','','',26],
- ['projects','rainbow project','','',27],
- ['projects','music as furniture','','',28],
- ['projects','claire tabouret','','solo exhibition',29],
- ['projects','clavadista','','watch',-1],
- ['projects','that one day','','watch',31],
-];
-// immagini: works/img/<n>.jpg, tutte 600x900 (2:3). Film = locandine da IMDb; gli altri = immagini del sito di oggi tagliate a 2:3.
-// Quelle che mancano mostrano il titolo.
-// w[4] = numero del file in img/ (-1 = manca): resta fisso anche se l'ordine cambia
-const IM=w=>w[4]>=0;
+const {esc,t}=Aska,W=WORKS;
 // titoli enormi: una lettera in corsivo calligrafico
-const SEC={film:['fil<i>m</i>','映画'],commissioned:['commiss<i>i</i>oned','委嘱'],projects:['pro<i>j</i>ects','プロジェクト']};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const pretty=t=>{const k=t.search(/[aeiouy]/);return k<0?esc(t):esc(t.slice(0,k))+'<i>'+esc(t[k])+'</i>'+esc(t.slice(k+1))};
-const row=document.getElementById('row');let last='',num=0,html='';
-W.forEach((w,n)=>{
- if(w[0]!==last){last=w[0];num=0;const c=W.filter(x=>x[0]===w[0]).length;
-  html+=`<div class="sec" id="s-${w[0]}"><h2>${SEC[w[0]][0]}</h2><div class="micro"><span>${String(c).padStart(2,'0')} works</span><span>${SEC[w[0]][1]}</span></div></div>`;}
- num++;
- html+=`<a class="w" href="#${n}" data-i="${n}"><div class="ph">${IM(w)?`<img src="img/${w[4]}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w[1])+'</b>'}</div>
- <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w[1])}</span>${w[2]?' &nbsp;'+esc(w[2]):''}<br><span style="color:var(--mute)">${esc(w[3]||'')}</span></span></div></a>`;
-});
-html+=`<div class="end" id="s-contact"><h2>cont<i>a</i>ct</h2><div class="micro"><span>agent<br>management<br>publishing</span><span>(da compilare<br>con aska)</span><span>instagram<br>spotify<br>imdb</span></div></div>`;
-row.innerHTML=html;
-
-const strip=document.getElementById('strip');let target=0,cur=0,raf=0,secs=[];
+const SEC={film:'fil<i>m</i>',commissioned:'commiss<i>i</i>oned',projects:'pro<i>j</i>ects'};
+const row=document.getElementById('row'),strip=document.getElementById('strip');
+function draw(){
+ let last='',num=0,html='';const jp=Aska.isJp();
+ W.forEach((w,n)=>{
+  if(w.cat!==last){last=w.cat;num=0;const c=W.filter(x=>x.cat===w.cat).length;
+   html+=`<div class="sec" id="s-${w.cat}"><h2>${SEC[w.cat]}</h2><div class="micro"><span>${String(c).padStart(2,'0')} ${esc(t('works'))}</span><span>${esc(jp?w.cat:({film:'映画',commissioned:'委嘱作品',projects:'プロジェクト'})[w.cat])}</span></div></div>`}
+  num++;
+  html+=`<a class="w" href="${Aska.url(w)}" data-s="${w.slug}"><div class="ph">${w.img>=0?`<img src="img/${w.img}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w.title)+'</b>'}</div>
+  <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w.title)}</span>${w.jp?' &nbsp;'+esc(w.jp):''}<br><span style="color:var(--mute)">${esc(w.meta||'')}</span></span></div></a>`;
+ });
+ html+=`<div class="end" id="s-contact"><h2>${jp?'連絡先':'cont<i>a</i>ct'}</h2><div class="micro">
+ <span><b>${esc(t('studio'))}</b>aska matsumiya<br><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
+ <span><b>${esc(t('film'))}</b>wme entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
+ <span><b>${esc(t('management'))}</b>atc management<br>toby donnelly<br><a href="mailto:Toby@ATCManagement.com">toby@atcmanagement.com</a></span>
+ <span><b>${esc(t('elsewhere'))}</b><a href="https://www.instagram.com/askamatsumiya/" target="_blank" rel="noopener">instagram ↗</a><br><a href="https://open.spotify.com/artist/4Xe7FFX2aXXi3Q5lnfzhUU" target="_blank" rel="noopener">spotify ↗</a><br><a href="https://www.imdb.com/name/nm3780848/" target="_blank" rel="noopener">imdb ↗</a></span></div></div>`;
+ row.innerHTML=html;
+ document.querySelectorAll('[data-go]').forEach(b=>b.textContent=t(b.dataset.go));
+ document.getElementById('ixb').textContent=t('index');
+ document.getElementById('hint').textContent=t('scroll')+' →';
+ document.getElementById('now').textContent=jp?'now — 『さよならのつづき』Netflixで配信中':'now — beyond goodbye, streaming on netflix';
+}
+draw();
+let target=0,cur=0,raf=0,secs=[];
 const max=()=>strip.scrollWidth-strip.clientWidth;
-const go=x=>{target=Math.max(0,Math.min(max(),x));if(!raf)raf=requestAnimationFrame(step)};
+const go=x=>{target=Math.max(0,Math.min(max(),x));if(matchMedia('(prefers-reduced-motion:reduce)').matches){strip.scrollLeft=cur=target;return}if(!raf)raf=requestAnimationFrame(step)};
 function step(){cur+=(target-cur)*.2;if(Math.abs(target-cur)<.5)cur=target;strip.scrollLeft=cur;raf=cur!==target?requestAnimationFrame(step):0}
 // trackpad: deltas piccoli e continui -> si applicano subito (niente ritardo); rotella a scatti -> morbida
 strip.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,px=e.deltaMode===1?d*40:d;
  if(e.deltaMode===0&&(Math.abs(px)<50||!Number.isInteger(px))){if(raf){cancelAnimationFrame(raf);raf=0}strip.scrollLeft+=px;cur=target=strip.scrollLeft}else go(target+px*1.4)},{passive:false});
 let down=null,moved=0;
 strip.addEventListener('dragstart',e=>e.preventDefault());
-strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;if(raf){cancelAnimationFrame(raf);raf=0}down={x:e.clientX,s:strip.scrollLeft};moved=0});
+strip.addEventListener('pointerdown',e=>{moved=0;if(e.pointerType!=='mouse'||e.button)return;if(raf){cancelAnimationFrame(raf);raf=0}down={x:e.clientX,s:strip.scrollLeft}});
 addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;moved=Math.max(moved,Math.abs(dx));if(moved>4){strip.classList.add('drag');strip.scrollLeft=down.s-dx;cur=target=strip.scrollLeft}});
 addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag')});
 let ticking=0;strip.addEventListener('scroll',()=>{if(!raf)cur=target=strip.scrollLeft;if(!ticking){ticking=1;requestAnimationFrame(()=>{ticking=0;bar()})}},{passive:true});
-const bs=document.querySelector('#bar span'),hint=document.getElementById('hint'),navb=[...document.querySelectorAll('nav [data-go]')];
+const bs=document.querySelector('#bar span'),hint=document.getElementById('hint'),navb=[...document.querySelectorAll('[data-go]')];
+const pad=()=>innerWidth<=760?16:28;
 function measure(){secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);bar()}
 let lastOn='';
 function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
  hint.style.opacity=x>40?0:1;let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;
  if(on!==lastOn){lastOn=on;navb.forEach(b=>b.classList.toggle('on',b.dataset.go===on))}}
-navb.forEach(b=>b.onclick=()=>go(document.getElementById('s-'+b.dataset.go).offsetLeft-28));
-
-const sheet=document.getElementById('sheet');let idx=0;
-function openS(i){idx=(i+W.length)%W.length;const w=W[idx];
- document.getElementById('sT').innerHTML=pretty(w[1]);
- document.getElementById('sC').innerHTML=(w[2]?esc(w[2])+'<br>':'')+esc(w[3]||'')+'<br>'+(w[0]==='film'?'original score':'music')+' by aska matsumiya';
- const si=document.getElementById('sI');si.style.visibility=IM(w)?'visible':'hidden';if(IM(w))si.src=`img/${w[4]}.jpg`;
- sheet.classList.add('open');history.replaceState(null,'','#'+idx)}
-function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ')}
-const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f']/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-// i film hanno la loro pagina (film/index.html#<titolo>); gli altri lavori aprono la scheda
-row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();if(moved>4)return;const w=W[+a.dataset.i];
- if(w[0]==='film'){history.replaceState(null,'','#'+slug(w[1]));location.href='film/index.html#'+slug(w[1])}else openS(+a.dataset.i)});
-document.getElementById('close').onclick=closeS;
-document.getElementById('prev').onclick=()=>openS(idx-1);document.getElementById('next').onclick=()=>openS(idx+1);
-addEventListener('keydown',e=>{if(sheet.classList.contains('open')){if(e.key==='Escape')closeS();if(e.key==='ArrowRight')openS(idx+1);if(e.key==='ArrowLeft')openS(idx-1);return}
- if(e.key==='ArrowRight')go(target+innerWidth*.6);if(e.key==='ArrowLeft')go(target-innerWidth*.6)});
-let jp=false;document.getElementById('lang').onclick=()=>{jp=!jp;
- document.getElementById('now').textContent=jp?'now — 『さよならのつづき』Netflixで配信中':'now — beyond goodbye, streaming on netflix'};
-addEventListener('resize',measure);measure();document.fonts&&document.fonts.ready.then(measure);
-if(/^#\d+$/.test(location.hash))openS(+location.hash.slice(1));
-else if(location.hash.length>1){const k=W.findIndex(w=>slug(w[1])===location.hash.slice(1));const el=document.querySelector(`.w[data-i="${k}"]`);
- if(el){const x=()=>{strip.scrollLeft=Math.max(0,el.offsetLeft-innerWidth/2+el.offsetWidth/2);cur=target=strip.scrollLeft;bar()};x();document.fonts&&document.fonts.ready.then(x)}}
+const toSec=(id,now)=>{const s=document.getElementById('s-'+id);if(!s)return;const x=s.offsetLeft-pad();if(now){strip.scrollLeft=x;cur=target=strip.scrollLeft;bar()}else go(x)};
+navb.forEach(b=>b.onclick=()=>toSec(b.dataset.go));
+// ogni lavoro ha la sua scheda (work/index.html#<titolo>); al ritorno la striscia riparte da li'
+row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;if(moved>4){e.preventDefault();return}
+ history.replaceState(null,'','#'+a.dataset.s);a.querySelector('.ph').style.viewTransitionName='po'});
+document.getElementById('ixb').onclick=()=>Aska.open();
+document.getElementById('lang').onclick=()=>Aska.setLang(!Aska.isJp());
+Aska.onLang(()=>{const x=strip.scrollLeft;draw();lastOn='';measure();strip.scrollLeft=x});
+addEventListener('keydown',e=>{if(Aska.isOpen())return;if(e.key==='ArrowRight')go(target+innerWidth*.6);if(e.key==='ArrowLeft')go(target-innerWidth*.6);if(e.key==='i')Aska.open()});
+function fromHash(){const h=location.hash.slice(1);if(!h)return;
+ if(h==='index'){Aska.open();return}
+ if(document.getElementById('s-'+h)){toSec(h,true);return}
+ const el=document.querySelector(`.w[data-s="${CSS.escape(h)}"]`);
+ if(el){el.querySelector('.ph').style.viewTransitionName='po';strip.scrollLeft=Math.max(0,el.offsetLeft-innerWidth/2+el.offsetWidth/2);cur=target=strip.scrollLeft;bar();
+  setTimeout(()=>el.querySelector('.ph').style.viewTransitionName='',600)}}
+addEventListener('resize',measure);measure();fromHash();document.fonts&&document.fonts.ready.then(()=>{measure();if(!strip.dataset.moved)fromHash()});
+strip.addEventListener('pointerdown',()=>strip.dataset.moved=1,{once:true});strip.addEventListener('wheel',()=>strip.dataset.moved=1,{once:true,passive:true});
+addEventListener('hashchange',fromHash);
+addEventListener('pageshow',e=>{if(e.persisted){Aska.close();document.querySelectorAll('.ph').forEach(p=>p.style.viewTransitionName='')}});
 }
 </script></body></html>

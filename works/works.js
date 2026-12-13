@@ -1,20 +1,18 @@
-// generato da /mnt/project-files/aska-revamp/dati/film-*.json (IMDb, YouTube, Spotify) — 13.12.2026
-const FILMS=[
+// Tutti i lavori del sito: una voce per lavoro, usata dai crediti (index.html), dalla scheda (work/) e dall'indice (nav.js).
+// img = numero del file in img/ (-1 = manca). Film: dati da IMDb, trailer, Spotify. Gli altri: video e testi del sito di oggi.
+const WORKS=[
 {
+"cat": "film",
 "slug": "always-lalisa",
 "title": "always lalisa",
 "jp": "",
+"meta": "sue kim · 2026",
 "img": 32,
 "imdb": "tt37108970",
 "type": "documentary",
 "year": "2026",
 "released": "October 17, 2026 (South Korea)",
 "runtime": "1h 40m",
-"genres": [
-"Documentary",
-"Biography",
-"Music"
-],
 "country": "United States, South Korea",
 "language": "English, Thai, Korean",
 "director": [
@@ -29,26 +27,27 @@ const FILMS=[
 }
 ],
 "plot": "Thai artist Lisa (Lalisa Manobal) from Blackpink focusing on solo endeavors.",
-"trailer": {
-"youtube": "s6NUEu1x64I",
-"title": "LISA - Always Lalisa (Official Trailer)"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:s6NUEu1x64I"
+],
+"thumbs": [
+"always-lalisa"
+]
 },
 {
+"cat": "film",
 "slug": "bare",
 "title": "bare",
 "jp": "",
+"meta": "lorna tucker · 2026",
 "img": 33,
 "imdb": "tt8480980",
 "type": "film",
 "year": "2026",
 "released": null,
 "runtime": null,
-"genres": [
-"Drama"
-],
 "country": "United Kingdom",
 "language": "English",
 "director": [
@@ -93,24 +92,23 @@ const FILMS=[
 }
 ],
 "plot": "Follows a young runaway on the streets of London who finds her tribe amidst the darkness and begins to reclaim her sense of self.",
-"trailer": null,
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [],
+"thumbs": []
 },
 {
+"cat": "film",
 "slug": "beyond-goodbye",
 "title": "beyond goodbye",
 "jp": "さよならのつづき",
+"meta": "netflix · 2024",
 "img": 0,
 "imdb": "tt29103836",
 "type": "series",
 "year": "2024",
 "released": "November 14, 2024 (United States)",
 "runtime": "50m",
-"genres": [
-"Drama",
-"Romance"
-],
 "country": "Japan",
 "language": "Japanese",
 "director": [
@@ -155,31 +153,32 @@ const FILMS=[
 }
 ],
 "plot": "Saeko falls into deep despair after her boyfriend Yusuke dies in a car accident. A few months later, she meets Naruse who received heart transplant from Yusuke and now he feels something for Saeko in his heart.",
-"trailer": {
-"youtube": "Xs-cqLpCuzo",
-"title": "Beyond Goodbye | Official Trailer | Netflix"
-},
 "spotify": {
 "kind": "album",
 "id": "4shz4zfhkCw7AzZEvM3LCm",
 "title": "Beyond Goodbye (Soundtrack from the Netflix Series)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:Xs-cqLpCuzo"
+],
+"thumbs": [
+"beyond-goodbye"
+]
 },
 {
+"cat": "film",
 "slug": "the-listener",
 "title": "the listener",
 "jp": "",
+"meta": "steve buscemi",
 "img": 1,
 "imdb": "tt15669314",
 "type": "film",
 "year": "2022",
 "released": "March 29, 2024 (United States)",
 "runtime": "1h 36m",
-"genres": [
-"Drama"
-],
 "country": "United States",
 "language": "English",
 "director": [
@@ -224,26 +223,27 @@ const FILMS=[
 }
 ],
 "plot": "Follows a helpline volunteer who is part of the small army that gets on the phone every night, fielding calls from all kinds of people feeling lonely, broken, etc.",
-"trailer": {
-"youtube": "d7YxhsYUizY",
-"title": "The Listener | Official Trailer (HD) | Vertical"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:d7YxhsYUizY"
+],
+"thumbs": [
+"the-listener"
+]
 },
 {
+"cat": "film",
 "slug": "kakushigoto",
 "title": "kakushigoto",
 "jp": "かくしごと",
+"meta": "kosai sekine · 2024",
 "img": 2,
 "imdb": "tt31307480",
 "type": "film",
 "year": "2024",
 "released": "June 7, 2024 (Japan)",
 "runtime": "2h 8m",
-"genres": [
-"Drama"
-],
 "country": "Japan",
 "language": "Japanese",
 "director": [
@@ -284,31 +284,32 @@ const FILMS=[
 }
 ],
 "plot": "A writer returns to her hometown to care for her estranged father who's battling dementia, forcing them to confront their complicated past and strained relationship.",
-"trailer": {
-"youtube": "Z02LORhmJtk",
-"title": "映画『かくしごと』本予告｜６月７日（金）全国ロードショー"
-},
 "spotify": {
 "kind": "album",
 "id": "23Low5RHExBEJoLNZozfI5",
 "title": "映画「かくしごと」オリジナルサウンドトラック",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:Z02LORhmJtk"
+],
+"thumbs": [
+"kakushigoto"
+]
 },
 {
+"cat": "film",
 "slug": "omnivore",
 "title": "omnivore",
 "jp": "",
+"meta": "apple tv+ · 2024",
 "img": 34,
 "imdb": "tt18225192",
 "type": "doc series",
 "year": "2024",
 "released": "July 19, 2024 (United States)",
 "runtime": null,
-"genres": [
-"Documentary"
-],
 "country": "United States",
 "language": "English",
 "director": [],
@@ -329,28 +330,27 @@ const FILMS=[
 }
 ],
 "plot": "Take a look at the world through the lens of food and explores how food explains the past and forecasts the future.",
-"trailer": {
-"youtube": "-Qthzrpe5_8",
-"title": "Omnivore: Season 1 | Official Trailer | Apple TV+"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:-Qthzrpe5_8"
+],
+"thumbs": [
+"omnivore"
+]
 },
 {
+"cat": "film",
 "slug": "the-spiderwick-chronicles",
 "title": "the spiderwick chronicles",
 "jp": "",
+"meta": "roku · 2024",
 "img": 35,
 "imdb": "tt16026032",
 "type": "series",
 "year": "2024",
 "released": "April 19, 2024 (United States)",
 "runtime": null,
-"genres": [
-"Action",
-"Adventure",
-"Drama"
-],
 "country": "United States, Canada",
 "language": "English",
 "director": [],
@@ -393,143 +393,32 @@ const FILMS=[
 }
 ],
 "plot": "Follows the Grace family as they move from Brooklyn, New York, to their ancestral home in Henson, Michigan, the Spiderwick Estate.",
-"trailer": {
-"youtube": "w_m8xejF5aU",
-"title": "The Spiderwick Chronicles | Official Trailer | The Roku Channel"
-},
 "spotify": {
 "kind": "album",
 "id": "4Ff3v8DQjRoXqAJwTPCDHm",
 "title": "The Spiderwick Chronicles (Music from the Roku Original Series)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
-},
-{
-"slug": "la-feve",
-"title": "la fève",
-"jp": "",
-"img": 36,
-"imdb": "tt30401381",
-"type": "short",
-"year": "2023",
-"released": "December 21, 2023 (France)",
-"runtime": "4m",
-"genres": [
-"Short",
-"Thriller"
+"role": "original score",
+"videos": [
+"yt:w_m8xejF5aU"
 ],
-"country": "France",
-"language": "French",
-"director": [
-"Félix Rönisch"
-],
-"creators": [],
-"writers": [
-"Georges Barse",
-"Tom Breton-Sommerville",
-"Thomas Buffet Delmas d'Autane"
-],
-"cast": [
-{
-"name": "Rùben Cabrera Arias",
-"role": "Balthazar"
+"thumbs": [
+"the-spiderwick-chronicles"
+]
 },
 {
-"name": "Francois Beaudoin",
-"role": "Gaspard"
-},
-{
-"name": "Samuel Parise",
-"role": "Melchior"
-}
-],
-"plot": "",
-"trailer": null,
-"spotify": null,
-"role": "original score"
-},
-{
-"slug": "all-the-songs-we-never-sang",
-"title": "all the songs we never sang",
-"jp": "",
-"img": 37,
-"imdb": "tt28521817",
-"type": "film",
-"year": "2023",
-"released": "October 6, 2023 (Poland)",
-"runtime": "1h 55m",
-"genres": [
-"Drama"
-],
-"country": "Japan",
-"language": "Japanese",
-"director": [
-"Chris Rudz"
-],
-"creators": [],
-"writers": [
-"Tobiasz Piatkowski",
-"Simon Rowe",
-"Chris Rudz"
-],
-"cast": [
-{
-"name": "Miru Nagase",
-"role": "Natsumi"
-},
-{
-"name": "Kai Hoshino Sandy",
-"role": "Shijo"
-},
-{
-"name": "Tatsurou Kawano",
-"role": "Tomohiro"
-},
-{
-"name": "Junko Kanô",
-"role": "Reiko"
-},
-{
-"name": "Satoshi Ikeda",
-"role": "Shimada"
-},
-{
-"name": "Aoi Shono",
-"role": "Officer Yuka"
-},
-{
-"name": "Pierre Taki",
-"role": "Sgt Tsutomu"
-},
-{
-"name": "Daiki Hiba",
-"role": "Young Tomohiro"
-}
-],
-"plot": "Rebellious Tokyo teenager Natsumi arrives on a small island to meet her aunt and learn the art of pearl diving (but secretly to find a treasure she was told about as a child).",
-"trailer": {
-"youtube": "nIJRVfcdYWo",
-"title": "ALL THE SONGS WE NEVER SANG - Official Trailer (2023)"
-},
-"spotify": null,
-"role": "original score"
-},
-{
+"cat": "film",
 "slug": "fastest-woman-on-earth",
 "title": "fastest woman on earth",
 "jp": "",
+"meta": "",
 "img": 3,
 "imdb": "tt22687772",
 "type": "documentary",
 "year": "2022",
 "released": "October 20, 2022 (United States)",
 "runtime": "1h 44m",
-"genres": [
-"Documentary",
-"Biography",
-"Sport"
-],
 "country": "United States",
 "language": "English",
 "director": [
@@ -549,27 +438,27 @@ const FILMS=[
 }
 ],
 "plot": "Filmed over more than seven years beginning in 2013, the film chronicles the extraordinary life of professional racer and TV personality Jessi Combs.",
-"trailer": {
-"youtube": "ij1Xg2CIXtI",
-"title": "The Fastest Woman On Earth | Official Trailer | HBO Max"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:ij1Xg2CIXtI"
+],
+"thumbs": [
+"fastest-woman-on-earth"
+]
 },
 {
+"cat": "film",
 "slug": "phoenix-rising",
 "title": "phoenix rising",
 "jp": "",
+"meta": "hbo · 2022",
 "img": 38,
 "imdb": "tt17036612",
 "type": "miniseries",
 "year": "2022",
 "released": "March 15, 2022 (United States)",
 "runtime": "1h 15m",
-"genres": [
-"Documentary",
-"Crime"
-],
 "country": "United States",
 "language": "English",
 "director": [
@@ -604,28 +493,27 @@ const FILMS=[
 }
 ],
 "plot": "Actress and activist Evan Rachel Wood's experience as a survivor of domestic abuse and her pursuit of justice",
-"trailer": {
-"youtube": "xJz2zwVogHM",
-"title": "Phoenix Rising | Official Trailer | HBO"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:xJz2zwVogHM"
+],
+"thumbs": [
+"phoenix-rising"
+]
 },
 {
+"cat": "film",
 "slug": "after-yang",
 "title": "after yang",
 "jp": "アフター・ヤン",
+"meta": "kogonada · 2021",
 "img": 4,
 "imdb": "tt8633464",
 "type": "film",
 "year": "2021",
 "released": "March 4, 2022 (United States)",
 "runtime": "1h 36m",
-"genres": [
-"Drama",
-"Family",
-"Sci-Fi"
-],
 "country": "United States",
 "language": "English, Mandarin",
 "director": [
@@ -671,32 +559,32 @@ const FILMS=[
 }
 ],
 "plot": "In a near future, a family reckons with questions of love, connection, and loss after their A.I. helper unexpectedly breaks down.",
-"trailer": {
-"youtube": "Kwp32zLc08c",
-"title": "After Yang | Official Trailer HD | A24"
-},
 "spotify": {
 "kind": "album",
 "id": "5WO3XC0JXnH9PmFNQTHPpL",
 "title": "After Yang (Original Motion Picture Soundtrack)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:Kwp32zLc08c"
+],
+"thumbs": [
+"after-yang"
+]
 },
 {
+"cat": "film",
 "slug": "bruised",
 "title": "bruised",
 "jp": "",
+"meta": "halle berry · 2020",
 "img": 39,
 "imdb": "tt8310474",
 "type": "film",
 "year": "2020",
 "released": "November 24, 2021 (United States)",
 "runtime": "2h 9m",
-"genres": [
-"Drama",
-"Sport"
-],
 "country": "United States, United Kingdom",
 "language": "English",
 "director": [
@@ -741,27 +629,27 @@ const FILMS=[
 }
 ],
 "plot": "A disgraced MMA fighter finds redemption in the cage and the courage to face her demons when the son she had given up as an infant unexpectedly reenters her life.",
-"trailer": {
-"youtube": "EMu8K0l8ggA",
-"title": "Bruised | Halle Berry | Official Trailer | Netflix"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:EMu8K0l8ggA"
+],
+"thumbs": [
+"bruised"
+]
 },
 {
+"cat": "film",
 "slug": "betty",
 "title": "betty",
 "jp": "",
+"meta": "hbo · 2020",
 "img": 40,
 "imdb": "tt10814438",
 "type": "series",
 "year": "2020–2021",
 "released": "May 1, 2020 (United States)",
 "runtime": "30m",
-"genres": [
-"Comedy",
-"Sport"
-],
 "country": "United States",
 "language": "English",
 "director": [],
@@ -804,31 +692,32 @@ const FILMS=[
 }
 ],
 "plot": "A diverse group of young women navigating their lives through the predominantly male oriented world of skateboarding.",
-"trailer": {
-"youtube": "cCP1zqmdGs0",
-"title": "Betty (2020): Official Trailer | HBO"
-},
 "spotify": {
 "kind": "album",
 "id": "3EyUG8yv7LIKyHIr1yQ7yT",
 "title": "Betty (HBO Original Series Soundtrack)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:cCP1zqmdGs0"
+],
+"thumbs": [
+"betty"
+]
 },
 {
+"cat": "film",
 "slug": "home",
 "title": "home",
 "jp": "",
+"meta": "apple tv+ · 2020",
 "img": 41,
 "imdb": "tt8068900",
 "type": "doc series",
 "year": "2020–2022",
 "released": "April 17, 2020 (United States)",
 "runtime": "30m",
-"genres": [
-"Documentary"
-],
 "country": "United States",
 "language": "English",
 "director": [],
@@ -857,31 +746,32 @@ const FILMS=[
 }
 ],
 "plot": "A docuseries that offers viewers a never-before-seen look inside the world's most innovative homes, and unveils the boundary-pushing imagination of the visionaries who dared to dream and build them.",
-"trailer": {
-"youtube": "l2n5DcNXJ8Y",
-"title": "Home — Official Trailer | Apple TV"
-},
 "spotify": {
 "kind": "album",
 "id": "7qgYX2xWH9TGZ2n8jZamEZ",
 "title": "Home: Season 2 (Apple TV+ Original Series Soundtrack)",
 "artist": "Various Artists (incl. Aska Matsumiya)"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:l2n5DcNXJ8Y"
+],
+"thumbs": [
+"home"
+]
 },
 {
+"cat": "film",
 "slug": "skate-kitchen",
 "title": "skate kitchen",
 "jp": "",
+"meta": "crystal moselle · 2018",
 "img": 5,
 "imdb": "tt7545566",
 "type": "film",
 "year": "2018",
 "released": "August 10, 2018 (United States)",
 "runtime": "1h 46m",
-"genres": [
-"Drama"
-],
 "country": "United States, United Kingdom, Brazil",
 "language": "English, Spanish",
 "director": [
@@ -928,31 +818,32 @@ const FILMS=[
 }
 ],
 "plot": "A teenaged skateboarder makes friends with a bunch of other skateboarding girls in New York City.",
-"trailer": {
-"youtube": "iT1izrIxoos",
-"title": "Skate Kitchen Official Trailer - Starring The Skate Kitchen and Jaden Smith"
-},
 "spotify": {
 "kind": "album",
 "id": "43qK6KIXuiUNYPcBS0UEta",
 "title": "Skate Kitchen (Original Motion Picture Soundtrack)",
 "artist": "Various Artists (incl. Aska Matsumiya)"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:iT1izrIxoos"
+],
+"thumbs": [
+"skate-kitchen"
+]
 },
 {
+"cat": "film",
 "slug": "37-seconds",
 "title": "37 seconds",
 "jp": "37セカンズ",
+"meta": "hikari · 2019",
 "img": 6,
 "imdb": "tt6156138",
 "type": "film",
 "year": "2019",
 "released": "January 31, 2020 (United States)",
 "runtime": "1h 55m",
-"genres": [
-"Drama"
-],
 "country": "Japan",
 "language": "Japanese, Thai",
 "director": [
@@ -997,33 +888,32 @@ const FILMS=[
 }
 ],
 "plot": "Yuma is a young Japanese woman with cerebral palsy. Torn between her obligations towards her family and her dream to become a manga artist, she struggles to lead a self-determined life.",
-"trailer": {
-"youtube": "-jyOHL_zgu4",
-"title": "37 Seconds - Teaser Trailer"
-},
 "spotify": {
 "kind": "album",
 "id": "0kBfzgQGRBblddaepIr9n3",
 "title": "37 Seconds (Original Motion Picture Soundtrack)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:-jyOHL_zgu4"
+],
+"thumbs": [
+"37-seconds"
+]
 },
 {
+"cat": "film",
 "slug": "im-your-woman",
 "title": "i'm your woman",
 "jp": "",
+"meta": "julia hart · 2020",
 "img": 7,
 "imdb": "tt10243992",
 "type": "film",
 "year": "2020",
 "released": "December 11, 2020 (United States)",
 "runtime": "2h",
-"genres": [
-"Crime",
-"Drama",
-"Thriller"
-],
 "country": "United States",
 "language": "English",
 "director": [
@@ -1069,33 +959,32 @@ const FILMS=[
 }
 ],
 "plot": "In this 1970s set crime drama, a woman is forced to go on the run after her husband betrays his partners, sending her and her baby on a dangerous journey.",
-"trailer": {
-"youtube": "fAveuCPBYSw",
-"title": "I'm Your Woman - Official Trailer | Prime Video"
-},
 "spotify": {
 "kind": "album",
 "id": "65tGsaGEwg9B9ptdhBIPvr",
 "title": "I'm Your Woman (Amazon Original Motion Picture Soundtrack)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:fAveuCPBYSw"
+],
+"thumbs": [
+"im-your-woman"
+]
 },
 {
+"cat": "film",
 "slug": "state-like-sleep",
 "title": "state like sleep",
 "jp": "",
+"meta": "meredith danluck · 2018",
 "img": 8,
 "imdb": "tt3628574",
 "type": "film",
 "year": "2018",
 "released": "January 4, 2019 (United States)",
 "runtime": "1h 44m",
-"genres": [
-"Adventure",
-"Drama",
-"Mystery"
-],
 "country": "United States",
 "language": "English, French, Dutch",
 "director": [
@@ -1140,27 +1029,27 @@ const FILMS=[
 }
 ],
 "plot": "A woman grapples with the consequences of her celebrity husband's double life after he commits suicide.",
-"trailer": {
-"youtube": "wRWZYDVdgyw",
-"title": "State Like Sleep (2019) | Official Trailer HD"
-},
 "spotify": null,
-"role": "music"
+"role": "music",
+"videos": [
+"yt:wRWZYDVdgyw"
+],
+"thumbs": [
+"state-like-sleep"
+]
 },
 {
+"cat": "film",
 "slug": "nymphs",
 "title": "nymphs",
 "jp": "",
+"meta": "",
 "img": 9,
 "imdb": "tt8817112",
 "type": "short",
 "year": "2018",
 "released": "September 6, 2018 (Italy)",
 "runtime": "12m",
-"genres": [
-"Short",
-"Horror"
-],
 "country": "Italy",
 "language": "Italian",
 "director": [
@@ -1181,25 +1070,23 @@ const FILMS=[
 }
 ],
 "plot": "An art house horror directed by Isabella Torre, premiered at the 2018 Venice Film Festival (Orizzonti).",
-"trailer": null,
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [],
+"thumbs": []
 },
 {
+"cat": "film",
 "slug": "im-here",
 "title": "i'm here",
 "jp": "",
+"meta": "spike jonze · 2010",
 "img": 10,
 "imdb": "tt1571404",
 "type": "short",
 "year": "2010",
 "released": "January 21, 2010 (United States)",
 "runtime": "31m",
-"genres": [
-"Short",
-"Drama",
-"Romance"
-],
 "country": "United States, Sweden",
 "language": "English",
 "director": [
@@ -1244,27 +1131,27 @@ const FILMS=[
 }
 ],
 "plot": "A young man faces the abrupt loss of his friend.",
-"trailer": {
-"youtube": "Qow5_R0ab7w",
-"title": "Spike Jonze's \"I'm Here\" - Short Film Trailer"
-},
 "spotify": null,
-"role": "music"
+"role": "music",
+"videos": [
+"yt:Qow5_R0ab7w"
+],
+"thumbs": [
+"im-here"
+]
 },
 {
+"cat": "film",
 "slug": "momster",
 "title": "momster",
 "jp": "",
+"meta": "",
 "img": 11,
 "imdb": "tt10083980",
 "type": "short",
 "year": "2019",
 "released": "April 24, 2019 (United States)",
 "runtime": "11m",
-"genres": [
-"Short",
-"Action"
-],
 "country": "United States",
 "language": "English",
 "director": [
@@ -1309,26 +1196,27 @@ const FILMS=[
 }
 ],
 "plot": "When notorious criminal the Momster (Amanda Plummer) shows up on her daughter's birthday, Angel (Brianna Hildebrand) thinks she's being rescued… until reality hits.",
-"trailer": {
-"vimeo": "318916900",
-"title": "MOMSTER Official Trailer, Outfest 2019"
-},
 "spotify": null,
-"role": "original score"
+"role": "original score",
+"videos": [
+"vm:318916900"
+],
+"thumbs": [
+"momster"
+]
 },
 {
+"cat": "film",
 "slug": "selah-and-the-spades",
 "title": "selah and the spades",
 "jp": "",
+"meta": "tayarisha poe · 2019",
 "img": 12,
 "imdb": "tt8759834",
 "type": "film",
 "year": "2019",
 "released": "April 17, 2020 (United States)",
 "runtime": "1h 37m",
-"genres": [
-"Drama"
-],
 "country": "United States",
 "language": "English",
 "director": [
@@ -1373,16 +1261,343 @@ const FILMS=[
 }
 ],
 "plot": "Five factions run the underground life of Haldwell School, a prestigious East Coast boarding school. At the head of the most powerful faction, The Spades, sits Selah Summers, walking the fine line between being feared and loved.",
-"trailer": {
-"youtube": "-nK6WFgdchM",
-"title": "Selah and The Spades – Official Trailer | Prime Video"
-},
 "spotify": {
 "kind": "album",
 "id": "59HZBjsyZMsunCL9oOGdq4",
 "title": "Selah & The Spades (Amazon Original Motion Picture Soundtrack)",
 "artist": "Aska Matsumiya"
 },
-"role": "original score"
+"role": "original score",
+"videos": [
+"yt:-nK6WFgdchM"
+],
+"thumbs": [
+"selah-and-the-spades"
+]
+},
+{
+"cat": "commissioned",
+"slug": "roku-plant-waves",
+"title": "roku · plant waves",
+"jp": "",
+"meta": "",
+"img": -1,
+"role": "music",
+"plot": "",
+"videos": [],
+"thumbs": []
+},
+{
+"cat": "commissioned",
+"slug": "soulmates-monster-children",
+"title": "soulmates × monster children",
+"jp": "",
+"meta": "ben briand",
+"img": 14,
+"role": "music",
+"plot": "",
+"videos": [
+"yt:iRO2VAhWw00"
+],
+"thumbs": [
+"soulmates-monster-children"
+],
+"locked": false
+},
+{
+"cat": "commissioned",
+"slug": "zeiss",
+"title": "zeiss",
+"jp": "",
+"meta": "miles jay",
+"img": 15,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:943341232"
+],
+"thumbs": [
+"zeiss"
+],
+"locked": false
+},
+{
+"cat": "commissioned",
+"slug": "chloe-ss23",
+"title": "chloé ss23",
+"jp": "",
+"meta": "",
+"img": 16,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:790520332"
+],
+"thumbs": [
+"chloe-ss23"
+],
+"locked": false
+},
+{
+"cat": "commissioned",
+"slug": "audi",
+"title": "audi",
+"jp": "",
+"meta": "",
+"img": 17,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:398037049"
+],
+"thumbs": [
+"audi"
+],
+"locked": true
+},
+{
+"cat": "commissioned",
+"slug": "porsche",
+"title": "porsche",
+"jp": "",
+"meta": "",
+"img": 18,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:340100872"
+],
+"thumbs": [
+"porsche"
+],
+"locked": true
+},
+{
+"cat": "commissioned",
+"slug": "chanel-napoli",
+"title": "chanel napoli",
+"jp": "",
+"meta": "",
+"img": 19,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:243195243"
+],
+"thumbs": [
+"chanel-napoli"
+],
+"locked": true
+},
+{
+"cat": "commissioned",
+"slug": "hermes",
+"title": "hermès",
+"jp": "",
+"meta": "",
+"img": 20,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:243182608",
+"vm:243187079",
+"vm:243192123",
+"vm:243184694"
+],
+"thumbs": [
+"",
+"",
+"",
+""
+],
+"locked": true
+},
+{
+"cat": "commissioned",
+"slug": "fade-to-blue",
+"title": "fade to blue",
+"jp": "",
+"meta": "",
+"img": 21,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:204053695",
+"vm:209243414",
+"vm:209243717"
+],
+"thumbs": [
+"fade-to-blue",
+"fade-to-blue",
+"fade-to-blue"
+],
+"locked": true
+},
+{
+"cat": "commissioned",
+"slug": "max-mara-ss17",
+"title": "max mara ss17",
+"jp": "",
+"meta": "",
+"img": 22,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:253898301"
+],
+"thumbs": [
+"max-mara-ss17"
+],
+"locked": true
+},
+{
+"cat": "commissioned",
+"slug": "max-mara-fw17",
+"title": "max mara fw17",
+"jp": "",
+"meta": "",
+"img": 23,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:253897235"
+],
+"thumbs": [
+"max-mara-fw17"
+],
+"locked": true
+},
+{
+"cat": "projects",
+"slug": "crystal-bowls",
+"title": "crystal bowls",
+"jp": "",
+"meta": "with spitfire audio",
+"img": 24,
+"role": "music",
+"plot": "",
+"videos": [
+"yt:BZq1fwm6-jw",
+"yt:T82swgKynfQ"
+],
+"thumbs": [
+"crystal-bowls",
+"crystal-bowls-2"
+],
+"link": [
+"spitfire audio",
+"https://www.spitfireaudio.com/aska-matsumiya-crystal-bowls"
+],
+"locked": false
+},
+{
+"cat": "projects",
+"slug": "los-angeles-ladies-choir",
+"title": "los angeles ladies choir",
+"jp": "",
+"meta": "",
+"img": 25,
+"role": "music",
+"plot": "Created in 2009 by Aska Matsumiya and Becky Stark, the Los Angeles Ladies Choir started as a small idea that blossomed into a big, beautiful community. This community was made up of like-minded women from all over the city, creative, artistic women who were able to come together and create a space for themselves. The LA Ladies Choir included members of many influential musical outfits, including Lavender Diamond (Stark), Warpaint (Theresa Wayman and Emily Kokal), Pocahaunted (Diva Dompe), and Anna Oxygen, amongst others.",
+"videos": [
+"vm:336933552",
+"vm:336933572"
+],
+"thumbs": [
+"",
+""
+],
+"locked": true
+},
+{
+"cat": "projects",
+"slug": "the-sads",
+"title": "the sads",
+"jp": "",
+"meta": "",
+"img": 26,
+"role": "music",
+"plot": "A band that was more of an art project than anything, The Sads were a musical group founded by Aska Matsumiya, Aaron Rose, David Scott Stone, and Dan Monick in 2007. Though they were only active for two years, The Sads left their mark on the art community not only in Los Angeles, but worldwide.",
+"videos": [],
+"thumbs": []
+},
+{
+"cat": "projects",
+"slug": "rainbow-project",
+"title": "rainbow project",
+"jp": "",
+"meta": "",
+"img": 27,
+"role": "music",
+"plot": "In 2009, Matsumiya launched The Rainbow Project, a charitable endeavor inspired by an exchange of rainbow photos with a friend and as a reaction to the devastating earthquake in Japan that same year. The project called on people around the world to upload their personal rainbow photos while also making a donation to support Civic Force Japan, Peace Winds Japan, and JOICFP, organizations aimed at bringing relief to those affected by the Japanese earthquake.",
+"videos": [],
+"thumbs": [],
+"link": [
+"read the article",
+"https://thestandard.tumblr.com/post/9000104909/the-rainbow-project"
+]
+},
+{
+"cat": "projects",
+"slug": "music-as-furniture",
+"title": "music as furniture",
+"jp": "",
+"meta": "",
+"img": 28,
+"role": "music",
+"plot": "‘Music as a furniture’ was an ambient music project inspired by Matsumiya’s constant travels playing music – and her ongoing attempts to find small pieces of home everywhere she went. With Music as a furniture , she created music meant to set the atmosphere for the rooms she visits. In a way, the music serves as the furniture, the final element to complete or elevate an otherwise barren room. Music as a furniture was made for hotel rooms and other spaces that seem pre-fabricated, or lacking in dimension, as a means to provide that extra dimension, the sonic equivalent of a warm bed or a comfortable couch.",
+"videos": [],
+"thumbs": []
+},
+{
+"cat": "projects",
+"slug": "claire-tabouret",
+"title": "claire tabouret",
+"jp": "",
+"meta": "solo exhibition",
+"img": 29,
+"role": "music",
+"plot": "Composed a piece \"Light Past Blue\" with Alex Somers for Claire Tabouret's Solo exhibition \"IF ONLY THE SEA COULD SLEEP\" at Hab Gallery in Nantes Frances. We created a piece that includes field recordings of the sea, boat croaking, chimes swinging in the wind - a feeling of being in the middle of the sea accompanied by cello melody performed by Gyda Valtysdottir and a harp performed by Mary Lattimore and sent it to 24 channel surround system separating each elements of the composition to intertwine and flow with the story of her paintings.",
+"videos": [
+"vm:368159230"
+],
+"thumbs": [
+"claire-tabouret"
+],
+"locked": false
+},
+{
+"cat": "projects",
+"slug": "clavadista",
+"title": "clavadista",
+"jp": "",
+"meta": "watch",
+"img": -1,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:281356668"
+],
+"thumbs": [
+""
+],
+"locked": true
+},
+{
+"cat": "projects",
+"slug": "that-one-day",
+"title": "that one day",
+"jp": "",
+"meta": "watch",
+"img": 31,
+"role": "music",
+"plot": "",
+"videos": [
+"vm:336936980"
+],
+"thumbs": [
+"that-one-day"
+],
+"locked": true
 }
 ];
