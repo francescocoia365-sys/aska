@@ -24,7 +24,7 @@
   .arec-sheet .side{display:flex;flex-direction:column;gap:18px;min-width:180px}
   .arec-sheet .side b{font-weight:300;font-size:28px;margin-bottom:6px}
   .arec-sheet .side span{color:var(--mute,#87837c)}
-  .arec-sheet button{all:unset;cursor:pointer} .arec-sheet button:hover{text-decoration:underline;text-underline-offset:4px}
+  .arec-sheet button{all:unset;cursor:pointer} .arec-sheet [hidden]{display:none} .arec-sheet button:hover{text-decoration:underline;text-underline-offset:4px}
   @media (max-width:760px){.arec{right:22px}.arec-sheet{flex-direction:column;gap:22px}.arec-sheet video{height:62vh}.arec-sheet .side{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:22px;min-width:0}.arec-sheet .side b,.arec-sheet .side span.note{display:none}}`;
 
   function attach(g, opt = {}) {
