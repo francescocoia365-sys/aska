@@ -115,3 +115,8 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   40, 50 s; via in 30 s), guidati da quante cose suonano (pietre + pioggia + mare): viola dalla prima, giallo dalla
   seconda (pieno a quattro), rosa da quattro in su, e le onde spostano il velo su e giu' (`wv`, 38 px al massimo).
   Forza generale `TINT` .55.
+- 13.12.2026 (lago, giallo), Francesco: il bordo del lago "da' fastidio, e' un po' cheap" (screenshot: alone scuro
+  sfumato intorno, cuciture fra i cerchi); il giallo non si vedeva. Nel look Latte: niente ombra intorno al lago ne'
+  sotto le pietrine, colore piatto, bordo netto con una linea a filo (`uStone` .42, come la vaschetta), cerchi fusi
+  con `smin` e una fase sola (niente cuciture). Giallo: piu' forte (`.045, .2`), piu' in basso (fino all'80 %), pieno
+  gia' con tre cose accese, 22 s.

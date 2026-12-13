@@ -298,7 +298,7 @@ void main() {
     // lilac that is already there deepens, from below. Then a second gradient arrives, a pale
     // yellow, from above. With many things on, a breath of rose across the middle.
     vec3 stain = vec3(.06, .095, 0.) * uK.x * smoothstep(.2, 1., fy) * (.35 + .65 * lil)
-               + vec3(0., .03, .135) * uK.y * (1. - smoothstep(0., .72, fy)) * (.4 + .6 * smoothstep(.25, .8, s3))
+               + vec3(0., .045, .2) * uK.y * (1. - smoothstep(0., .8, fy)) * (.4 + .6 * smoothstep(.25, .8, s3))
                + vec3(0., .055, .03) * uK.z * exp(-(fy - .52) * (fy - .52) / .09) * smoothstep(.25, .85, s2);
     col *= vec3(1.) - TINT * stain;
   }
@@ -356,27 +356,32 @@ void main() {
     // not a perfect circle: a pool with a soft, slightly uneven edge
     float ang = atan(v.y, v.x);
     float d = length(v) / (1. + .13 * sin(ang * 2. + 1.3) + .08 * sin(ang * 3. - .6) + .04 * sin(ang * 5. + 2.));
-    col *= 1. - .1 * (1. - smoothstep(R * .98, R * 1.25, d));                     // the sand dips towards the water
+    col *= 1. - .1 * (1. - uE.w) * (1. - smoothstep(R * .98, R * 1.25, d));       // the sand dips towards the water (not in latte: no shade round it, a clean edge)
     if (d < R + 1.5) {
-      // still water, in the same soft relief as the sand: a few wide rings round the nearest of the
-      // three small stones; when it sounds they move out slowly and grow, nothing crosses anything
-      float rocks = 1e3, ph = 0.;
+      // still water, in the same soft relief as the sand: a few wide rings round its three small
+      // stones, melting into one another where they meet (no seam); when it sounds they move out
+      // slowly and grow
+      float rocks = 1e3, soft = 1e3;
       for (int k = 0; k < 3; k++) {
         vec3 rk = k == 0 ? vec3(-.52, .06, .11) : (k == 1 ? vec3(-.30, .40, .065) : vec3(-.20, -.36, .05));
         vec2 q = v - rk.xy * R;
         float qa = atan(q.y, q.x);
         float dr = length(q) / (1. + .16 * sin(qa * 2. + float(k) * 2.1) + .08 * sin(qa * 3. + float(k))) - rk.z * R;
-        if (dr < rocks) { rocks = dr; ph = float(k) * .37; }
+        rocks = min(rocks, dr); soft = smin(soft, dr, 34. * uScale);
       }
-      float rd = max(rocks, 0.);
+      float rd = max(soft, 0.);
       float reach = R * (.16 + .5 * uO.w);
-      float ring = sin(TAU * (rd / (15. * uScale) - uOt * .55 + ph)) * exp(-rd / reach) * (.5 + .5 * uO.w);
-      ring *= 1. - smoothstep(R * .7, R * .95, d);
-      vec3 water = uOk.rgb * mix(1.05, .95, smoothstep(R * .3, R, d));
+      float ring = sin(TAU * (rd / (19. * uScale) - uOt * .55)) * exp(-rd / reach) * (.5 + .5 * uO.w);
+      ring *= 1. - smoothstep(R * .6, R * .9, d);
+      vec3 water = uOk.rgb * mix(mix(1.05, .95, smoothstep(R * .3, R, d)), 1., uE.w);   // latte: one flat colour
       water *= 1. + .05 * uOk.a * ring;
-      water *= 1. - .18 * (1. - smoothstep(0., 6. * uScale, rocks - 1.));           // their shadow on the water
+      water *= 1. - .18 * (1. - uE.w) * (1. - smoothstep(0., 6. * uScale, rocks - 1.));   // their shadow on the water (not in latte)
       water = mix(water, uStone * 1.05, smoothstep(1., -1., rocks));
-      col = mix(col, water, smoothstep(1.5, -1., d - R));
+      col = mix(col, water, smoothstep(mix(1.5, .7, uE.w), mix(-1., -.7, uE.w), d - R));
+    }
+    // latte: its edge is a drawn line, as fine as the outlines of the lettering and of the basin
+    if (uE.w > 0.) {
+      col = mix(col, uStone, (1. - smoothstep(.35, 1.05, abs(d - R))) * .42);
     }
   }
 
@@ -1246,8 +1251,8 @@ void main() {
     // pace: the lilac with the first thing, the yellow from the second, the rose with many; and
     // last the waves begin to bend them. They leave as slowly as they came.
     { const n = STONES.filter(b => b.held && !b.off).length + (chain.on ? 1 : 0) + (ocean.on ? 1 : 0);
-      const want = [Math.min(1, n / 2), Math.max(0, Math.min(1, (n - 1) / 3)), Math.max(0, Math.min(1, (n - 3) / 4)), Math.min(1, n / 3)];
-      const pace = [18, 30, 40, 50];
+      const want = [Math.min(1, n / 2), Math.max(0, Math.min(1, (n - 1) / 2)), Math.max(0, Math.min(1, (n - 3) / 4)), Math.min(1, n / 3)];
+      const pace = [18, 22, 40, 50];
       for (let k = 0; k < 4; k++) {
         Ku[k] += (want[k] - Ku[k]) * (1 - Math.exp(-dt / (want[k] > Ku[k] ? pace[k] : 30)));
         if (!want[k] && Ku[k] < 0.01) Ku[k] = 0;
