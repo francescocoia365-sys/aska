@@ -94,3 +94,9 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   `OCEAN_MAX` .18). Un tocco su una pietrina del lago cambia il mare, un altro lo ridà. **Pietre**: quella disegnata
   (`sx`, `sy`, `sr`, `press`) segue quella vera con un ritardo morbido (85 ms; grandezza e affondo 300 ms) e il
   trascinamento parte senza scatto.
+- 13.12.2026 (veduta verticale per il video), chiesto da Francesco nella chat del video: nel video verticale devono
+  vedersi tutti gli elementi, non il taglio centrale dello schermo largo. `askaGarden.portrait` = secondo canvas WebGL
+  720x1280 (`UP`, `upMake`, `upright`, stesso shader con `build(g)` e stessa `paint`): il giardino ribaltato sulla
+  diagonale (`upX` / `upY`: quel che andava da sinistra a destra va dall'alto in basso), stesso stato, catena dall'alto,
+  lago dal basso (`uFlip`). Si disegna solo mentre `alwaysDraw` e' vero, a 30 al secondo; e' `null` su telefono in
+  verticale. `alwaysDraw` e' ora un get / set: accenderlo disegna subito la veduta.
