@@ -1,5 +1,6 @@
-/* registra.js: il giardino si registra da solo dal primo suono; "share" fa scegliere story (9:16), post (4:5) o square (1:1)
-   e poi condivide (telefono: foglio di sistema con Instagram) o salva (computer)
+/* registra.js: il giardino si registra da solo dal primo suono; "share" apre un pannello con le anteprime vive
+   di story (9:16), post (4:5) e square (1:1): inquadratura da trascinare, inizio e fine, scritta si' / no;
+   poi condivide (telefono: foglio di sistema con Instagram) o salva (computer)
    l'ultimo pezzo suonato come video verticale 9:16 con audio (storie e reel di Instagram).
    Uso: AskaRec.attach(window.askaGarden)  (askaGarden = { canvas, ctx, out, onAudio(cb), alwaysDraw })
    Non tocca il giardino: copia il suo canvas su una tela 1080x1920 e ascolta il nodo `out`.
@@ -24,17 +25,28 @@
   .arec .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.25;transition:opacity .6s}
   .arec.live .dot{opacity:.8;animation:arecp 2.4s ease-in-out infinite}
   .arec.off{opacity:0;pointer-events:none}
-  .arec .fmts{display:none;gap:16px} .arec.pick .fmts{display:flex} .arec.pick button.main{opacity:.45}
   @keyframes arecp{50%{opacity:.25}}
-  .arec-sheet{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg,#ecebe6) 92%,transparent);display:flex;align-items:center;justify-content:center;gap:56px;opacity:0;pointer-events:none;transition:opacity .5s;font:300 13px/1.4 H,'Hanken Grotesk',system-ui,sans-serif;color:var(--ink,#2a2826);letter-spacing:.03em}
+  .arec-sheet{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg,#ecebe6) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;opacity:0;pointer-events:none;transition:opacity .5s;font:300 13px/1.4 H,'Hanken Grotesk',system-ui,sans-serif;color:var(--ink,#2a2826);letter-spacing:.03em;user-select:none}
   .arec-sheet.open{opacity:1;pointer-events:auto}
-  .arec-sheet video{height:min(78vh,860px);aspect-ratio:9/16;background:#000;box-shadow:0 30px 80px rgba(42,40,38,.18)}
-  .arec-sheet .side{display:flex;flex-direction:column;gap:18px;min-width:180px}
-  .arec-sheet .side b{font-weight:300;font-size:28px;margin-bottom:6px}
-  .arec-sheet .side span{color:var(--mute,#87837c)}
-  .arec-sheet button{all:unset;cursor:pointer} .arec-sheet [hidden]{display:none}
-  .arec-sheet button:hover{text-decoration:underline;text-underline-offset:4px}
-  @media (max-width:760px){.arec{right:22px}.arec-sheet{flex-direction:column;gap:22px}.arec-sheet video{height:62vh}.arec-sheet .side{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:22px;min-width:0}.arec-sheet .side b,.arec-sheet .side span.note{display:none}}`;
+  .arec-sheet button{all:unset;cursor:pointer;color:var(--mute,#87837c)} .arec-sheet button:hover,.arec-sheet button.on{color:var(--ink,#2a2826)}
+  .arec-sheet [hidden]{display:none!important}
+  .arec-sheet .fm{display:flex;align-items:flex-end;gap:28px}
+  .arec-sheet .fm figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;opacity:.42;transition:opacity .3s}
+  .arec-sheet .fm figure.on{opacity:1}
+  .arec-sheet .fm canvas{position:static;inset:auto;display:block;box-shadow:0 18px 50px rgba(42,40,38,.16);touch-action:none}
+  .arec-sheet .fm figure.on canvas.drag{cursor:ns-resize}
+  .arec-sheet .fm figcaption{color:var(--mute,#87837c)} .arec-sheet .fm figure.on figcaption{color:var(--ink,#2a2826)}
+  .arec-sheet .tl{position:relative;width:min(560px,84vw);height:26px;touch-action:none;cursor:pointer}
+  .arec-sheet .tl i{position:absolute;top:12px;height:1px;left:0;right:0;background:var(--mute,#87837c);opacity:.35}
+  .arec-sheet .tl b{position:absolute;top:11px;height:3px;background:var(--ink,#2a2826);opacity:.75}
+  .arec-sheet .tl u{position:absolute;top:5px;width:1px;height:15px;background:var(--ink,#2a2826);cursor:ew-resize}
+  .arec-sheet .tl u::after{content:"";position:absolute;left:-10px;right:-10px;top:-6px;bottom:-6px}
+  .arec-sheet .tl s{position:absolute;top:9px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--ink,#2a2826);opacity:.5;pointer-events:none}
+  .arec-sheet .row{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;align-items:baseline}
+  .arec-sheet .row .t{color:var(--mute,#87837c);min-width:120px;text-align:center}
+  .arec-sheet .go{color:var(--ink,#2a2826)!important;font-size:17px}
+  .arec-sheet .hint{color:var(--mute,#87837c);font-size:12px;height:14px}
+  @media (max-width:760px){.arec{right:22px}.arec-sheet{gap:22px}.arec-sheet .fm{gap:14px}.arec-sheet .row{gap:18px}}`;
 
   function attach(g, opt = {}) {
     const o = Object.assign({ seconds: SEG, mark: 'aska matsumiya', url: 'askamusic.com', bg: null }, opt);
@@ -44,18 +56,18 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     const ui = document.createElement('div'); ui.className = 'arec off';
-    ui.innerHTML = `<span class="dot"></span><button class="main" aria-label="share a video of what you played">share</button>` +
-      `<span class="fmts"><button data-f="story">story</button><button data-f="post">post</button><button data-f="square">square</button></span>`;
+    ui.innerHTML = `<span class="dot"></span><button class="main" aria-label="share a video of what you played">share</button>`;
     document.body.appendChild(ui);
     const btn = ui.querySelector('button.main');
 
     const sheet = document.createElement('div'); sheet.className = 'arec-sheet';
-    sheet.innerHTML = `<video playsinline loop muted></video><div class="side"><b>your garden</b>
-      <span class="note">what you just played.</span>
-      <button data-a="share">share</button><button data-a="save">save video</button><button data-a="sound">sound on</button>
-      <button data-a="close">close</button></div>`;
+    sheet.innerHTML = `<div class="fm">${['story', 'post', 'square'].map(f => `<figure data-f="${f}"><canvas></canvas><figcaption>${f}</figcaption></figure>`).join('')}</div>
+      <div class="tl"><i></i><b></b><u data-h="0"></u><u data-h="1"></u><s></s></div>
+      <div class="row"><span class="t"></span><button data-a="name" title="name and site on the video">name</button><button data-a="sound" title="listen while you choose">sound</button></div>
+      <div class="row"><button class="go" data-a="go">share</button><button data-a="close">close</button></div>
+      <div class="hint"></div>`;
     document.body.appendChild(sheet);
-    const vid = sheet.querySelector('video');
+    const vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.preload = 'auto';
 
     // tela verticale
     const tela = document.createElement('canvas'); tela.width = W; tela.height = H;
@@ -63,7 +75,7 @@
     const bg = o.bg || getComputedStyle(document.body).backgroundColor || '#ecebe6';
     const ink = getComputedStyle(document.body).color || '#2a2826';
     const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';   // la scritta nel video usa il carattere della pagina
-    let focus = null, fx = 0.5, fy = 0.5, raf = 0, blob = null, prevAlways = false;
+    let focus = null, fx = 0.5, fy = 0.5, raf = 0, prevAlways = false;
     let ms = null, dest = null, an = null, abuf = null;
     let slots = [], live = false, quietFor = 0, fadeEnd = 0, fadeIn = 0, exporting = false;
 
@@ -76,9 +88,6 @@
       const sx = Math.min(Math.max(fx * sw - cw / 2, 0), sw - cw), sy = Math.min(Math.max(fy * sh - ch / 2, 0), sh - ch);
       c2.globalAlpha = 1; c2.fillStyle = bg; c2.fillRect(0, 0, W, H);
       c2.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
-      c2.fillStyle = ink; c2.globalAlpha = .78; c2.textAlign = 'center';
-      c2.font = '300 34px ' + fam; c2.fillText(o.mark, W / 2, H / 2 + 440);   // dentro il quadrato centrale: resta in story, post e square
-      c2.globalAlpha = .45; c2.font = '300 26px ' + fam; c2.fillText(o.url, W / 2, H / 2 + 480);
       const a = Math.max(fadeIn ? 1 - (now - fadeIn) / (FADE * 1000) : 0, fadeEnd ? 1 - (fadeEnd - now) / (FADE * 1000) : 0);
       if (a > 0) { c2.globalAlpha = Math.min(1, a); c2.fillStyle = bg; c2.fillRect(0, 0, W, H); }
     }
@@ -132,9 +141,13 @@
       cancelAnimationFrame(raf); g.alwaysDraw = prevAlways;
     }
 
-    // --- share: un tocco chiude il pezzo e mostra i formati; la scelta condivide (telefono) o salva (computer)
-    const FMT = { story: null, post: [1080, 1350], square: [1080, 1080] };    // story = la tela cosi' com'e', 9:16
-    let master = null, ready = null, fmtNow = 'story';
+    // --- share: un tocco chiude il pezzo e apre il pannello; li' si sceglie il formato e lo si regola
+    const FMT = { story: [1080, 1920], post: [1080, 1350], square: [1080, 1080] };
+    const st8 = { f: 'story', y: { story: 0.5, post: 0.5, square: 0.5 }, a: 0, b: 0, name: true };  // y = dove sta il ritaglio (0 su, 1 giu')
+    let master = null, ready = null, dur = 0, made = null, madeKey = '', busy = false, praf = 0;
+    const figs = [...sheet.querySelectorAll('figure')], tl = sheet.querySelector('.tl');
+    const hint = sheet.querySelector('.hint'), go = sheet.querySelector('[data-a=go]');
+    const canFiles = () => !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'video/mp4' })], 'x.mp4', { type: 'video/mp4' })] }));
 
     function finalize() {                            // chiude la registrazione piu' lunga e da' il file 9:16
       if (exporting) return ready;
@@ -161,73 +174,164 @@
       return ready;
     }
 
-    async function crop(fmt, onP) {                  // post e square: ritaglio al centro, audio copiato com'e'
-      const [w, h] = FMT[fmt];
+    // la scritta: piccola, in basso, dentro il formato scelto
+    function mark(ctx, w, h, k) {
+      ctx.save(); ctx.fillStyle = ink; ctx.textAlign = 'center';
+      ctx.globalAlpha = .78; ctx.font = `300 ${34 * k}px ${fam}`; ctx.fillText(o.mark, w / 2, h - (h > w * 1.5 ? 330 : 120) * k);
+      ctx.globalAlpha = .45; ctx.font = `300 ${26 * k}px ${fam}`; ctx.fillText(o.url, w / 2, h - (h > w * 1.5 ? 290 : 80) * k);
+      ctx.restore();
+    }
+    const topOf = f => Math.round((H - FMT[f][1]) * st8.y[f]);
+
+    // anteprime vive: un solo video, disegnato nei tre riquadri
+    function sizePreviews() {
+      const vw = Math.min(innerWidth * 0.86, 760), vh = innerHeight * (innerWidth < 760 ? 0.34 : 0.44);
+      const sum = FMT.story[0] / FMT.story[1] + FMT.post[0] / FMT.post[1] + 1;      // larghezze a parita' di altezza
+      const h = Math.min(vh, (vw - 2 * 28) / sum), d = devicePixelRatio || 1;
+      figs.forEach(fg => {
+        const [w0, h0] = FMT[fg.dataset.f], c = fg.querySelector('canvas'), hh = h, cw = hh * w0 / h0;   // stessa altezza per tutti
+        c.style.width = cw + 'px'; c.style.height = hh + 'px'; c.width = Math.round(cw * d); c.height = Math.round(hh * d);
+        c.classList.toggle('drag', fg.dataset.f !== 'story');
+      });
+    }
+    function paintPreviews() {
+      if (vid.readyState >= 2) {
+        if (vid.currentTime >= st8.b - 0.05 || vid.currentTime < st8.a - 0.3) vid.currentTime = st8.a;   // gira dentro inizio / fine
+        figs.forEach(fg => {
+          const f = fg.dataset.f, c = fg.querySelector('canvas'), x = c.getContext('2d'), [w, h] = FMT[f], k = c.width / w;
+          x.drawImage(vid, 0, topOf(f), w, h, 0, 0, c.width, c.height);
+          if (st8.name) mark(x, c.width, c.height, k);
+        });
+      }
+      const t = (vid.currentTime - 0) / (dur || 1);
+      tl.querySelector('s').style.left = (t * 100) + '%';
+      praf = requestAnimationFrame(paintPreviews);
+    }
+    function paintControls() {
+      figs.forEach(fg => fg.classList.toggle('on', fg.dataset.f === st8.f));
+      const A = st8.a / dur * 100, B = st8.b / dur * 100, us = tl.querySelectorAll('u');
+      us[0].style.left = A + '%'; us[1].style.left = B + '%';
+      Object.assign(tl.querySelector('b').style, { left: A + '%', width: (B - A) + '%' });
+      const t = x => { x = Math.round(x); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; };
+      sheet.querySelector('.t').textContent = `${t(st8.a)} – ${t(st8.b)} · ${Math.round(st8.b - st8.a)} s`;
+      sheet.querySelector('[data-a=name]').classList.toggle('on', st8.name);     // acceso = inchiostro, spento = grigio
+      sheet.querySelector('[data-a=sound]').classList.toggle('on', !vid.muted);
+      go.textContent = canFiles() ? 'share' : 'save';
+      hint.textContent = st8.f === 'story' ? '' : 'drag the picture to frame it';
+      if (key() !== madeKey) made = null;
+    }
+    const key = () => [st8.f, topOf(st8.f), st8.a.toFixed(2), st8.b.toFixed(2), st8.name].join('|');
+
+    async function openPanel() {
+      const m = await ready; if (!m) return;
+      if (vid.src) URL.revokeObjectURL(vid.src);
+      vid.src = URL.createObjectURL(m);
+      await new Promise(r => { vid.onloadedmetadata = r; setTimeout(r, 3000); });
+      dur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : await realDuration(m);
+      st8.a = 0; st8.b = dur; made = null;
+      sizePreviews(); paintControls();
+      sheet.classList.add('open'); ui.classList.add('off');
+      vid.currentTime = 0; vid.play().catch(() => {});
+      cancelAnimationFrame(praf); praf = requestAnimationFrame(paintPreviews);
+    }
+    async function realDuration(m) {                 // i webm di MediaRecorder a volte non dicono la durata
+      vid.currentTime = 1e9; await new Promise(r => { vid.ontimeupdate = r; setTimeout(r, 1500); });
+      const d = vid.duration; vid.ontimeupdate = null; vid.currentTime = 0; return isFinite(d) ? d : 30;
+    }
+    function closePanel() {
+      sheet.classList.remove('open'); vid.pause(); cancelAnimationFrame(praf); hint.textContent = '';
+      ui.classList.remove('off');                    // al prossimo suono si ricomincia da capo
+    }
+
+    // esportazione: ritaglio, inizio / fine, scritta; audio copiato
+    async function render() {
+      if (made && madeKey === key()) return made;
+      const f = st8.f, [w, h] = FMT[f], top = topOf(f), name = st8.name;
       const MB = await import(LIB);
       const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
       const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d');
       const conv = await MB.Conversion.init({ input, output, showWarnings: false,
-        video: { crop: { left: 0, top: Math.round((H - h) / 2), width: w, height: h }, codec: 'avc', bitrate: MB.QUALITY_HIGH } });
+        trim: { start: st8.a, end: st8.b },
+        video: { codec: 'avc', bitrate: MB.QUALITY_HIGH, forceTranscode: true, processedWidth: w, processedHeight: h,
+          process: smp => { smp.draw(x, 0, top, w, h, 0, 0, w, h); if (name) mark(x, w, h, 1); return cv; } } });
       if (!conv.isValid) throw new Error('conversion not possible');
-      conv.onProgress = p => onP(p);
+      conv.onProgress = p => { go.textContent = `preparing ${Math.round(p * 100)}%`; };
       await conv.execute();
-      return new Blob([output.target.buffer], { type: 'video/mp4' });
+      made = new Blob([output.target.buffer], { type: 'video/mp4' }); madeKey = key();
+      return made;
     }
-
-    async function choose(fmt) {
-      fmtNow = fmt; showPick(false);
-      const m = await ready; if (!m) return;
-      if (fmt === 'story') blob = m;
-      else {
-        try { blob = await crop(fmt, p => { btn.textContent = `preparing ${Math.round(p * 100)}%`; }); }
-        catch (e) { blob = m; fmtNow = 'story'; flash('only story here'); }  // browser senza WebCodecs: resta il 9:16
-        btn.textContent = 'share';
-      }
-      if (vid.src) URL.revokeObjectURL(vid.src);
-      vid.src = URL.createObjectURL(blob);
-      vid.style.aspectRatio = fmtNow === 'story' ? '9/16' : FMT[fmtNow].join('/');
-      deliver();
-    }
-    // dove si puo' condividere un file si apre il foglio del sistema (Instagram: storia, reel, post; Salva video...);
-    // se il browser lo rifiuta (troppo tempo dal tocco, es. dopo il ritaglio) compare l'anteprima col suo "share"
-    async function deliver() {
-      if (canShare()) {
-        try { await navigator.share({ files: [file()] }); return; }
-        catch (e) { if (e && e.name === 'AbortError') return; }
-        openSheet(); return;
-      }
-      save(); flash('saved');
-    }
-    function openSheet() {
-      vid.muted = true; vid.play().catch(() => {});
-      sheet.querySelector('[data-a=sound]').textContent = 'sound on';
-      sheet.querySelector('[data-a=share]').hidden = !canShare();
-      sheet.classList.add('open');
-    }
-    function showPick(on) { ui.classList.toggle('pick', on); }
-    function save() { const l = document.createElement('a'); l.href = vid.src; l.download = file().name; document.body.appendChild(l); l.click(); l.remove(); }
-    function flash(w) { btn.textContent = w; setTimeout(() => { btn.textContent = 'share'; }, 2200); }
-    const ext = () => (blob.type.startsWith('video/mp4') ? 'mp4' : 'webm');
     const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
-    const file = () => new File([blob], `aska-garden-${fmtNow}-${stamp()}.${ext()}`, { type: blob.type });
-    const canShare = () => !!(navigator.canShare && blob && navigator.canShare({ files: [file()] }));
+    async function deliver() {
+      if (busy) return; busy = true;
+      let msg = '';
+      try {
+        const fresh = !(made && madeKey === key());
+        let b;
+        try { b = await render(); }
+        catch (e) { b = master; msg = 'this browser can only keep the full vertical video'; }
+        const ext = b.type.startsWith('video/mp4') ? 'mp4' : 'webm';
+        const file = new File([b], `aska-garden-${st8.f}-${stamp()}.${ext}`, { type: b.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); }
+          catch (e) {                                  // rifiutato perche' e' passato troppo tempo dal tocco: basta toccare di nuovo
+            if (!(e && e.name === 'AbortError') && fresh) msg = 'ready: tap share again';
+          }
+        } else {
+          const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = file.name;
+          document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+          msg = 'saved';
+        }
+      } finally { busy = false; paintControls(); if (msg) hint.textContent = msg; }
+    }
 
-    btn.addEventListener('click', () => {
-      if (ui.classList.contains('pick')) { showPick(false); return; }
-      if (!slots.length && !master) return;
-      finalize(); showPick(true);                    // il file si chiude mentre si sceglie
+    // gesti nel pannello
+    figs.forEach(fg => {
+      const c = fg.querySelector('canvas');
+      let drag = null;
+      c.addEventListener('pointerdown', e => {
+        st8.f = fg.dataset.f; paintControls();
+        if (st8.f === 'story') return;
+        drag = { y: e.clientY, v: st8.y[st8.f] }; c.setPointerCapture(e.pointerId);
+      });
+      c.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const span = c.clientHeight * (H - FMT[st8.f][1]) / FMT[st8.f][1];   // quanto si puo' spostare, in pixel del riquadro
+        st8.y[st8.f] = Math.min(1, Math.max(0, drag.v - (e.clientY - drag.y) / Math.max(1, span)));
+        paintControls();
+      });
+      c.addEventListener('pointerup', () => { drag = null; });
+      fg.querySelector('figcaption').addEventListener('click', () => { st8.f = fg.dataset.f; paintControls(); });
     });
-    ui.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => choose(b.dataset.f)));
-    sheet.addEventListener('click', async e => {
+    let hold = -1;
+    const tAt = e => { const r = tl.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur; };
+    tl.addEventListener('pointerdown', e => {
+      const t = tAt(e);
+      hold = e.target.tagName === 'U' ? +e.target.dataset.h : (Math.abs(t - st8.a) < Math.abs(t - st8.b) ? 0 : 1);
+      tl.setPointerCapture(e.pointerId); tl.dispatchEvent(new PointerEvent('pointermove', e));
+    });
+    tl.addEventListener('pointermove', e => {
+      if (hold < 0 || !dur) return;
+      const t = tAt(e), gap = Math.min(3, dur);       // almeno 3 secondi
+      if (hold === 0) st8.a = Math.min(t, st8.b - gap); else st8.b = Math.max(t, st8.a + gap);
+      vid.currentTime = hold === 0 ? st8.a : Math.max(st8.a, st8.b - 1.5);
+      paintControls();
+    });
+    tl.addEventListener('pointerup', () => { hold = -1; });
+    sheet.addEventListener('click', e => {
       const a = e.target.dataset && e.target.dataset.a; if (!a) return;
-      if (a === 'close') { sheet.classList.remove('open'); vid.pause(); }   // al prossimo suono si ricomincia da capo
-      if (a === 'sound') { vid.muted = !vid.muted; e.target.textContent = vid.muted ? 'sound on' : 'sound off'; }
-      if (a === 'save') save();
-      if (a === 'share') { try { await navigator.share({ files: [file()] }); } catch (_) {} }
+      if (a === 'close') closePanel();
+      if (a === 'name') { st8.name = !st8.name; paintControls(); }
+      if (a === 'sound') { vid.muted = !vid.muted; paintControls(); }
+      if (a === 'go') deliver();
     });
+    addEventListener('resize', () => { if (sheet.classList.contains('open')) sizePreviews(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closePanel(); });
+
+    btn.addEventListener('click', () => { if (!slots.length && !master) return; finalize(); openPanel(); });
 
     if (!setup() && g.onAudio) g.onAudio(() => setup());
-    return { share: () => btn.click(), choose, type, get blob() { return blob; }, get seconds() { return slots.reduce((m, s) => Math.max(m, age(s)), 0) / 1000; }, get live() { return live; } };
+    return { share: () => btn.click(), state: st8, deliver, close: closePanel, type, get master() { return master; }, get seconds() { return slots.reduce((m, s) => Math.max(m, age(s)), 0) / 1000; }, get live() { return live; } };
   }
   window.AskaRec = { attach, pickType };
 })();
