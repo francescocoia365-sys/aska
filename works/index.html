@@ -27,12 +27,13 @@ nav button{opacity:.45}nav button.on{opacity:1}
 .sec h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8;white-space:nowrap}
 .sec h2 i{font-weight:300;letter-spacing:-.02em;font-size:1.18em;margin:0 -.02em;position:relative;top:.06em}
 .sec .micro{display:flex;gap:28px;margin-top:28px}
-.w{flex:none;width:calc(34vh*2.39);user-select:none}
-.ph{height:34vh;background:#111 center/cover;border-radius:3px;overflow:hidden;position:relative;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
-.ph b{position:absolute;left:18px;bottom:14px;color:#f1f1ef;font-family:C,serif;font-style:italic;font-weight:300;font-size:44px}
+.w{flex:none;width:calc(48vh*2/3);user-select:none;-webkit-user-drag:none}
+.ph{height:48vh;background:#1a1a1a;border-radius:3px;overflow:hidden;position:relative;transition:transform .6s cubic-bezier(.2,.7,.2,1);contain:paint}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph b{position:absolute;left:16px;right:16px;bottom:14px;color:#f1f1ef;font-family:C,serif;font-style:italic;font-weight:300;font-size:38px;line-height:1}
 .w:hover .ph{transform:scale(1.015)}
-#row:hover .w:not(:hover) .ph{opacity:.82}
-.cap{display:grid;grid-template-columns:34px 1fr auto;gap:10px;margin-top:12px;min-height:2.8em}
+
+.cap{display:grid;grid-template-columns:28px 1fr;gap:8px;margin-top:12px;min-height:2.8em}
 .cap .t{font-weight:500}
 .end{flex:none;width:min(60vw,760px);padding-left:20px}
 .end h2{font-weight:400;font-size:clamp(90px,17vh,190px);letter-spacing:-.06em;line-height:.8}
@@ -40,20 +41,21 @@ nav button{opacity:.45}nav button.on{opacity:1}
 .end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:28px}
 footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 #bar{position:absolute;left:28px;right:28px;bottom:46px;height:1px;background:rgba(0,0,0,.15)}
-#bar span{position:absolute;top:0;height:1px;background:var(--ink)}
+#bar span{position:absolute;top:0;left:0;height:1px;background:var(--ink);will-change:transform}
 /* scheda */
-#sheet{position:absolute;inset:0;z-index:10;background:var(--bg);display:grid;grid-template-rows:1fr auto;opacity:0;pointer-events:none;transition:opacity .5s}
+#sheet{position:absolute;inset:0;z-index:10;background:var(--bg);display:grid;grid-template-columns:auto 1fr;opacity:0;pointer-events:none;transition:opacity .35s}
 #sheet.open{opacity:1;pointer-events:auto}
-#sheet .img{background:#111 center/cover;margin:64px 28px 0;border-radius:6px}
-#sheet .txt{padding:22px 28px 26px;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:end}
-#sT{font-weight:400;font-size:clamp(56px,10vh,120px);letter-spacing:-.05em;line-height:.85;white-space:nowrap}
+#sheet .img{height:calc(100% - 92px);aspect-ratio:2/3;margin:64px 0 28px 28px;border-radius:4px;background:#1a1a1a;overflow:hidden}
+#sheet .img img{width:100%;height:100%;object-fit:cover;display:block}
+#sheet .txt{padding:64px 28px 28px 40px;display:flex;flex-direction:column;justify-content:flex-end;gap:28px;min-width:0}
+#sT{font-weight:400;font-size:clamp(48px,9vh,120px);letter-spacing:-.05em;line-height:.9}
 #sT i{font-weight:300;font-size:1.15em}
 @media (max-width:760px){
  header,footer{left:16px;right:16px}#bar{left:16px;right:16px}
  nav button:not(#lang){display:none}
- .w{width:82vw}.ph{height:calc(82vw/2.39)}
+ .w{width:58vw}.ph{height:87vw}
  #row{gap:18px;padding:0 16px}
- #sheet .img{margin:58px 16px 0}#sheet .txt{grid-template-columns:1fr;padding:16px}
+ #sheet{grid-template-columns:1fr;grid-template-rows:auto 1fr}#sheet .img{height:52vh;margin:58px auto 0}#sheet .txt{padding:16px}
 }
 </style></head><body>
 <div class="panel">
@@ -62,7 +64,7 @@ footer{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-c
 <div id="strip"><div id="row"></div></div>
 <div id="bar"><span></span></div>
 <footer class="micro"><span id="now">now — beyond goodbye, streaming on netflix</span><span id="hint">scroll →</span></footer>
-<section id="sheet"><div class="img"></div><div class="txt">
+<section id="sheet"><div class="img"><img id="sI" alt=""></div><div class="txt">
 <h1 id="sT"></h1><div class="micro" id="sC"></div>
 <div class="micro" style="display:flex;gap:18px"><button id="prev">← prev</button><button id="next">next →</button><button id="close" class="pill">close</button></div></div></section>
 </div>
@@ -102,8 +104,9 @@ const W=[
  ['projects','clavadista','','watch'],
  ['projects','that one day','','watch'],
 ];
-// immagini: works/img/<n>.jpg, tutte in bianco e nero 2.39:1 (fatte da tools sul repo); quelle che mancano mostrano il titolo
-const IMG=new Set([0,1,2,3,4,5,6,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31]);
+// immagini: works/img/<n>.jpg, tutte 600x900 (2:3). Film = locandine da IMDb; gli altri = immagini del sito di oggi tagliate a 2:3.
+// Quelle che mancano mostrano il titolo.
+const IMG=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31]);
 // titoli enormi: una lettera in corsivo calligrafico
 const SEC={film:['fil<i>m</i>','映画'],commissioned:['commiss<i>i</i>oned','委嘱'],projects:['pro<i>j</i>ects','プロジェクト']};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -113,35 +116,38 @@ W.forEach((w,n)=>{
  if(w[0]!==last){last=w[0];num=0;const c=W.filter(x=>x[0]===w[0]).length;
   html+=`<div class="sec" id="s-${w[0]}"><h2>${SEC[w[0]][0]}</h2><div class="micro"><span>${String(c).padStart(2,'0')} works</span><span>${SEC[w[0]][1]}</span></div></div>`;}
  num++;
- const bg=IMG.has(n)?`style="background-image:url(img/${n}.jpg)"`:'';
- html+=`<a class="w" href="#${n}" data-i="${n}"><div class="ph" ${bg}>${IMG.has(n)?'':'<b>'+esc(w[1])+'</b>'}</div>
- <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w[1])}</span>${w[2]?' &nbsp;'+esc(w[2]):''}<br><span style="color:var(--mute)">${esc(w[3]||'')}</span></span><span>${w[0]==='film'?'score':'music'}</span></div></a>`;
+ html+=`<a class="w" href="#${n}" data-i="${n}"><div class="ph">${IMG.has(n)?`<img src="img/${n}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w[1])+'</b>'}</div>
+ <div class="cap micro"><span>${String(num).padStart(2,'0')}</span><span><span class="t">${esc(w[1])}</span>${w[2]?' &nbsp;'+esc(w[2]):''}<br><span style="color:var(--mute)">${esc(w[3]||'')}</span></span></div></a>`;
 });
 html+=`<div class="end" id="s-contact"><h2>cont<i>a</i>ct</h2><div class="micro"><span>agent<br>management<br>publishing</span><span>(da compilare<br>con aska)</span><span>instagram<br>spotify<br>imdb</span></div></div>`;
 row.innerHTML=html;
 
-const strip=document.getElementById('strip');let target=0,cur=0,raf=0;
+const strip=document.getElementById('strip');let target=0,cur=0,raf=0,secs=[];
 const max=()=>strip.scrollWidth-strip.clientWidth;
 const go=x=>{target=Math.max(0,Math.min(max(),x));if(!raf)raf=requestAnimationFrame(step)};
-function step(){cur+=(target-cur)*.12;if(Math.abs(target-cur)<.5)cur=target;strip.scrollLeft=cur;bar();raf=cur!==target?requestAnimationFrame(step):0}
-strip.addEventListener('wheel',e=>{e.preventDefault();go(target+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY))},{passive:false});
+function step(){cur+=(target-cur)*.2;if(Math.abs(target-cur)<.5)cur=target;strip.scrollLeft=cur;raf=cur!==target?requestAnimationFrame(step):0}
+// trackpad: deltas piccoli e continui -> si applicano subito (niente ritardo); rotella a scatti -> morbida
+strip.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,px=e.deltaMode===1?d*40:d;
+ if(e.deltaMode===0&&(Math.abs(px)<50||!Number.isInteger(px))){if(raf){cancelAnimationFrame(raf);raf=0}strip.scrollLeft+=px;cur=target=strip.scrollLeft}else go(target+px*1.4)},{passive:false});
 let down=null,moved=0;
-strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down={x:e.clientX,t:target};moved=0});
-addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;moved=Math.max(moved,Math.abs(dx));if(moved>4)strip.classList.add('drag');go(down.t-dx)});
+strip.addEventListener('dragstart',e=>e.preventDefault());
+strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;if(raf){cancelAnimationFrame(raf);raf=0}down={x:e.clientX,s:strip.scrollLeft};moved=0});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;moved=Math.max(moved,Math.abs(dx));if(moved>4){strip.classList.add('drag');strip.scrollLeft=down.s-dx;cur=target=strip.scrollLeft}});
 addEventListener('pointerup',()=>{down=null;strip.classList.remove('drag')});
-strip.addEventListener('scroll',()=>{if(!raf){cur=target=strip.scrollLeft;bar()}});
-const bs=document.querySelector('#bar span');
-function bar(){const f=strip.clientWidth/strip.scrollWidth,m=max()||1;bs.style.width=f*100+'%';bs.style.left=strip.scrollLeft/m*(1-f)*100+'%';
- document.getElementById('hint').style.opacity=strip.scrollLeft>40?0:1;
- let on='';document.querySelectorAll('.sec,.end').forEach(s=>{if(s.offsetLeft-strip.scrollLeft<innerWidth*.5)on=s.id.slice(2)});
- document.querySelectorAll('nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===on))}
-document.querySelectorAll('nav [data-go]').forEach(b=>b.onclick=()=>go(document.getElementById('s-'+b.dataset.go).offsetLeft-28));
+let ticking=0;strip.addEventListener('scroll',()=>{if(!raf)cur=target=strip.scrollLeft;if(!ticking){ticking=1;requestAnimationFrame(()=>{ticking=0;bar()})}},{passive:true});
+const bs=document.querySelector('#bar span'),hint=document.getElementById('hint'),navb=[...document.querySelectorAll('nav [data-go]')];
+function measure(){secs=[...document.querySelectorAll('.sec,.end')].map(s=>[s.offsetLeft,s.id.slice(2)]);bar()}
+let lastOn='';
+function bar(){const sw=strip.scrollWidth,f=strip.clientWidth/sw,m=max()||1,x=strip.scrollLeft;bs.style.transform=`translateX(${x/m*(1-f)*(strip.clientWidth)}px)`;bs.style.width=f*100+'%';
+ hint.style.opacity=x>40?0:1;let on='';for(const [l,id] of secs)if(l-x<innerWidth*.5)on=id;
+ if(on!==lastOn){lastOn=on;navb.forEach(b=>b.classList.toggle('on',b.dataset.go===on))}}
+navb.forEach(b=>b.onclick=()=>go(document.getElementById('s-'+b.dataset.go).offsetLeft-28));
 
 const sheet=document.getElementById('sheet');let idx=0;
 function openS(i){idx=(i+W.length)%W.length;const w=W[idx];
  document.getElementById('sT').innerHTML=pretty(w[1]);
  document.getElementById('sC').innerHTML=(w[2]?esc(w[2])+'<br>':'')+esc(w[3]||'')+'<br>'+(w[0]==='film'?'original score':'music')+' by aska matsumiya';
- sheet.querySelector('.img').style.backgroundImage=IMG.has(idx)?`url(img/${idx}.jpg)`:'none';
+ const si=document.getElementById('sI');si.style.visibility=IMG.has(idx)?'visible':'hidden';if(IMG.has(idx))si.src=`img/${idx}.jpg`;
  sheet.classList.add('open');history.replaceState(null,'','#'+idx)}
 function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ')}
 row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();if(moved>4)return;openS(+a.dataset.i)});
@@ -151,7 +157,7 @@ addEventListener('keydown',e=>{if(sheet.classList.contains('open')){if(e.key==='
  if(e.key==='ArrowRight')go(target+innerWidth*.6);if(e.key==='ArrowLeft')go(target-innerWidth*.6)});
 let jp=false;document.getElementById('lang').onclick=()=>{jp=!jp;
  document.getElementById('now').textContent=jp?'now — 『さよならのつづき』Netflixで配信中':'now — beyond goodbye, streaming on netflix'};
-addEventListener('resize',bar);bar();
+addEventListener('resize',measure);measure();document.fonts&&document.fonts.ready.then(measure);
 if(/^#\d+$/.test(location.hash))openS(+location.hash.slice(1));
 }
 </script></body></html>
