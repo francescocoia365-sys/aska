@@ -118,11 +118,9 @@
   .latte .hint .line { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; }
   .latte .hint .sub { margin-top: 6px; }
   .latte .arec { bottom: 82px !important; }
-  /* the guide: on a first visit the garden takes the visitor by the hand, one thing at a time, and
-     without a word (Francesco, 13.12.2026: only visual hints). A hairline circle round the thing to
-     touch; in it a dot of gold that comes down and presses, like a finger, and the circle answers
-     with a ring; for moving a stone the dot presses and slides up and down between two arrows.
-     When the thing has been done the circle turns gold and the guide goes on. At the bottom: the
+  /* the guide: on a first visit the garden takes the visitor by the hand, one thing at a time. A hairline
+     circle round the thing to touch, an open hand that shows the gesture, a few words at the foot of the page
+     (Francesco, 13.12.2026: first with cards, then without a word, then with something written again);
      steps as dots, an arrow to go on, a cross to leave. Touches go through it to the garden. */
   #guide { display: none; }
   .latte.guiding #guide { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; }
@@ -157,7 +155,13 @@
   #guide.ok .g-ring { border-color: var(--gold); }
   #guide.ok .g-hand, #guide.ok .g-ring i { animation: none; opacity: 0; }
   #guide.out .g-ring { opacity: 0; }
-  .g-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* said, not shown */
+  /* a few words for each step, where the eye rests at the foot of the page (Francesco and Aska, 13.12.2026:
+     the tutorial needs something written). the hand shows where, the words say what */
+  .g-cap { position: fixed; left: 36px; bottom: calc(72px + env(safe-area-inset-bottom)); max-width: min(380px, calc(100vw - 72px)); transition: opacity .45s; }
+  .g-cap p { margin: 0; }
+  .g-t { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
+  .g-s { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--haze); }
+  #guide.out .g-cap { opacity: 0; }
   .g-foot { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 20px; }
   .g-foot button { pointer-events: auto; padding: 6px 6px; font-size: 15px; line-height: 1; }
   .latte .g-foot button:hover { text-decoration: none; color: var(--gold); }
@@ -170,6 +174,8 @@
   @media (prefers-reduced-motion: reduce) { .g-ring i { animation: none; opacity: .5; } .g-hand, #guide.drag .g-hand, #guide.nodot .g-hand { animation: none; opacity: 1; } }
   @media (max-width: 600px) {
     .g-hand svg { --h: 38px; stroke-width: .75; }
+    .g-cap { left: 16px; bottom: calc(68px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); }
+    .g-t { font-size: 20px; } .g-s { margin-top: 4px; font-size: 13px; }
     .latte .br a { font-size: 21px; }
     .g-foot { justify-content: flex-start; padding-left: 16px; gap: 16px; }
     .latte .corner { padding-left: 16px; padding-right: 16px; padding-top: max(18px, env(safe-area-inset-top)); }
@@ -670,6 +676,7 @@ void main() {
   // A chain comes down to a small stone basin. Tap the basin and it starts
   // to rain: each drop runs down the chain and rings one of Aska's tuning
   // forks when it lands. Tap again and it stops.
+  const FORK_VOL = 0.7;                                        // the forks a little lower, about 3 dB (Francesco, 13.12.2026)
   const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8', 'B', 'F'];     // the pentatonic of the stones first; B and F come up rarely, for colour
   const chain = { x: -0.62, y: -0.42, px: 0, py: 0, R: 0, on: false, drop: -1, t: 0, next: 0, hits: [-9, -9, -9], bufs: {}, last: '' };
   const age = k => { const a = clock - chain.hits[k]; return a < 4 ? a : -1; };
@@ -689,7 +696,7 @@ void main() {
     chain.last = n;
     const takes = chain.bufs[n]; if (!takes || !takes.length) return;
     const src = ctx.createBufferSource(); src.buffer = takes[Math.floor(Math.random() * takes.length)];
-    const g = ctx.createGain(); g.gain.value = 0.35 + Math.random() * 0.4;
+    const g = ctx.createGain(); g.gain.value = (0.35 + Math.random() * 0.4) * FORK_VOL;
     src.connect(g); g.connect(chain.bus); src.start();
     src.onended = () => g.disconnect();
   }
@@ -699,7 +706,7 @@ void main() {
       chain.drop += dt / 0.9;
       if (chain.drop >= 1) { chain.drop = -1; ring(); }
     } else if (chain.on && clock >= chain.next) {
-      chain.drop = 0; chain.next = clock + 0.9 + 0.5 + Math.random() * 1.9;
+      chain.drop = 0; chain.next = clock + 0.9 + 1.0 + Math.random() * 2.7;   // a drop every 1.9 to 4.6 s: fewer notes than before (1.4 to 3.3), Francesco 13.12.2026
     }
     return chain.on || chain.drop >= 0 || clock - chain.hits[0] < 4;
   }
@@ -1365,24 +1372,25 @@ void main() {
   const spot = b => b && { x: b.sx, y: b.sy, r: b.sr };
   const stoneFor = (i, not) => STONES.find(b => b.i === i && !b.off && b !== not) || STONES.find(b => !b.off && b !== not);
   const GUIDE = [
-    { t: 'touch a stone', s: "each stone is one of aska's crystal bowls. a touch starts its slow loop. headphones help.",
+    { t: 'touch a stone', s: "each stone is one of aska's crystal bowls.",
       at: () => spot(GD.a || (GD.a = stoneFor(1))), done: () => playing().length > 0 },
-    { t: 'touch another', s: 'they play together, each at its own pace. touch a playing stone again and it fades away.',
+    { t: 'touch another', s: 'they play together. touch one again and it fades.',
       at: () => spot(GD.b || (GD.b = STONES.find(b => !b.off && !b.held && b.i === 3) || STONES.find(b => !b.off && !b.held) || stoneFor(3))), done: () => playing().length > 1 },
-    { t: 'move a stone', s: 'drag it up for a higher note, down for a lower one. the sound follows it across the garden.', drag: true,
+    { t: 'move the stones', s: 'to rearrange the sounds.', drag: true,   // Francesco's words (13.12.2026)
       at: () => spot(GD.c || (GD.c = playing()[0] || stoneFor(1))), done: () => GD.moved },
-    { t: 'touch the basin', s: 'rain runs down the chain and rings the tuning forks. touch it again and it stops.',
+    { t: 'touch the basin', s: 'rain falls on the tuning forks. touch again to stop.',
       at: () => ({ x: chain.px, y: chain.py, r: chain.R * 0.84 }), done: () => chain.on },
-    { t: 'touch the water', s: 'the ocean drum comes and goes like a tide. the small stones in it change the sea.',
+    { t: 'touch the water', s: 'the ocean drum comes and goes like a tide.',
       at: () => ocean.R > 0 && { x: ocean.px - ocean.R * 0.62, y: ocean.py - ocean.R * 0.3, r: 14 }, done: () => ocean.on },
-    { t: 'keep what you made', s: "share saves a short video of your garden. enter leads to aska's work.",
+    { t: 'keep what you made', s: 'share saves a short video of your garden.', t2: 'enter', s2: "aska's work is this way.",   // t2, s2: when there is nothing to share yet
       at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false, quiet: true },
   ];
   function guideShow(i) {
     if (i >= GUIDE.length) return guideEnd();
     GD.i = i; GD.doneAt = 0; GD.moved = false;
     const st = GUIDE[i], q = c => GD.el.querySelector(c);
-    q('.g-t').textContent = st.t; q('.g-s').textContent = st.s;                 // for a screen reader only: nothing is written on the page
+    const bare = st.t2 && !document.querySelector('.arec:not(.off)');
+    q('.g-t').textContent = bare ? st.t2 : st.t; q('.g-s').textContent = bare ? st.s2 : st.s;
     q('.g-next').setAttribute('aria-label', i === GUIDE.length - 1 ? 'done' : 'next step');
     q('.g-dots').innerHTML = GUIDE.map((_, k) => `<b${k <= i ? ' class="on"' : ''}></b>`).join('');
     GD.el.classList.toggle('drag', !!st.drag); GD.el.classList.toggle('nodot', !!st.quiet); GD.el.classList.remove('out', 'ok');

@@ -144,3 +144,8 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   resta solo il nome in alto) e con loro il font Shippori Mincho dalla landing. Entrando nei crediti la musica non si
   ferma di colpo: sfuma in 0,9 s insieme alla pagina (`LEAVE`, `body.leaving`), solo se si sente qualcosa; tornando
   indietro col browser il suono torna (`pageshow`).
+- 13.12.2026, guida con le scritte (Francesco e Aska: "il tutorial deve avere delle cose scritte"). Ogni passo ha due
+  righe in basso a sinistra, dove stavano kanji e "composer" (`.g-cap`, titolo `.g-t` e riga `.g-s`; testi `t` / `s`
+  in `GUIDE`, `t2` / `s2` se non c'e' ancora niente da condividere). Il passo dello spostamento dice, con le parole
+  di Francesco, "move the stones / to rearrange the sounds." Restano mano, cerchio, pallini, freccia e croce.
+  Tuning fork: volume a 0,7 (`FORK_VOL`, circa 3 dB in meno) e gocce piu' rade (una ogni 1,9-4,6 s, prima 1,4-3,3).
