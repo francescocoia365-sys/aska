@@ -59,3 +59,6 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   Onde del lago: rilievo morbido a cerchi attorno alla pietra piu' vicina, niente linee che si incrociano.
 - 13.12.2026: le pietre si possono trascinare (onde e posizione stereo le seguono; un trascinamento non accende ne'
   spegne). Tuning fork della pioggia: solo le note della pentatonica (C D E G A C8), a caso, mai due uguali di fila.
+- 13.12.2026 (armonia): spostare una pietra in alto / in basso le cambia la nota di uno scalino alla volta sulla scala
+  C D E G A B (`retune`, `semisFor`; la pietra rimpicciolisce salendo), il loop continua con la nota nuova. La
+  seconda nota di un loop puo' stare un'ottava o una quinta sopra (`ABOVE`). Tuning fork: tornati B e F, rari.

@@ -486,6 +486,7 @@ void main() {
       if (!moved) break;
     }
     for (const b of placed) {
+      b.hy = b.py; b.rock0 = b.rock; b.steps = 0; b.semi = 0;
       b.wx = (b.px - W / 2) / unit * METERS;
       b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
@@ -501,7 +502,7 @@ void main() {
   // A chain comes down to a small stone basin. Tap the basin and it starts
   // to rain: each drop runs down the chain and rings one of Aska's tuning
   // forks when it lands. Tap again and it stops.
-  const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8'];     // the same major pentatonic as the stones; the low ones come up a little more often
+  const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8', 'B', 'F'];     // the pentatonic of the stones first; B and F come up rarely, for colour
   const chain = { x: -0.62, y: -0.42, px: 0, py: 0, R: 0, on: false, drop: -1, t: 0, next: 0, hits: [-9, -9, -9], bufs: {}, last: '' };
   const age = k => { const a = clock - chain.hits[k]; return a < 4 ? a : -1; };
   let clock = 0;
@@ -726,27 +727,47 @@ void main() {
     { len: 10.3, n: 2, dur: 4.5 }, { len: 8.9,  n: 2, dur: 4 },   { len: 7.7,  n: 2, dur: 3.5 }, { len: 6.7,  n: 2, dur: 3 },
   ];
   const rnd = Math.random;
-  const canUp = b => (b.rate || 1) <= 1;
+  const canUp = b => (b.rate || 1) * Math.pow(2, (b.semi || 0) / 12) <= 1.05;
+  // Carrying a stone up the garden raises its note, down lowers it, one step of the scale at a time
+  // (C D E G A B: the pentatonic plus the seventh). Its loop goes on with the new note, and the stone
+  // shrinks or grows a little, as the higher stones are the smaller ones.
+  const SCALE = [0, 2, 4, 7, 9, 11], DEGREE = { C: 0, D: 1, E: 2, G: 3, A: 4, B: 5 };
+  function semisFor(b, steps) {
+    const k = DEGREE[b.note] + steps, oct = Math.floor(k / 6);
+    return oct * 12 + SCALE[k - oct * 6] - SCALE[DEGREE[b.note]];
+  }
+  function retune(b, steps) {
+    while (steps > 0 && (b.rate || 1) * Math.pow(2, semisFor(b, steps) / 12) > 2.4) steps--;
+    while (steps < 0 && (b.rate || 1) * Math.pow(2, semisFor(b, steps) / 12) < 0.2) steps++;
+    if (steps === b.steps) return false;
+    b.steps = steps; b.semi = semisFor(b, steps);
+    b.rock = b.rock0 * Math.pow(0.95, steps);
+    return true;
+  }
+  // The second note of a loop may sit above the stone's own: an octave, or a fifth. The fifths stay
+  // in the scale and bring in one new note, B over the E stone: major sevenths and ninths.
+  const ABOVE = [1, 2, 1.4983];
+  const above = () => rnd() < 0.5 ? 1 : 2;
   // the loop starts now: one swell at its head, perhaps a quieter one somewhere past the middle
   function newPattern(b, t) {
     const L = LOOPS[b.i];
     b.pat = [{ next: t + L.len, up: 0, vel: 0.55 + rnd() * 0.2 }];
-    if (L.n > 1 && rnd() < 0.6) b.pat.push({ next: t + L.len * (0.38 + rnd() * 0.3), up: canUp(b) && rnd() < 0.35 ? 1 : 0, vel: 0.3 + rnd() * 0.25 });
+    if (L.n > 1 && rnd() < 0.6) b.pat.push({ next: t + L.len * (0.38 + rnd() * 0.3), up: canUp(b) && rnd() < 0.45 ? above() : 0, vel: 0.3 + rnd() * 0.25 });
     b.turn = t + L.len;
   }
   // one small change each time round, sometimes: a swell slips a little, jumps an octave, comes or goes
   function evolve(b, t) {
     const L = LOOPS[b.i], ev = b.pat, e = ev[ev.length - 1], r = rnd();
     if (r < 0.35) e.next += (rnd() - 0.5) * 2.4;
-    else if (r < 0.55 && canUp(b) && ev.length > 1) e.up = e.up ? 0 : 1;
-    else if (r < 0.75 && ev.length < L.n) ev.push({ next: t + L.len * (0.3 + rnd() * 0.45), up: canUp(b) && rnd() < 0.4 ? 1 : 0, vel: 0.28 + rnd() * 0.25 });
+    else if (r < 0.55 && canUp(b) && ev.length > 1) e.up = e.up ? 0 : above();
+    else if (r < 0.75 && ev.length < L.n) ev.push({ next: t + L.len * (0.3 + rnd() * 0.45), up: canUp(b) && rnd() < 0.5 ? above() : 0, vel: 0.28 + rnd() * 0.25 });
     else if (r < 0.88 && ev.length > 1) ev.pop();
     else e.vel = 0.3 + rnd() * 0.4;
   }
   // one swell of the bowl, at time t: in slowly, out more slowly
   function swell(b, e, t, quick) {
     if (!ctx || !b.bufs.length) return;
-    const L = LOOPS[b.i], rate = (b.rate || 1) * (e.up ? 2 : 1);
+    const L = LOOPS[b.i], rate = (b.rate || 1) * Math.pow(2, (b.semi || 0) / 12) * ABOVE[canUp(b) ? e.up || 0 : 0];
     const src = ctx.createBufferSource();
     src.buffer = b.bufs[b.take++ % b.bufs.length];
     src.playbackRate.value = rate;
@@ -776,7 +797,7 @@ void main() {
     if (!b.held) return;
     const t = ctx ? ctx.currentTime : 0;
     newPattern(b, t); b.tapAt = clock; redraw = true;
-    swell(b, { up: canUp(b) ? 1 : 0, vel: 0.5 }, t, true);
+    swell(b, { up: canUp(b) ? above() : 0, vel: 0.5 }, t, true);
   }
   // Stopping: what is sounding fades away slowly, and the sand keeps moving while it does.
   function letGo(b) {
@@ -836,6 +857,10 @@ void main() {
     b.py = Math.max(b.rock, Math.min(H - b.rock, e.clientY + f.dy));
     b.wx = (b.px - W / 2) / unit * METERS; b.wz = (b.py - H / 2) / unit * METERS;
     if (b.panner) place(b.panner, b.wx, b.wz);
+    if (retune(b, Math.round((b.hy - b.py) / (unit * 0.15))) && b.held && ctx) {
+      swell(b, { up: 0, vel: 0.4 }, ctx.currentTime, true);       // each new note is heard as it is reached
+      if (rnd() < 0.5) evolve(b, ctx.currentTime);
+    }
     redraw = true;
   });
   canvas.addEventListener('pointermove', e => {
