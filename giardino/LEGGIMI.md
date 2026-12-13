@@ -85,3 +85,12 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
 - 13.12.2026 (catena, latte): Francesco: "quasi ci siamo ma ancora un po' AI slop". Nel look Latte la vaschetta e'
   disegnata, non modellata: cerchio a filo (come i contorni del lettering), acqua chiara ferma, niente alone; le gocce
   lasciano cerchi a filo che si allargano; il filo d'oro non ha ombra e finisce in un pallino d'oro; la goccia e' d'oro.
+- 13.12.2026 (colore, ocean drum, pietre), chiesto da Francesco. **Colore**: mentre una pietra suona, le strisce del
+  velo alla sua altezza prendono in circa un minuto un filo del suo colore (`tintOf` nello shader, uno per pietra;
+  `b.tint` in `uL.z`, `TINT` .38, piu' pietre si dividono il colore, non lo sommano) e lo perdono altrettanto piano;
+  anche l'acqua (`uKo`). Solo nel look Latte. **Ocean drum**: non si tiene piu' premuto, un tocco sull'acqua lo accende
+  o lo spegne (`oceanSet`, `oceanTouch`); acceso e' un loop che entra, resta 4,5-9,5 s, esce e torna dopo 11-23 s,
+  ogni onda con un volume diverso (`oceanSwell`, scritto sul nastro dal battito, quindi va anche in secondo piano;
+  `OCEAN_MAX` .18). Un tocco su una pietrina del lago cambia il mare, un altro lo ridà. **Pietre**: quella disegnata
+  (`sx`, `sy`, `sr`, `press`) segue quella vera con un ritardo morbido (85 ms; grandezza e affondo 300 ms) e il
+  trascinamento parte senza scatto.
