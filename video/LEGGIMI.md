@@ -15,7 +15,10 @@ Salvataggio del giardino come video per Instagram (storie, reel).
   Da web non si puo' pubblicare direttamente su Instagram: niente API pubblica per storie e post dal browser.
   Due registrazioni sfalsate di mezzo giro (giro = 60 s, opzione `seconds`): il video dura fra 30 e 60 s,
   o tutto se si e' suonato meno. Nei silenzi (sotto -62 dB per 2,5 s) le registrazioni vanno in pausa.
-  Tela 1080x1920 che segue piano la mano, dissolvenza all'inizio e alla fine, scritta "aska matsumiya / askamusic.com" aggiunta solo all'esportazione, in basso nel formato scelto;
+  Tela 1080x1920 con inquadratura FERMA (13.12, Francesco: il video che si muoveva era "schizofrenico"): su schermo
+  verticale il giardino riempie la storia; su schermo largo il centro del giardino e' un quadro 4:5 in mezzo, col colore
+  del giardino sopra e sotto (letto dal canvas: segue i cambi di colore). Niente dissolvenza all'inizio (sui social conta
+  il primo fotogramma): entra piano solo la scritta; la fine sfuma in 1,2 s, immagine e suono (fatto all'esportazione), scritta "aska matsumiya / askamusic.com" aggiunta solo all'esportazione, in basso nel formato scelto;
   poi anteprima con share (Web Share, su iPhone porta a Instagram / Salva video), save video, close.
 - Prova: `prova.html?s=8` (giro di 8 s).
 - Formato: mp4 H.264 + AAC su Safari e Chrome; Firefox solo webm.

@@ -11,7 +11,8 @@
    Nei silenzi lunghi le registrazioni si mettono in pausa: nel video resta solo quando si suona. */
 (function () {
   const LIB = new URL('lib/mediabunny.min.mjs', (document.currentScript && document.currentScript.src) || location.href).href;
-  const W = 1080, H = 1920, FPS = 30, SEG = 60, FADE = 0.5;
+  const W = 1080, H = 1920, PIC = 1350, FPS = 30, SEG = 60;
+  const FADE_OUT = 1.2, NAME_IN = 1.4, SND_IN = 0.12;   // la fine sfuma; l'inizio c'e' subito (sui social conta il primo fotogramma), entra piano solo la scritta
   const QUIET_DB = -62, QUIET_S = 2.5;            // sotto questo livello per tanto tempo = pausa
   const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2',
                  'video/mp4;codecs=avc1', ...(window.chrome ? [] : ['video/mp4']),   // 'video/mp4' nudo solo fuori da Chrome (Safari = H.264)
@@ -75,23 +76,32 @@
     const bg = o.bg || getComputedStyle(document.body).backgroundColor || '#ecebe6';
     const ink = getComputedStyle(document.body).color || '#2a2826';
     const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';   // la scritta nel video usa il carattere della pagina
-    let focus = null, fx = 0.5, fy = 0.5, raf = 0, prevAlways = false;
+    let raf = 0, prevAlways = false;
     let ms = null, dest = null, an = null, abuf = null;
-    let slots = [], live = false, quietFor = 0, fadeEnd = 0, fadeIn = 0, exporting = false;
+    let slots = [], live = false, quietFor = 0, exporting = false;
 
-    window.addEventListener('pointermove', e => { const r = g.canvas.getBoundingClientRect(); focus = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }, { passive: true });
-
-    function draw(now) {
-      const src = g.canvas, sw = src.width, sh = src.height;
-      if (focus) { fx += (focus[0] - fx) * 0.025; fy += (focus[1] - fy) * 0.025; }   // il riquadro segue la mano, piano
-      const s = Math.max(W / sw, H / sh), cw = W / s, ch = H / s;
-      const sx = Math.min(Math.max(fx * sw - cw / 2, 0), sw - cw), sy = Math.min(Math.max(fy * sh - ch / 2, 0), sh - ch);
-      c2.globalAlpha = 1; c2.fillStyle = bg; c2.fillRect(0, 0, W, H);
-      c2.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
-      const a = Math.max(fadeIn ? 1 - (now - fadeIn) / (FADE * 1000) : 0, fadeEnd ? 1 - (fadeEnd - now) / (FADE * 1000) : 0);
-      if (a > 0) { c2.globalAlpha = Math.min(1, a); c2.fillStyle = bg; c2.fillRect(0, 0, W, H); }
+    // Inquadratura ferma (chiesto da Francesco: niente movimento, deve rilassare). Il riquadro non segue piu' la mano.
+    // Schermo verticale (telefono): il giardino riempie la storia. Schermo largo: il centro del giardino fa da quadro 4:5
+    // in mezzo alla storia, col colore del giardino sopra e sotto (letto dal canvas, cosi' segue i cambi di colore).
+    const px = document.createElement('canvas'); px.width = px.height = 1; const pxc = px.getContext('2d', { willReadFrequently: true });
+    let paper = bg, paperN = 0;
+    function readPaper(src) {                        // colore del bordo in alto del giardino, una volta ogni tanto
+      try { pxc.drawImage(src, Math.floor(src.width / 2), 2, 1, 1, 0, 0, 1, 1); const d = pxc.getImageData(0, 0, 1, 1).data; paper = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (_) {}
     }
-    function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+    function cover(src, dx, dy, dw, dh) {            // riempie il rettangolo tagliando il meno possibile, dal centro
+      const sw = src.width, sh = src.height, s = Math.max(dw / sw, dh / sh), cw = dw / s, ch = dh / s;
+      c2.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, dx, dy, dw, dh);
+    }
+    function draw() {
+      const src = g.canvas;
+      if (src.width / src.height < 0.66) cover(src, 0, 0, W, H);
+      else {
+        if (paperN++ % 20 === 0) readPaper(src);
+        c2.fillStyle = paper; c2.fillRect(0, 0, W, H);
+        cover(src, 0, (H - PIC) / 2, W, PIC);
+      }
+    }
+    function loop() { draw(); raf = requestAnimationFrame(loop); }
     // eta' di una registrazione = tempo vero registrato (orologio, non i fotogrammi: in una scheda nascosta rallentano)
     const age = sl => (sl.pausedAt || performance.now()) - sl.t0 - sl.paused;
     function rotate() {                              // il primo giro e' a meta': parte il secondo; chi arriva a SEG ricomincia
@@ -131,7 +141,7 @@
     function wake() {
       live = true; ui.classList.remove('off'); ui.classList.add('live');
       prevAlways = !!g.alwaysDraw; g.alwaysDraw = true;
-      if (!slots.length) { fadeIn = performance.now(); slots.push(newSlot()); }
+      if (!slots.length) { draw(); slots.push(newSlot()); }
       else slots.forEach(sl => { if (sl.rec.state === 'paused') sl.rec.resume(); if (sl.pausedAt) { sl.paused += performance.now() - sl.pausedAt; sl.pausedAt = 0; } });
       cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     }
@@ -158,28 +168,32 @@
       slots = [];
       if (keep.rec.state === 'paused') keep.rec.resume();
       keep.pausedAt = 0;
-      if (!live) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-      fadeEnd = performance.now() + FADE * 1000;     // dissolvenza nel fondo, poi si chiude il file
-      ready = new Promise(ok => setTimeout(() => {
+      ready = new Promise(ok => {
         keep.rec.onstop = () => {
           master = new Blob(keep.chunks, { type: type.split(';')[0] });
-          fadeEnd = 0; fadeIn = 0; exporting = false; live = false; quietFor = 0;
+          exporting = false; live = false; quietFor = 0;
           cancelAnimationFrame(raf); raf = 0; g.alwaysDraw = prevAlways;
           ui.classList.remove('live');
           window.dispatchEvent(new CustomEvent('askarec', { detail: { blob: master, type, seconds: keepS } }));
           ok(master);
         };
         keep.rec.stop();
-      }, FADE * 1000 + 60));
+      });
       return ready;
     }
 
     // la scritta: piccola, in basso, dentro il formato scelto
-    function mark(ctx, w, h, k) {
+    function mark(ctx, w, h, k, al = 1) {
       ctx.save(); ctx.fillStyle = ink; ctx.textAlign = 'center';
-      ctx.globalAlpha = .78; ctx.font = `300 ${34 * k}px ${fam}`; ctx.fillText(o.mark, w / 2, h - (h > w * 1.5 ? 330 : 120) * k);
-      ctx.globalAlpha = .45; ctx.font = `300 ${26 * k}px ${fam}`; ctx.fillText(o.url, w / 2, h - (h > w * 1.5 ? 290 : 80) * k);
+      ctx.globalAlpha = .78 * al; ctx.font = `300 ${34 * k}px ${fam}`; ctx.fillText(o.mark, w / 2, h - (h > w * 1.5 ? 330 : 120) * k);
+      ctx.globalAlpha = .45 * al; ctx.font = `300 ${26 * k}px ${fam}`; ctx.fillText(o.url, w / 2, h - (h > w * 1.5 ? 290 : 80) * k);
       ctx.restore();
+    }
+    const ease = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+    const fadeOut = (t, d) => ease(1 - (d - t) / Math.min(FADE_OUT, d / 3));       // 0 = niente, 1 = tutto sfumato
+    function veil(ctx, w, h, a) {                    // sfuma nel colore che il video ha in alto in quel momento
+      const d = ctx.getImageData(Math.floor(w / 2), 1, 1, 1).data;
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`; ctx.fillRect(0, 0, w, h); ctx.restore();
     }
     const topOf = f => Math.round((H - FMT[f][1]) * st8.y[f]);
 
@@ -199,8 +213,10 @@
         if (vid.currentTime >= st8.b - 0.05 || vid.currentTime < st8.a - 0.3) vid.currentTime = st8.a;   // gira dentro inizio / fine
         figs.forEach(fg => {
           const f = fg.dataset.f, c = fg.querySelector('canvas'), x = c.getContext('2d'), [w, h] = FMT[f], k = c.width / w;
-          x.drawImage(vid, 0, topOf(f), w, h, 0, 0, c.width, c.height);
-          if (st8.name) mark(x, c.width, c.height, k);
+          const t = vid.currentTime - st8.a, out = fadeOut(t, st8.b - st8.a);
+          x.globalAlpha = 1; x.drawImage(vid, 0, topOf(f), w, h, 0, 0, c.width, c.height);
+          if (st8.name) mark(x, c.width, c.height, k, ease(t / NAME_IN));
+          if (out > 0) veil(x, c.width, c.height, out);
         });
       }
       const t = (vid.currentTime - 0) / (dur || 1);
@@ -250,11 +266,31 @@
       const MB = await import(LIB);
       const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
       const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d');
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true });
+      const D = st8.b - st8.a, t0v = { v: null }, t0a = { v: null };
+      const rel = (ref, ts) => { if (ref.v === null) ref.v = ts; return ts - ref.v; };
       const conv = await MB.Conversion.init({ input, output, showWarnings: false,
         trim: { start: st8.a, end: st8.b },
         video: { codec: 'avc', bitrate: MB.QUALITY_HIGH, forceTranscode: true, processedWidth: w, processedHeight: h,
-          process: smp => { smp.draw(x, 0, top, w, h, 0, 0, w, h); if (name) mark(x, w, h, 1); return cv; } } });
+          process: smp => {
+            const t = rel(t0v, smp.timestamp), out = fadeOut(t, D);
+            x.globalAlpha = 1; smp.draw(x, 0, top, w, h, 0, 0, w, h);
+            if (name) mark(x, w, h, 1, ease(t / NAME_IN));
+            if (out > 0) veil(x, w, h, out);
+            return cv;
+          } },
+        audio: { forceTranscode: true,                 // il suono entra in un soffio e sfuma con l'immagine
+          process: smp => {
+            const t = rel(t0a, smp.timestamp), n = smp.numberOfFrames, ch = smp.numberOfChannels, sr = smp.sampleRate;
+            if (t > SND_IN && t + n / sr < D - FADE_OUT) return smp;
+            const data = new Float32Array(n * ch), one = new Float32Array(n);
+            for (let c = 0; c < ch; c++) {
+              smp.copyTo(one, { planeIndex: c, format: 'f32-planar' });
+              for (let i = 0; i < n; i++) { const tt = t + i / sr; one[i] *= Math.min(ease(tt / SND_IN), 1 - fadeOut(tt, D)); }
+              data.set(one, c * n);
+            }
+            return new MB.AudioSample({ data, format: 'f32-planar', numberOfChannels: ch, sampleRate: sr, timestamp: smp.timestamp });
+          } } });
       if (!conv.isValid) throw new Error('conversion not possible');
       conv.onProgress = p => { go.textContent = `preparing ${Math.round(p * 100)}%`; };
       await conv.execute();
