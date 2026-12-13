@@ -123,7 +123,7 @@ function draw(){
  W.forEach((w,n)=>{
   if(w.slug==='crystal-bowls')return;
   if(w.cat!==last){last=w.cat;num=0;const c=W.filter(x=>x.cat===w.cat&&x.slug!=='crystal-bowls').length;
-   html+=`<div class="sec" id="s-${w.cat}"><span class="k" aria-hidden="true">${KJ[w.cat]}</span><h2>${w.cat}</h2><div class="micro">${String(c).padStart(2,'0')} ${esc(t('works'))}</div></div>`}
+   html+=`<div class="sec" id="s-${w.cat}"><span class="k" aria-hidden="true">${KJ[w.cat]}</span><h2>${w.cat}</h2></div>`}
   num++;
   html+=`<a class="w" href="${Aska.url(w)}" data-s="${w.slug}"><div class="ph">${w.img>=0?`<img src="img/${w.img}.jpg" alt="" loading="${n<6?'eager':'lazy'}" decoding="async" width="600" height="900">`:'<b>'+esc(w.title)+'</b>'}</div>
   <div class="cap micro"><span><span class="t">${esc(w.title)}</span>${w.jp?' &nbsp;'+esc(w.jp):''}<br><span class="m">${esc(Aska.sub(w))}</span></span></div></a>`;

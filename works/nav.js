@@ -74,10 +74,10 @@ const pick=c=>{tab=c;if(!el)return;el.classList.toggle('has',!!c);el.querySelect
 const fit=()=>requestAnimationFrame(()=>{if(innerWidth<=760)return;el.querySelectorAll('.col.on li a').forEach(x=>{const sp=x.lastElementChild;let k=1;x.style.fontSize='';while(sp.scrollWidth>sp.clientWidth+1&&k>.62){k-=.04;x.style.fontSize=`calc(var(--fs)*${k})`}})});
 function build(){
  const inCat=c=>WORKS.filter(w=>w.cat===c&&w.slug!=='crystal-bowls');// crystal bowls ha la sua voce nel menu
- const col=c=>{const ws=inCat(c);return `<div class="col c-${c}" data-c="${c}"><h3><button data-tab="">← ${esc(t('index'))}</button><span>${esc(t(c))}</span><span>${ws.length} ${esc(t('works'))}</span></h3><ol>${ws.map(w=>
+ const col=c=>{const ws=inCat(c);return `<div class="col c-${c}" data-c="${c}"><h3><button data-tab="">← ${esc(t('index'))}</button><span>${esc(t(c))}</span></h3><ol>${ws.map(w=>
   `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(sub(w))}"${w.slug===curSlug?' class="cur"':''}><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${(jp&&w.jp)||sub(w)?`<small>${esc(jp&&w.jp?w.jp:sub(w))}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
- <div class="cols"><nav class="menu">${CATS.map(c=>`<button data-tab="${c}">${esc(t(c))}<sup>${inCat(c).length}</sup></button>`).join('')}
+ <div class="cols"><nav class="menu">${CATS.map(c=>`<button data-tab="${c}">${esc(t(c))}</button>`).join('')}
  <a href="${BASE}index.html#bowls" data-a="go">${esc(t('crystal bowls'))}</a><a href="${BASE}index.html#wavy" data-a="go">WAVY</a><a href="${BASE}index.html#about" data-a="go">${esc(t('about'))}</a><a href="${BASE}index.html#contact" data-a="go">${esc(t('contact'))}</a></nav>
  <div class="sub">${CATS.map(col).join('')}</div><div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
  <div class="bot micro"><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
