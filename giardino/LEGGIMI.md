@@ -138,3 +138,9 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   riempita color latte): arriva da sotto a destra, posa l'indice al centro del cerchio, preme (`ghand`) e il cerchio
   risponde con l'anello; per spostare preme e scivola su e giu' fra le frecce (`ghdrag`); sull'ultimo passo sta sopra
   la parola e la indica dall'alto senza coprirla (`#guide.nodot`, `ghpoint`). Grandezza `--h`: 46 px, 38 sul telefono.
+- 13.12.2026, dalla prova di Francesco con Aska. Mano della guida APERTA (contorno dall'icona "hand" di Lucide, ISC):
+  posa le dita al centro del cerchio; sull'ultimo passo sta di fianco alla parola e la indica, senza cerchio
+  (`#guide.nodot`). "enter" piu' grande (`.latte .br a`, 21-26 px). Tolti il kanji 庭 e "composer" (Aska: confondono;
+  resta solo il nome in alto) e con loro il font Shippori Mincho dalla landing. Entrando nei crediti la musica non si
+  ferma di colpo: sfuma in 0,9 s insieme alla pagina (`LEAVE`, `body.leaving`), solo se si sente qualcosa; tornando
+  indietro col browser il suono torna (`pageshow`).
