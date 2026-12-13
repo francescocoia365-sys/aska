@@ -36,6 +36,7 @@
   function attach(g, opt = {}) {
     const o = Object.assign({ seconds: SEG, mark: 'aska matsumiya', url: 'askamusic.com', bg: null }, opt);
     const type = pickType();
+    if (/[?&]norec\b/.test(location.search)) return null;          // ?norec = sito senza video, per capire se un problema dipende da qui
     if (!type || !HTMLCanvasElement.prototype.captureStream) return null;  // browser senza registrazione: niente tasto
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
