@@ -21,7 +21,7 @@ Salvataggio del giardino come video per Instagram (storie, reel).
   Tela 1080x1920 con inquadratura FERMA (13.12, Francesco: il video che si muoveva era "schizofrenico"): su schermo
   verticale il giardino riempie la storia; su schermo largo il centro del giardino e' un quadro 4:5 in mezzo, col colore
   del giardino sopra e sotto (letto dal canvas: segue i cambi di colore). Niente dissolvenza all'inizio (sui social conta
-  il primo fotogramma): entra piano solo la scritta; la fine sfuma in 1,2 s, immagine e suono (fatto all'esportazione), scritta "aska matsumiya / askamusic.com" aggiunta solo all'esportazione, in basso nel formato scelto;
+  il primo fotogramma): entra piano solo la scritta; la fine sfuma in 2,4 s, immagine e suono (fatto all'esportazione); ogni fotogramma registrato e' la media degli ultimi 6 (circa 200 ms, come un otturatore lento: `SOFT`), cosi' i movimenti rapidi si ammorbidiscono, scritta "aska matsumiya / askamusic.com" aggiunta solo all'esportazione, in basso nel formato scelto;
   poi anteprima con share (Web Share, su iPhone porta a Instagram / Salva video), save video, close.
 - Prova: `prova.html?s=8` (giro di 8 s).
 - Formato: mp4 H.264 + AAC su Safari e Chrome; Firefox solo webm.

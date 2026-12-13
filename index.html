@@ -118,7 +118,40 @@
   .latte .hint .line { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; }
   .latte .hint .sub { margin-top: 6px; }
   .latte .arec { bottom: 82px !important; }
+  /* the guide: on a first visit the garden takes the visitor by the hand, one thing at a time. A hairline
+     circle round the thing to touch, a small card beside it that says what to do, and a line at the
+     bottom to go on or leave. Touches go through it to the garden. */
+  #guide { display: none; }
+  .latte.guiding #guide { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  .guiding .hint { opacity: 0 !important; }
+  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; }
+  .g-ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; animation: gpulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
+  @keyframes gpulse { from { transform: scale(1); opacity: .7; } to { transform: scale(1.32); opacity: 0; } }
+  .g-ring span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--ink); display: none; }
+  .g-ring .g-up { bottom: calc(100% + 8px); } .g-ring .g-dn { top: calc(100% + 8px); }
+  #guide.drag .g-ring span { display: block; }
+  #guide.drag .g-ring { animation: gdrag 3.2s ease-in-out infinite; }
+  @keyframes gdrag { 0%, 100% { margin-top: 0; } 25% { margin-top: -16px; } 75% { margin-top: 16px; } }
+  .g-cap { position: absolute; left: 0; top: 0; width: max-content; max-width: min(250px, calc(100vw - 28px)); padding: 12px 16px 13px;
+           background: rgba(250,247,245,.96); border: 1px solid var(--line); border-radius: 14px; will-change: transform; transition: opacity .5s; }
+  #guide.out .g-cap, #guide.out .g-ring { opacity: 0; transition: opacity .5s; }
+  .g-cap p { margin: 0; }
+  .g-n { color: var(--gold); font-size: 11px; letter-spacing: .06em; }
+  .g-t { font-size: 20px; line-height: 1.2; letter-spacing: -.02em; margin: 2px 0 5px !important; }
+  .g-s { color: var(--haze); }
+  .g-ok .g-n::after { content: "  \2713"; }
+  .g-foot { position: fixed; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .g-foot button { pointer-events: auto; padding: 6px 2px; }
+  .g-skip { color: var(--haze); }
+  .g-next::after { content: " \2192"; }
+  .g-dots { display: flex; gap: 6px; }
+  .g-dots b { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+  .g-dots b.on { background: var(--gold); }
+  .latte #guideBtn { color: var(--haze); }
+  .guiding #guideBtn { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { .g-ring i, #guide.drag .g-ring { animation: none; } }
   @media (max-width: 600px) {
+    .g-foot { justify-content: flex-start; padding-left: 16px; gap: 16px; }
     .latte .corner { padding-left: 16px; padding-right: 16px; padding-top: max(18px, env(safe-area-inset-top)); }
     .latte #lbar { left: 16px; right: 16px; }
     .latte .tr { gap: 12px; }
@@ -132,7 +165,7 @@
 
 <nav id="looks" aria-label="Looks to compare"></nav>
 <div class="corner tl"><span class="mark ponly" aria-hidden="true">+++</span><span class="lmark lonly" aria-hidden="true">aska matsumiya</span></div>
-<div class="corner tr"><button id="sound" type="button" hidden>Sound off</button><a class="pill lonly" href="works/index.html">credits</a></div>
+<div class="corner tr"><button id="guideBtn" class="lonly" type="button">guide</button><button id="sound" type="button" hidden>Sound off</button><a class="pill lonly" href="works/index.html">credits</a></div>
 <div class="corner bl">
   <span class="k lonly" lang="ja" aria-hidden="true">庭</span>
   <h1 class="name">Aska Matsumiya</h1>
@@ -144,6 +177,12 @@
 <div class="hint" id="hint">
   <p class="line">Touch a stone</p>
   <p class="sub">Headphones help.</p>
+</div>
+
+<div id="guide">
+  <div class="g-ring"><i></i><span class="g-up">&uarr; higher</span><span class="g-dn">&darr; lower</span></div>
+  <div class="g-cap" role="status"><span class="g-n"></span><p class="g-t"></p><p class="g-s"></p></div>
+  <div class="g-foot"><span class="g-dots" aria-hidden="true"></span><button type="button" class="g-next">next</button><button type="button" class="g-skip">skip the guide</button></div>
 </div>
 
 <script id="frag" type="x-shader/x-fragment">
@@ -170,6 +209,7 @@ uniform sampler2D uW;     // how loud each stone has been, most recent first: on
 uniform vec4 uO;          // ocean drum: x, y, radius, how loud
 uniform float uOt;
 uniform vec4 uOk;         // the water: its colour, and how bright its crests are        // how far its beads have rolled
+uniform vec3 uVw;         // the waves in this view: how much longer, how much slower, how much shallower (1, 1, 1 on the page; calmer in the upright view for the video)
 uniform float uFlip;      // 1 in the upright view for the video: the lake comes in from the bottom, so it is laid the other way
 uniform vec4 uC;          // rain chain: x, y of the basin, its radius, raining
 uniform vec4 uR;          // ages of the last three ripples in the basin (s), where the drop is on the chain (0..1)       // stepping stones: x, y, size, turn
@@ -222,13 +262,13 @@ float field(vec2 p, out float moss, out float shake, out float swell) {
       // the touch itself: one quick ring leaves the stone at once, before the sound has grown
       float tp = uD[i].x;
       if (tp >= 0. && tp < 1.3) {
-        float e = (d - tp * 230. * uScale) / (11. * uScale);
+        float e = (d - tp * 230. * uScale * uVw.y) / (11. * uScale * uVw.x);
         waves += exp(-e * e) * (1. - tp / 1.3) * (1. - tp / 1.3) * .6;
       }
       if (d < reach) {
         float row = (float(i) + .5) / 8.;
-        float a = uD[i].z * past(d / (2. * uScale), row) / sqrt(1. + d / (80. * uScale)) * (1. - smoothstep(.7 * reach, reach, d));
-        float w = sin(TAU * (d / uL[i].w - uF[i]));
+        float a = uD[i].z * past(d / (2. * uScale * uVw.y), row) / sqrt(1. + d / (80. * uScale)) * (1. - smoothstep(.7 * reach, reach, d));
+        float w = sin(TAU * (d / (uL[i].w * uVw.x) - uF[i]));
         waves += w * a;
         own += w * w * a * a;
         wake += a;
@@ -236,6 +276,7 @@ float field(vec2 p, out float moss, out float shake, out float swell) {
       }
     }
   }
+  waves *= uVw.z; own *= uVw.z * uVw.z;
   swell = waves;
   wake = clamp(wake * 1.6, 0., 1.);
   float rl = .5 + .5 * cos(TAU * uLine);
@@ -1057,7 +1098,7 @@ void main() {
     const b = f.b;
     if (!f.drag) {
       if (Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 8) return;
-      f.drag = true; clearTimeout(f.timer);
+      f.drag = true; clearTimeout(f.timer); GD.moved = true;
       f.dx = b.px - e.clientX; f.dy = b.py - e.clientY;      // it leaves from where it stands, without a jump
     }
     b.px = Math.max(b.rock, Math.min(W - b.rock, e.clientX + f.dx));
@@ -1122,7 +1163,7 @@ void main() {
     g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
     waveSetup(g);
     const u = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uSand2', 'uLine', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk', 'uFlip', 'uF', 'uK']) u[n] = g.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uSand2', 'uLine', 'uE', 'uP', 'uC', 'uR', 'uW', 'uWk', 'uO', 'uOt', 'uOk', 'uFlip', 'uF', 'uK', 'uVw']) u[n] = g.getUniformLocation(prog, n);
     return u;
   }
   function setup() { U = build(gl); }
@@ -1155,7 +1196,7 @@ void main() {
   let prev = performance.now();
 
   function paint(g, u, now, w, h, k, stones, ox, oy, cx, cy, flip) {
-    g.uniform1i(u.uW, 0); g.uniform1fv(u.uF, Fu); g.uniform4fv(u.uK, Ku);
+    g.uniform1i(u.uW, 0); g.uniform1fv(u.uF, flip ? UP.F : Fu); g.uniform3fv(u.uVw, flip ? UP.calm : STEADY); g.uniform4fv(u.uK, Ku);
     g.uniform4f(u.uO, ox, oy, ocean.R, ocean.level); g.uniform1f(u.uOt, ocean.roll); g.uniform4fv(u.uOk, look.water && !lakeAsked ? look.water : WATER);
     g.uniform2f(u.uRes, w, h); g.uniform1f(u.uFlip, flip);
     g.uniform1f(u.uDpr, k); g.uniform1f(u.uT, now / 1000 % 1000); g.uniform1f(u.uScale, scale);
@@ -1175,7 +1216,10 @@ void main() {
   // bottom. Every stone is in it, the rain chain still hangs from the top, the water comes in from
   // below. Not made on a phone held upright (there the page itself is already that picture), and
   // not drawn when nobody is filming, so it costs nothing then.
-  const UP = { c: null, g: null, u: null, w: 0, h: 0, k: 1, S: new Float32Array(32) };
+  // In the video the picture is small and is watched, not played: there the waves are longer, slower
+  // and shallower than on the page (Francesco, 13.12.2026: 'too fast, too wild, it does not relax me').
+  const STEADY = [1, 1, 1];
+  const UP = { c: null, g: null, u: null, w: 0, h: 0, k: 1, S: new Float32Array(32), F: new Float32Array(8), calm: [1.7, 0.5, 0.7] };
   let upAt = 0;
   const upX = y => UP.w / 2 + (y - 0.45 * H) * 1.1 * UP.w / H;        // the band the stones live in (10 to 80 % of the height), centred
   const upY = x => UP.h / 2 + (x - W / 2) * UP.h / W * 0.9;
@@ -1245,6 +1289,7 @@ void main() {
       // its waves: their length follows the note (gliding when the note changes), and they walk out at SPEED
       const wl = waveLen(b); b.lam = b.lam ? b.lam + (wl - b.lam) * fr : wl;
       b.ph = ((b.ph || 0) + dt * SPEED * scale / b.lam) % 1; Fu[i] = b.ph;
+      UP.F[i] = b.ph2 = ((b.ph2 || 0) + dt * SPEED * scale * UP.calm[1] / (b.lam * UP.calm[0])) % 1;
       Lu.set([b.seed, b.tone, 0, b.lam], i * 4);
     });
     // The colours in the paper follow how much is playing (stones, rain, sea), each at its own slow
@@ -1264,11 +1309,83 @@ void main() {
       if (waveDirty) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 8, gl.RGBA, gl.UNSIGNED_BYTE, wavePix);
       paint(gl, U, now, W, H, dpr, S, ocean.px, ocean.py, chain.px, chain.py, 0);
     }
+    if (GD.on) guideTick(now);
     if (garden.alwaysDraw && now - upAt > 31) upright(now);           // the video's own view, at its 30 pictures a second
     requestAnimationFrame(frame);
   }
 
   // for whoever wants to record the garden (canvas + the last audio node)
+  // ------------------------------------------------------------------ the guide
+  // The first time somebody comes in, nothing here explains itself. So the garden shows it, one
+  // thing at a time, on the things themselves: touch a stone, touch another, move one, the rain,
+  // the water, and how to keep it. Each step waits until it has been done (or 'next'), and the
+  // whole of it can be left at once. It comes by itself only on a first visit (kept in
+  // localStorage); the word 'guide' at the top brings it back, and so does ?guide.
+  const GD = { on: false, i: 0, moved: false, doneAt: 0, el: document.getElementById('guide') };
+  const playing = () => STONES.filter(b => b.held && !b.off);
+  const spot = b => b && { x: b.sx, y: b.sy, r: b.sr };
+  const stoneFor = (i, not) => STONES.find(b => b.i === i && !b.off && b !== not) || STONES.find(b => !b.off && b !== not);
+  const GUIDE = [
+    { t: 'touch a stone', s: "each stone is one of aska's crystal bowls. a touch starts its slow loop. headphones help.",
+      at: () => spot(GD.a || (GD.a = stoneFor(1))), done: () => playing().length > 0 },
+    { t: 'touch another', s: 'they play together, each at its own pace. touch a playing stone again and it fades away.',
+      at: () => spot(GD.b || (GD.b = STONES.find(b => !b.off && !b.held && b.i === 3) || STONES.find(b => !b.off && !b.held) || stoneFor(3))), done: () => playing().length > 1 },
+    { t: 'move a stone', s: 'drag it up for a higher note, down for a lower one. the sound follows it across the garden.', drag: true,
+      at: () => spot(GD.c || (GD.c = playing()[0] || stoneFor(1))), done: () => GD.moved },
+    { t: 'touch the basin', s: 'rain runs down the chain and rings the tuning forks. touch it again and it stops.',
+      at: () => ({ x: chain.px, y: chain.py, r: chain.R * 0.84 }), done: () => chain.on },
+    { t: 'touch the water', s: 'the ocean drum comes and goes like a tide. the small stones in it change the sea.',
+      at: () => ocean.R > 0 && { x: ocean.px - ocean.R * 0.62, y: ocean.py - ocean.R * 0.3, r: 14 }, done: () => ocean.on },
+    { t: 'keep what you made', s: "share saves a short video of your garden. enter leads to aska's work.",
+      at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false },
+  ];
+  function guideShow(i) {
+    if (i >= GUIDE.length) return guideEnd();
+    GD.i = i; GD.doneAt = 0; GD.moved = false; GD.side = null;
+    const st = GUIDE[i], q = c => GD.el.querySelector(c);
+    q('.g-n').textContent = (i + 1) + ' / ' + GUIDE.length; q('.g-t').textContent = st.t; q('.g-s').textContent = st.s;
+    q('.g-cap').classList.remove('g-ok');
+    q('.g-next').textContent = i === GUIDE.length - 1 ? 'done' : 'next';
+    q('.g-dots').innerHTML = GUIDE.map((_, k) => `<b${k <= i ? ' class="on"' : ''}></b>`).join('');
+    GD.el.classList.toggle('drag', !!st.drag); GD.el.classList.remove('out');
+    redraw = true;
+  }
+  function guideStart() { GD.on = true; GD.a = GD.b = GD.c = null; document.body.classList.add('guiding'); guideShow(0); }
+  function guideEnd() {
+    GD.on = false; document.body.classList.remove('guiding');
+    try { localStorage.setItem('aska.guide', '1'); } catch (e) {}
+  }
+  // every frame while it is up: the circle and the card stay with the thing they are about
+  function guideTick(now) {
+    const st = GUIDE[GD.i], a = st.at();
+    if (!a) return guideShow(GD.i + 1);                   // nothing to point at here (no water on this screen): go on
+    const ring = GD.el.firstElementChild, cap = ring.nextElementSibling, R = a.r + 13, gap = 14;
+    ring.style.width = ring.style.height = 2 * R + 'px';
+    ring.style.transform = `translate(${(a.x - R).toFixed(1)}px,${(a.y - R).toFixed(1)}px)`;
+    // the card goes beside the circle, on the side where it covers the least of the garden
+    const cw = cap.offsetWidth, ch = cap.offsetHeight, far = st.drag ? 34 : 0, m = W < 640 ? 14 : 30;
+    const fit = (x, y) => [Math.max(m, Math.min(W - cw - m, x)), Math.max(64, Math.min(H - 104 - ch, y))];
+    const sides = [[a.x + R + gap + 4, a.y - ch / 2], [a.x - R - gap - 4 - cw, a.y - ch / 2], [a.x - cw / 2, a.y + R + gap + far], [a.x - cw / 2, a.y - R - gap - far - ch]];
+    if (W < 640) sides.reverse();                         // on a phone: above or below first
+    const things = STONES.filter(b => !b.off).map(b => [b.sx, b.sy, b.sr + 8]).concat([[chain.px, chain.py, chain.R], [ocean.px, ocean.py, ocean.R], [a.x, a.y, R + (far ? 30 : 4)]]);
+    let x = 0, y = 0, best = 1e9;
+    for (const sd of sides) {
+      const [fx2, fy2] = fit(sd[0], sd[1]);
+      let cost = Math.hypot(fx2 - sd[0], fy2 - sd[1]) * 0.02;            // having to be pushed back onto the screen counts a little
+      for (const [tx, ty, tr] of things) { const dx = Math.max(fx2 - tx, 0, tx - fx2 - cw), dy = Math.max(fy2 - ty, 0, ty - fy2 - ch); if (Math.hypot(dx, dy) < tr) cost += tr === things[things.length - 1][2] && tx === a.x ? 50 : 1 + tr / 100; }
+      if (cost < best - 0.01) { best = cost; x = fx2; y = fy2; }
+    }
+    if (GD.side && GD.side.i === GD.i && Math.hypot(GD.side.ax - a.x, GD.side.ay - a.y) < 40) { x = GD.side.x + (a.x - GD.side.ax); y = GD.side.y + (a.y - GD.side.ay); }   // once chosen it stays on its side, and follows
+    else GD.side = { i: GD.i, x, y, ax: a.x, ay: a.y };
+    cap.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    if (!GD.doneAt && st.done()) { GD.doneAt = now; cap.classList.add('g-ok'); }
+    if (GD.doneAt && now - GD.doneAt > 1500) GD.el.classList.add('out');
+    if (GD.doneAt && now - GD.doneAt > 2100) guideShow(GD.i + 1);
+  }
+  GD.el.querySelector('.g-next').addEventListener('click', () => guideShow(GD.i + 1));
+  GD.el.querySelector('.g-skip').addEventListener('click', guideEnd);
+  document.getElementById('guideBtn').addEventListener('click', guideStart);
+
   let filming = false;
   const garden = window.askaGarden = {
     canvas, ctx: null, out: null, seed,
@@ -1277,7 +1394,7 @@ void main() {
     set alwaysDraw(v) { filming = !!v; if (filming) { upMake(); upright(performance.now()); } },   // whoever starts filming finds the picture already there
     gap: () => { const on = STONES.filter(b => !b.off); let m = 1e9; on.forEach((a, i) => on.forEach((b, j) => { if (j > i) m = Math.min(m, Math.hypot(a.px - b.px, a.py - b.py) - a.rock - b.rock); })); return m / unit; },
     onAudio(cb) { if (awake) cb(ctx, out); else audioWaiters.push(cb); },
-    pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, ocean: on => { startAudio(); oceanSet(on); }, oceanState: ocean, stones: STONES, colours: Ku, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
+    pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, ocean: on => { startAudio(); oceanSet(on); }, oceanState: ocean, stones: STONES, colours: Ku, guide: GD, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
   };
 
   // Francesco chose look 5, Paper (13.12.2026). The others stay in the code:
@@ -1294,6 +1411,8 @@ void main() {
   prepare();
   setLook((+new URLSearchParams(location.search).get('v') || 7) - 1);
   me.tx = me.x = W / 2; me.ty = me.y = H / 2;
+  { const q = new URLSearchParams(location.search); let seen = false; try { seen = !!localStorage.getItem('aska.guide'); } catch (e) {}
+    if (look.latte && !q.has('noguide') && (q.has('guide') || !seen)) guideStart(); }
   requestAnimationFrame(frame);
   setTimeout(upMake, 1500);                              // the video's view is made ready a little after the page, not at the first touch
 })();

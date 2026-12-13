@@ -12,7 +12,7 @@
 (function () {
   const LIB = new URL('lib/mediabunny.min.mjs', (document.currentScript && document.currentScript.src) || location.href).href;
   const W = 1080, H = 1920, PIC = 1350, FPS = 30, SEG = 60;
-  const FADE_OUT = 1.2, NAME_IN = 1.4, SND_IN = 0.12;   // la fine sfuma; l'inizio c'e' subito (sui social conta il primo fotogramma), entra piano solo la scritta
+  const FADE_OUT = 2.4, NAME_IN = 1.4, SND_IN = 0.12;   // la fine sfuma; l'inizio c'e' subito (sui social conta il primo fotogramma), entra piano solo la scritta
   const QUIET_DB = -62, QUIET_S = 2.5;            // sotto questo livello per tanto tempo = pausa
   const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2',
                  'video/mp4;codecs=avc1', ...(window.chrome ? [] : ['video/mp4']),   // 'video/mp4' nudo solo fuori da Chrome (Safari = H.264)
@@ -72,7 +72,12 @@
 
     // tela verticale
     const tela = document.createElement('canvas'); tela.width = W; tela.height = H;
-    const c2 = tela.getContext('2d');
+    const outc = tela.getContext('2d');
+    // Movimento morbido (Francesco, 13.12: "movimenti troppo rapidi, non mi rilassa"): il video e' la media degli ultimi
+    // SOFT fotogrammi (circa 200 ms di posa), come un otturatore lento: le onde scorrono invece di scattare.
+    const SOFT = 6, ring = Array.from({ length: SOFT }, () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; });
+    const rctx = ring.map(c => c.getContext('2d'));
+    let c2 = rctx[0], ri = 0, rn = 0, lastShot = 0;
     const bg = o.bg || getComputedStyle(document.body).backgroundColor || '#ecebe6';
     const ink = getComputedStyle(document.body).color || '#2a2826';
     const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';   // la scritta nel video usa il carattere della pagina
@@ -94,7 +99,16 @@
       const sw = src.width, sh = src.height, s = Math.max(dw / sw, dh / sh), cw = dw / s, ch = dh / s;
       c2.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, dx, dy, dw, dh);
     }
-    function draw() {
+    function draw(force) {
+      const now = performance.now();
+      if (!force && now - lastShot < 1000 / FPS - 3) return;     // una posa ogni trentesimo di secondo
+      if (force) rn = 0;                                         // registrazione nuova: niente resti di quella prima
+      lastShot = now; c2 = rctx[ri]; ri = (ri + 1) % SOFT; rn = Math.min(SOFT, rn + 1);
+      compose();
+      for (let k = 0; k < rn; k++) { outc.globalAlpha = 1 / (k + 1); outc.drawImage(ring[(ri - 1 - k + 2 * SOFT) % SOFT], 0, 0); }
+      outc.globalAlpha = 1;
+    }
+    function compose() {
       // se il giardino offre la sua veduta verticale (askaGarden.portrait: un canvas 9:16 con tutti gli elementi
       // ricomposti, disegnato mentre alwaysDraw e' vero) si registra quella; altrimenti lo schermo com'e'
       const pv = g.portrait, src = pv && pv.width > 0 && pv.height > pv.width ? pv : g.canvas;
@@ -151,7 +165,7 @@
     function wake() {
       live = true; ui.classList.remove('off'); ui.classList.add('live');
       prevAlways = !!g.alwaysDraw; g.alwaysDraw = true;
-      if (!slots.length) { draw(); slots.push(newSlot()); }
+      if (!slots.length) { draw(true); slots.push(newSlot()); }
       else slots.forEach(sl => { if (sl.rec.state === 'paused') sl.rec.resume(); if (sl.pausedAt) { sl.paused += performance.now() - sl.pausedAt; sl.pausedAt = 0; } });
       cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     }

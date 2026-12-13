@@ -120,3 +120,10 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   sotto le pietrine, colore piatto, bordo netto con una linea a filo (`uStone` .42, come la vaschetta), cerchi fusi
   con `smin` e una fase sola (niente cuciture). Giallo: piu' forte (`.045, .2`), piu' in basso (fino all'80 %), pieno
   gia' con tre cose accese, 22 s.
+- 13.12.2026 (guida), chiesto da Francesco: al primo ingresso la gente "non capisce nulla", va presa per mano con
+  istruzioni chiare e una grafica pulita, coerente col sito. `#guide` + `GD` / `GUIDE` / `guideTick`: sei passi sugli
+  elementi veri (touch a stone, touch another, move a stone, touch the basin, touch the water, keep what you made),
+  un cerchio a filo intorno alla cosa da toccare, una scheda accanto (messa dal lato dove copre meno), in basso
+  pallini, `next` e `skip the guide`. Ogni passo aspetta che la cosa sia fatta davvero (o `next`). Parte da sola solo
+  la prima volta (`localStorage` `aska.guide`); la parola `guide` in alto la riapre, `?guide` la forza, `?noguide` la
+  toglie (per le prove). I tocchi passano attraverso la guida.
