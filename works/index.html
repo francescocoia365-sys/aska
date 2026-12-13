@@ -100,7 +100,7 @@ html[lang=ja] .ma .say{letter-spacing:.3em;font-size:clamp(14px,2vh,17px)}html[l
  .abt .side{flex-direction:row;align-items:center;gap:18px}.abt .hd{align-self:center;padding-right:28px}
  .abt h2{font-size:19vw}.abt .k{font-size:14vw}
  .abt figure{flex:none;margin:0;width:87vw;height:87vw}
- .bio{height:min(66vh,660px);column-width:76vw;column-fill:auto;align-self:center}
+ .bio{align-self:center}
  .end{width:86vw;padding-left:0;padding-right:0}.end .micro{grid-template-columns:1fr 1fr;gap:18px}
  .sec.bc img{width:44vw}
  .ma{width:auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:9vw;padding:0 10vw 0 4vw}.ma .k{font-size:44vw}.ma .say{font-size:11px;letter-spacing:.2em;gap:6vw}.ma .by{font-size:10px;letter-spacing:.2em;padding-bottom:5vw}
@@ -193,7 +193,7 @@ const pad=()=>innerWidth<=760?16:36;
 function zones(){const L=id=>{const e=document.getElementById('s-'+id);return e?e.offsetLeft:0};[['bowls','wavy'],['wavy','zend']].forEach(([a,b])=>{let z=document.getElementById('z-'+a);if(!z){z=document.createElement('div');z.className='zone';z.id='z-'+a;row.appendChild(z)}const m=innerWidth*.14;z.style.left=(L(a)-m)+'px';z.style.width=(L(b)-L(a)+m*1.6)+'px'})}
 // bio: titolo e foto a sinistra, testo in colonne bilanciate; si sceglie quante colonne e quanto larghe perche' stia in uno schermo e la foto resti quasi quadrata
 function layBio(){const ab=document.getElementById('s-about'),bio=document.getElementById('bio');if(!ab||!bio)return;const st=bio.style,G=36;
- if(innerWidth<=760){ab.style.removeProperty('--a');st.cssText='';bio.classList.add('flow');const sw=()=>{st.width='';return bio.scrollWidth};const H=bio.clientHeight,w0=sw();let lo=H*.5,hi=H;for(let i=0;i<8;i++){const m=(lo+hi)/2;st.height=m+'px';if(sw()>w0+2)lo=m;else hi=m}st.height=Math.ceil(hi)+'px';st.width=sw()+'px';return}
+ if(innerWidth<=760){ab.style.removeProperty('--a');st.cssText='';bio.classList.add('flow');const c=Math.round(innerWidth*.76),avail=Math.min(innerHeight*.66,660);for(let n=1;n<=40;n++){st.columnCount=n;st.width=n*c+(n-1)*G+'px';if(bio.offsetHeight<=avail)break}return}
  const hd=ab.querySelector('.hd'),vw=innerWidth,vh=innerHeight,a=Math.round(Math.max(hd.offsetWidth,Math.min(400,Math.max(280,vw*.22))));ab.style.setProperty('--a',a+'px');
  st.cssText='';st.fontSize=vh<800?'13.5px':'';const T=hd.offsetHeight+28,ideal=T+a,avail=Math.min(700,vh-210),room=vw-72-a-48-26;
  const h=(n,c)=>{st.columnCount=n;st.width=n*c+(n-1)*G+'px';return bio.offsetHeight};let best=null;
