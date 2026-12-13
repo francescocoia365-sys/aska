@@ -172,3 +172,8 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   `clash`: fa su mi, si su do battevano). Prove: /tmp `harsh1.js` (spettro e picco all'uscita). Non ascoltato.
 - 13.12.2026: l'ultimo passo della guida (la mano accanto a "share") dopo 6 secondi sfuma e la guida si chiude da
   sola (`LAST_STAYS`), chiesto da Francesco: la mano non deve restare li'.
+- 13.12.2026, chiesto da Francesco: le scritte della guida piu' lente (un passo fatto resta 3,2 s, `STEP_STAYS`,
+  l'ultimo 8 s, `LAST_STAYS`; scritte e cerchio sfumano in 0,9 s). Tuning fork +3 dB (`FORK_VOL` 1) e ogni goccia
+  suona in un punto a caso fra sinistra e destra, in binaurale (`chain.ears`: tre panner HRTF a turno, a 1,6 m
+  intorno alla catena; meta' delle gocce scivola dall'altra parte in 3,6 s mentre risuona). Prove: /tmp `fork1.js`
+  (differenza destra / sinistra da -18 a +21 dB, picco -5,7 dB). Non ascoltato: in cuffia rende di piu'.

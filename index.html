@@ -125,7 +125,7 @@
   #guide { display: none; }
   .latte.guiding #guide { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   .guiding .hint { opacity: 0 !important; }
-  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; transition: border-color .4s, opacity .5s; --d: 60px; }
+  .g-ring { position: absolute; left: 0; top: 0; border: 1px solid rgba(109,93,124,.6); border-radius: 50%; will-change: transform; transition: border-color .4s, opacity .9s ease; --d: 60px; }
   .g-ring i { position: absolute; inset: -1px; border: 1px solid rgba(109,93,124,.55); border-radius: 50%; opacity: 0; animation: gpulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
   @keyframes gpulse { 0%, 32% { transform: scale(1); opacity: 0; } 34% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.34); opacity: 0; } }
   /* the hand that shows what to do: an open hand in hairline, its fingertips on the middle of the circle
@@ -157,7 +157,7 @@
   #guide.out .g-ring { opacity: 0; }
   /* a few words for each step, where the eye rests at the foot of the page (Francesco and Aska, 13.12.2026:
      the tutorial needs something written). the hand shows where, the words say what */
-  .g-cap { position: fixed; left: 36px; bottom: calc(72px + env(safe-area-inset-bottom)); max-width: min(620px, calc(100vw - 72px)); transition: opacity .45s; }
+  .g-cap { position: fixed; left: 36px; bottom: calc(72px + env(safe-area-inset-bottom)); max-width: min(620px, calc(100vw - 72px)); transition: opacity .9s ease; }
   .g-cap p { margin: 0; }
   .g-t { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
   .g-s { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--haze); }   /* the line under it stays (Francesco, 13.12.2026) */
@@ -676,7 +676,7 @@ void main() {
   // A chain comes down to a small stone basin. Tap the basin and it starts
   // to rain: each drop runs down the chain and rings one of Aska's tuning
   // forks when it lands. Tap again and it stops.
-  const FORK_VOL = 0.7;                                        // the forks a little lower, about 3 dB (Francesco, 13.12.2026)
+  const FORK_VOL = 1;                                          // Francesco, 13.12.2026: first 3 dB lower (0.7), then "3 dB more": back to 1
   const FORK_PC = { C: 0, D: 2, E: 4, G: 7, A: 9, C8: 0, B: 11, F: 5 };
   const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8', 'B', 'F'];     // the pentatonic of the stones first; B and F come up rarely, for colour
   const chain = { x: -0.62, y: -0.42, px: 0, py: 0, R: 0, on: false, drop: -1, t: 0, next: 0, hits: [-9, -9, -9], bufs: {}, last: '' };
@@ -702,7 +702,20 @@ void main() {
     const takes = chain.bufs[n]; if (!takes || !takes.length) return;
     const src = ctx.createBufferSource(); src.buffer = takes[Math.floor(Math.random() * takes.length)];
     const g = ctx.createGain(); g.gain.value = (0.35 + Math.random() * 0.4) * FORK_VOL;
-    src.connect(g); g.connect(chain.bus); src.start();
+    // Each drop rings somewhere else between left and right, placed for two ears (binaural, best on
+    // headphones), and half of them drift across to the other side while they ring (Francesco, 13.12.2026).
+    const ear = chain.ears && chain.ears[chain.ear = ((chain.ear || 0) + 1) % chain.ears.length];
+    if (ear) {
+      const t = ctx.currentTime, lx = (me.x - W / 2) / unit * METERS, lz = (me.y - H / 2) / unit * METERS;
+      const a = (Math.random() * 2 - 1) * 1.4, R = 1.6, x0 = lx + Math.sin(a) * R, z0 = lz - Math.cos(a) * R;   // up to 80 degrees to either side, in front
+      if (ear.positionX) {
+        for (const q of [ear.positionX, ear.positionZ]) q.cancelScheduledValues(t);
+        ear.positionX.setValueAtTime(x0, t); ear.positionZ.setValueAtTime(z0, t);
+        if (Math.random() < 0.5) { const a2 = -a * (0.5 + Math.random() * 0.5); ear.positionX.linearRampToValueAtTime(lx + Math.sin(a2) * R, t + 3.6); ear.positionZ.linearRampToValueAtTime(lz - Math.cos(a2) * R, t + 3.6); }
+      } else ear.setPosition(x0, 0, z0);
+      chain.at = a;                                          // (for the tests)
+    }
+    src.connect(g); g.connect(ear || chain.bus); src.start();
     src.onended = () => g.disconnect();
   }
   function rain(dt) {
@@ -933,6 +946,12 @@ void main() {
     chain.panner = strip(0.5, 0.35);
     place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     chain.bus = gain(1); chain.bus.connect(chain.panner);
+    chain.ears = [0, 1, 2].map(() => {                       // three places for the forks, each heard with two ears (HRTF): a drop takes the next one
+      const p = ctx.createPanner();
+      p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1.6; p.rolloffFactor = 0.7; p.maxDistance = 30;
+      p.connect(master); link(p, gain(0.45), room); link(p, gain(0.3), echo);
+      return p;
+    });
     loadForks();
     loadOcean();
     loadSamples();
@@ -1470,7 +1489,8 @@ void main() {
     { t: 'share your garden', s: 'save a short video of what you made.', t2: 'enter', s2: "aska's work is this way.",   // t2, s2: when there is nothing to share yet
       at: () => { const el = document.querySelector('.arec:not(.off)') || document.querySelector('.br a'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 - 4 }; }, done: () => false, quiet: true },
   ];
-  const LAST_STAYS = 6000;                                // ms the last step stays before the guide closes itself
+  const STEP_STAYS = 3200;                                // ms a step stays once it has been done: time to read it (Francesco, 13.12.2026: the text slower)
+  const LAST_STAYS = 8000;                                // ms the last step stays before the guide closes itself
   function guideShow(i) {
     if (i >= GUIDE.length) return guideEnd();
     GD.i = i; GD.doneAt = 0; GD.moved = false; GD.at = performance.now();
@@ -1498,11 +1518,11 @@ void main() {
     if (st.quiet) {                                       // the last step asks for nothing: after a few seconds the hand gets out of the way by itself (Francesco, 13.12.2026)
       const waited = performance.now() - GD.at;
       if (waited > LAST_STAYS) GD.el.classList.add('out');
-      if (waited > LAST_STAYS + 600) return guideEnd();
+      if (waited > LAST_STAYS + 1000) return guideEnd();
     }
     if (!GD.doneAt && st.done()) { GD.doneAt = now; GD.el.classList.add('ok'); }
-    if (GD.doneAt && now - GD.doneAt > 1500) GD.el.classList.add('out');
-    if (GD.doneAt && now - GD.doneAt > 2100) guideShow(GD.i + 1);
+    if (GD.doneAt && now - GD.doneAt > STEP_STAYS) GD.el.classList.add('out');          // the words stay a while after the thing is done, then go slowly
+    if (GD.doneAt && now - GD.doneAt > STEP_STAYS + 1000) guideShow(GD.i + 1);
   }
   GD.el.querySelector('.g-next').addEventListener('click', () => guideShow(GD.i + 1));
   GD.el.querySelector('.g-skip').addEventListener('click', guideEnd);
