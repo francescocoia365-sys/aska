@@ -13,3 +13,8 @@ e la sabbia intorno si muove col volume vero del suono.
   (in basso a destra c'e' "Enter").
 - Verificato: Chromium senza schermo, desktop e telefono, nessun errore, 14 campioni decodificati,
   livello che sale tenendo premuto. Non ascoltato; da provare su telefono vero.
+
+Aggiornamento 13.12.2026 (chiesto da Francesco: piu' minimale, e deve essere LA landing del sito):
+la pagina e' ora `../index.html` (radice); `giardino/index.html` rimanda li', qui restano i campioni.
+Via muschio, bordo e granito: sabbia e sette ciottoli lisci. Cinque proposte da scegliere, parole in alto
+(o `?v=1..5`, tasti q w e r t): still, rings, raked, night, paper (`LOOKS` nel codice). Scelta una, le parole in alto spariscono.
