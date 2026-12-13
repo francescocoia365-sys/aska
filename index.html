@@ -744,7 +744,7 @@ void main() {
   const WATERS = [[.55, .6, .63, 1], [.86, .88, .885, .7], [.2, .21, .22, 1.6], [.78, .755, .72, .8]];
   const lakeAsked = +new URLSearchParams(location.search).get('lake');
   const WATER = WATERS[(lakeAsked || 1) - 1] || WATERS[0];
-  const OCEAN_MAX = 0.18;
+  const OCEAN_MAX = 0.13;                                // was 0.18: about 3 dB lower (Francesco, 13.12.2026)
   const oceanAt = (x, y) => Math.hypot(x - ocean.px, y - ocean.py) <= ocean.R;
   function loadOcean() {
     fetch('giardino/audio/ocean.mp3').then(r => r.arrayBuffer())

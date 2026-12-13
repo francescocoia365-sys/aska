@@ -181,3 +181,6 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   (`#lbar`) sfuma e non c'e' piu' (si vede solo con la guida aperta, `.latte.guiding #lbar`), e "share" scende
   piano fino alla riga di "enter" (`.latte .arec`: `--drop` 62 px, 100 px sul telefono, 2,2 s). Riaprendo la guida
   tornano su. Prove: /tmp `end1.js` (posizione di share e opacita' della linea dopo la chiusura).
+- 13.12.2026, chiesto da Francesco: ocean drum un po' piu' basso (`OCEAN_MAX` da 0,18 a 0,13, circa -3 dB). Non
+  ascoltato. "share" nella posizione nuova: provato in Chromium senza schermo prima e dopo lo spostamento
+  (/tmp `share3.js`), il pannello si apre uguale; lo spostamento non lo blocca.

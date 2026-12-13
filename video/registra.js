@@ -12,7 +12,7 @@
 (function () {
   const LIB = new URL('lib/mediabunny.min.mjs', (document.currentScript && document.currentScript.src) || location.href).href;
   const W = 1080, H = 1920, PIC = 1350, FPS = 30, SEG = 60;
-  const FADE_OUT = 2.4, NAME_IN = 1.4, SND_IN = 0.12;   // la fine sfuma; l'inizio c'e' subito (sui social conta il primo fotogramma), entra piano solo la scritta
+  const FADE_OUT = 2.4, FADE_IN = 1.0, NAME_IN = 1.4, SND_IN = 1.0;   // la fine sfuma; l'inizio entra dolce in un secondo (Francesco, 13.12.2026), immagine e suono
   const QUIET_DB = -62, QUIET_S = 2.5;            // sotto questo livello per tanto tempo = pausa
   const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2',
                  'video/mp4;codecs=avc1', ...(window.chrome ? [] : ['video/mp4']),   // 'video/mp4' nudo solo fuori da Chrome (Safari = H.264)
@@ -31,6 +31,7 @@
   .arec-sheet.open{opacity:1;pointer-events:auto}
   .arec-sheet button{all:unset;cursor:pointer;color:var(--mute,#87837c)} .arec-sheet button:hover,.arec-sheet button.on{color:var(--ink,#2a2826)}
   .arec-sheet [hidden]{display:none!important}
+  .arec-sheet>*{transition:opacity .5s} .arec-sheet.wait>:not(.hint){opacity:.18;pointer-events:none}
   .arec-sheet .fm{display:flex;align-items:flex-end;gap:28px}
   .arec-sheet .fm figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;opacity:.42;transition:opacity .3s}
   .arec-sheet .fm figure.on{opacity:1}
@@ -244,6 +245,7 @@
           const t = vid.currentTime - st8.a, out = fadeOut(t, st8.b - st8.a);
           x.globalAlpha = 1; x.drawImage(vid, 0, topOf(f), w, h, 0, 0, c.width, c.height);
           if (st8.name) mark(x, c.width, c.height, k, ease(t / NAME_IN));
+          if (t < FADE_IN) veil(x, c.width, c.height, 1 - ease(t / FADE_IN));
           if (out > 0) veil(x, c.width, c.height, out);
         });
       }
@@ -286,18 +288,20 @@
       go.textContent = canFiles() ? 'share' : 'save';
       hint.textContent = st8.audio ? 'the sound alone, as a wav file' : st8.f === 'story' ? '' : 'drag the picture to frame it';
       if (key() !== madeKey) made = null;
+      plan();
     }
     const key = () => (st8.audio ? ['audio', st8.a.toFixed(2), st8.b.toFixed(2)] : [st8.f, topOf(st8.f), st8.a.toFixed(2), st8.b.toFixed(2), st8.name]).join('|');
 
     async function openPanel() {
-      const m = await ready; if (!m) return;
+      sheet.classList.add('open', 'wait'); ui.classList.add('off'); hint.textContent = 'one moment';   // si apre subito: il tocco si vede
+      const m = await ready; if (!m) { sheet.classList.remove('wait'); return closePanel(); }
       if (vid.src) URL.revokeObjectURL(vid.src);
       vid.src = URL.createObjectURL(m);
       await new Promise(r => { vid.onloadedmetadata = r; setTimeout(r, 3000); });
       dur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : await realDuration(m);
       st8.a = 0; st8.b = dur; made = null;
       sizePreviews(); paintControls(); readPeaks(m);
-      sheet.classList.add('open'); ui.classList.add('off');
+      sheet.classList.remove('wait'); plan();
       vid.currentTime = 0; vid.play().catch(() => {});
       cancelAnimationFrame(praf); praf = requestAnimationFrame(paintPreviews);
     }
@@ -307,6 +311,7 @@
     }
     function closePanel() {
       sheet.classList.remove('open'); vid.pause(); cancelAnimationFrame(praf); hint.textContent = '';
+      clearTimeout(prepT); if (job && job.conv) { try { job.conv.cancel(); } catch (e) {} } job = null;
       ui.classList.remove('off');                    // al prossimo suono si ricomincia da capo
     }
 
@@ -326,53 +331,70 @@
           return new MB.AudioSample({ data, format: 'f32-planar', numberOfChannels: ch, sampleRate: sr, timestamp: smp.timestamp });
         } }, codec ? { codec } : {});
     }
-    async function renderAudio() {                   // solo il suono, wav: stesso inizio / fine, stessa sfumatura
-      const MB = await import(LIB);
+    async function renderAudio(j) {                  // solo il suono, wav: stesso inizio / fine, stessa sfumatura
+      const A = st8.a, B = st8.b, MB = await import(LIB);
       const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
       const output = new MB.Output({ format: new MB.WavOutputFormat(), target: new MB.BufferTarget() });
-      const conv = await MB.Conversion.init({ input, output, showWarnings: false, trim: { start: st8.a, end: st8.b },
-        video: { discard: true }, audio: sound(MB, st8.b - st8.a, 'pcm-s16') });
+      const conv = await MB.Conversion.init({ input, output, showWarnings: false, trim: { start: A, end: B },
+        video: { discard: true }, audio: sound(MB, B - A, 'pcm-s16') });
       if (!conv.isValid) throw new Error('conversion not possible');
-      await conv.execute();
-      made = new Blob([output.target.buffer], { type: 'audio/wav' }); madeKey = key();
-      return made;
+      j.conv = conv; await conv.execute();
+      return new Blob([output.target.buffer], { type: 'audio/wav' });
     }
-    async function render() {
-      if (made && madeKey === key()) return made;
-      if (st8.audio) return renderAudio();
-      const f = st8.f, [w, h] = FMT[f], top = topOf(f), name = st8.name;
+    // un lavoro alla volta: parte da solo poco dopo l'ultima regolazione, cosi' al tocco su share il file e' gia' pronto
+    // (sul telefono il foglio di condivisione si apre solo subito dopo il tocco)
+    let job = null, prepT = 0, waiting = false;
+    function render() {
+      const k = key();
+      if (made && madeKey === k) return Promise.resolve(made);
+      if (job && job.key === k) return job.promise;
+      if (job && job.conv) { try { job.conv.cancel(); } catch (e) {} }
+      const j = { key: k, conv: null }; job = j;
+      j.promise = (st8.audio ? renderAudio(j) : renderVideo(j)).then(
+        b => { if (job === j) { made = b; madeKey = k; job = null; if (!waiting) paintControls(); } return b; },
+        e => { if (job === j) job = null; throw e; });
+      return j.promise;
+    }
+    function plan() {
+      clearTimeout(prepT);
+      if (!sheet.classList.contains('open') || !master) return;
+      prepT = setTimeout(() => { if (sheet.classList.contains('open')) render().catch(() => {}); }, 900);
+    }
+    async function renderVideo(j) {
+      const f = st8.f, [w, h] = FMT[f], top = topOf(f), name = st8.name, A = st8.a, B = st8.b;
       const MB = await import(LIB);
       const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(master) });
       const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true });
-      const D = st8.b - st8.a, t0v = { v: null }, t0a = { v: null };
+      const D = B - A, t0v = { v: null }, t0a = { v: null };
       const rel = (ref, ts) => { if (ref.v === null) ref.v = ts; return ts - ref.v; };
       const conv = await MB.Conversion.init({ input, output, showWarnings: false,
-        trim: { start: st8.a, end: st8.b },
+        trim: { start: A, end: B },
         video: { codec: 'avc', bitrate: MB.QUALITY_HIGH, forceTranscode: true, processedWidth: w, processedHeight: h,
           process: smp => {
             const t = rel(t0v, smp.timestamp), out = fadeOut(t, D);
             x.globalAlpha = 1; smp.draw(x, 0, top, w, h, 0, 0, w, h);
             if (name) mark(x, w, h, 1, ease(t / NAME_IN));
+            if (t < FADE_IN) veil(x, w, h, 1 - ease(t / FADE_IN));
             if (out > 0) veil(x, w, h, out);
             return cv;
           } },
         audio: sound(MB, D) });
       if (!conv.isValid) throw new Error('conversion not possible');
-      conv.onProgress = p => { go.textContent = `preparing ${Math.round(p * 100)}%`; };
-      await conv.execute();
-      made = new Blob([output.target.buffer], { type: 'video/mp4' }); madeKey = key();
-      return made;
+      conv.onProgress = p => { if (job === j && waiting) go.textContent = `preparing ${Math.round(p * 100)}%`; };
+      j.conv = conv; await conv.execute();
+      return new Blob([output.target.buffer], { type: 'video/mp4' });
     }
     const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
     async function deliver() {
-      if (busy) return; busy = true;
+      if (busy) return; busy = true; waiting = true;
       let msg = '';
       try {
         const fresh = !(made && madeKey === key());
-        let b;
-        try { b = await render(); }
+        let b; const k0 = key();
+        try { b = await render(); if (key() !== k0) return; }
         catch (e) {
+          if (key() !== k0 || !sheet.classList.contains('open')) return;   // cambiato o chiuso nel frattempo
           if (st8.audio) { msg = 'this browser cannot keep the sound alone'; return; }
           b = master; msg = 'this browser can only keep the full vertical video';
         }
@@ -388,7 +410,7 @@
           document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
           msg = 'saved';
         }
-      } finally { busy = false; paintControls(); if (msg) hint.textContent = msg; }
+      } finally { busy = false; waiting = false; paintControls(); if (msg) hint.textContent = msg; }
     }
 
     // gesti nel pannello
