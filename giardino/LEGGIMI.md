@@ -35,3 +35,6 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   Onde: partono dalla pietra a `SPEED`, ogni anello porta il volume che il suono aveva quando e' partito (storia
   nel canale blu di `uW`, 30 passi al secondo) e si assottiglia allargandosi; al rilascio gli ultimi anelli si
   allontanano e vicino alla pietra torna calma. Ocean drum: solo un cerchio nella sabbia, dentro lo schermo.
+- 13.12.2026 (lago): l'ocean drum e' un piccolo lago con tre pietre dentro (onde che ci girano attorno, piu' calmo
+  dietro); la catena e' una linea sottile; dove le onde di due pietre si incrociano la sabbia fa un reticolo
+  (`cross_` = parte della somma che non e' di nessuna delle due).

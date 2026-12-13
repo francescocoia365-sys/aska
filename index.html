@@ -170,7 +170,7 @@ float field(vec2 p, out float moss, out float shake) {
   // moment, laid out from the stone outwards. Low notes make long waves,
   // high notes short ones, and the waves of two stones simply add up, so
   // where they meet they cross and cancel the way real waves do.
-  shake = 0.; float wake = 0., waves = 0.;
+  shake = 0.; float wake = 0., waves = 0., own = 0.;
   for (int i = 0; i < N; i++) {
     if (uD[i].z > .002) {
       float d = max(length(p - uS[i].xy) - uS[i].z, 0.);
@@ -178,10 +178,11 @@ float field(vec2 p, out float moss, out float shake) {
       if (x < 509.) {
         // each ring carries the loudness the bowl had when it left the stone, and thins out as it widens
         float row = (float(i) + .5) / 8.;
-        float a = uD[i].z * past(min(d / (2. * uScale), 509.), row) / sqrt(1. + d / (45. * uScale))
+        float a = uD[i].z * past(min(d / (2. * uScale), 509.), row) / sqrt(1. + d / (80. * uScale))
                 * (1. - smoothstep(380., 509., x));
         float w = wave(x, row);
         waves += w * a;
+        own += w * w * a * a;
         wake += a;
         shake += abs(w) * a;
       }
@@ -192,7 +193,10 @@ float field(vec2 p, out float moss, out float shake) {
   float rr = .5 + .5 * cos(TAU * uRing);
   float h = .5 + (rl * rl * (3. - 2. * rl) - .5) * uV.x * (1. - inRing) * (1. - wake * .7);
   h += (rr * rr * (3. - 2. * rr) - .5) * inRing * uV.y * (1. - wake);
-  h += waves * .8;
+  // where the waves of two stones cross, the sand piles up into a lattice of
+  // small peaks and hollows: the part of the sum that belongs to neither alone
+  float cross_ = waves * waves - own;
+  h += waves * .85 + cross_ * 1.6;
   return mix(.5, h, smoothstep(0., 4. * uScale, bestD));
 }
 
@@ -269,12 +273,42 @@ void main() {
       col = mix(col, st, smoothstep(1., -1., ds));
     }
   }
-  // the ocean drum: just a circle drawn in the sand; a slow swell moves inside it while it sounds
+  // the ocean drum is a still pool of water in the sand; while it sounds, slow waves cross it
   if (uO.z > 0.) {
-    float R = uO.z, d = length(p - uO.xy);
-    float line = 1. - smoothstep(.6, 2.2, abs(d - R) / uScale);
-    float swell = sin(d / (7. * uScale) - uOt * 2.2) * uO.w * (1. - smoothstep(R * .5, R, d));
-    col *= 1. - .16 * line + .035 * swell;
+    float R = uO.z;
+    vec2 v = p - uO.xy;
+    // not a perfect circle: a pool with a soft, slightly uneven edge
+    float ang = atan(v.y, v.x);
+    float d = length(v) / (1. + .07 * sin(ang * 2. + 1.3) + .04 * sin(ang * 3. - .6));
+    col *= 1. - .1 * (1. - smoothstep(R * .98, R * 1.25, d));                     // the sand dips towards the water
+    if (d < R + 1.5) {
+      float calm = .25 + .75 * uO.w;
+      // long swells coming across, plus rings from the middle: the height of the water
+      float w = sin(dot(v, vec2(.8, .6)) / (11. * uScale) - uOt * 2.4) * .6
+              + sin(dot(v, vec2(-.5, .86)) / (7. * uScale) - uOt * 3.1 + 1.7) * .3 * uO.w
+              + sin(length(v) / (5. * uScale) - uOt * 4.) * .35 * uO.w;
+      // three small stones stand in the water: the swell breaks on them, rings leave them, and it is calmer in their lee
+      float rocks = 1e3;
+      for (int k = 0; k < 3; k++) {
+        vec3 rk = k == 0 ? vec3(-.25, .10, .15) : (k == 1 ? vec3(.02, .36, .06) : vec3(.40, -.25, .045));
+        vec2 q = v - rk.xy * R;
+        float qa = atan(q.y, q.x);
+        float dr = length(q) / (1. + .16 * sin(qa * 2. + float(k) * 2.1) + .08 * sin(qa * 3. + float(k))) - rk.z * R;
+        rocks = min(rocks, dr);
+        float near = exp(-max(dr, 0.) / (R * .28));
+        w += sin(max(dr, 0.) / (3.6 * uScale) - uOt * 4.6 + float(k) * 1.9) * .5 * near * uO.w;
+        float lee = near * smoothstep(-.2, .9, dot(normalize(q + 1e-4), vec2(.8, .6)));
+        w *= 1. - .6 * lee;
+      }
+      w *= calm;
+      vec3 water = mix(vec3(.60, .65, .67), vec3(.48, .53, .56), smoothstep(0., R, d));
+      water += vec3(.07, .075, .075) * w * (1. - smoothstep(R * .55, R, d) * .6);   // light on the crests
+      water += vec3(.16) * smoothstep(.75, 1., w) * uO.w;                         // a glint when it is loud
+      water = mix(water, uSand * .8, smoothstep(R * .86, R * 1.0, d) * .55);      // shallow at the edge
+      water *= 1. - .22 * (1. - smoothstep(0., 7. * uScale, rocks - 1.));           // their shadow on the water
+      water = mix(water, uStone * 1.05, smoothstep(1., -1., rocks));
+      col = mix(col, water, smoothstep(1.5, -1., d - R));
+    }
   }
 
   // the rain chain and the basin it drips into
@@ -299,28 +333,15 @@ void main() {
       bc *= 1. - .1 * smoothstep(R * .72 - R * .14, R * .72, d) * step(d, R * .72);
       col = mix(col, bc, smoothstep(1.5, -.5, d - R));
     }
-    // the chain: links coming down to the basin, one seen flat, the next on edge
+    // the chain, drawn as one thin line coming down to the basin
     float s = 15. * uScale, x0 = p.x - uC.x;
-    if (abs(x0) < s && p.y < uC.y + R * .15) {
-      float yy = p.y / s, a = 0., sha = 0.;
-      for (int j = -1; j <= 1; j++) {
-        float id = floor(yy) + float(j);
-        float flat_ = mod(id, 2.);
-        vec2 q = vec2(x0, (yy - id - .5) * s);
-        vec2 r = mix(vec2(1., 6.2), vec2(3.6, 6.2), flat_) * uScale;
-        float e = length(q / r) - 1.;
-        float w = mix(.9, .28, flat_);
-        a = max(a, 1. - smoothstep(w * .6, w, abs(e + (1. - flat_) * .5)));
-        vec2 qs = q - vec2(2.2, 2.8) * uScale;
-        float es = length(qs / r) - 1.;
-        sha = max(sha, 1. - smoothstep(w * .6, w * 1.5, abs(es + (1. - flat_) * .5)));
-      }
-      col *= 1. - .13 * sha;
-      col = mix(col, uStone * 2.2, a * .7);
+    if (abs(x0) < s && p.y < uC.y - R * .1) {
+      col *= 1. - .07 * (1. - smoothstep(.4 * uScale, 2. * uScale, abs(x0 - 2.4 * uScale)));
+      col = mix(col, uStone * 2.4, (1. - smoothstep(.35 * uScale, 1.1 * uScale, abs(x0))) * .6);
       // a drop running down the chain
       if (uR.w >= 0.) {
         vec2 dp = vec2(x0, p.y - uR.w * uC.y);
-        col = mix(col, vec3(.97, .98, 1.), (1. - smoothstep(2.2 * uScale, 3.6 * uScale, length(dp * vec2(1., .6)))) * .95);
+        col = mix(col, vec3(.97, .98, 1.), (1. - smoothstep(1.6 * uScale, 2.6 * uScale, length(dp * vec2(1., .55)))) * .95);
       }
     }
   }
@@ -409,7 +430,7 @@ void main() {
       b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
     }
-    ocean.px = W / 2 + ocean.x * W / 2; ocean.py = H / 2 + ocean.y * H / 2; ocean.R = 0.15 * unit;
+    ocean.px = W / 2 + ocean.x * W / 2; ocean.py = H / 2 + ocean.y * H / 2; ocean.R = 0.27 * unit;
     chain.px = W / 2 + chain.x * W / 2 * 0.9; chain.py = H / 2 + chain.y * H / 2; chain.R = Math.max(0.085 * unit, 22);
     if (chain.panner) place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     STEPS.forEach((t, i) => Pu.set([W / 2 + t[0] * W / 2, H / 2 + t[1] * H / 2, t[2] * unit * 2 * 0.55, t[3]], i * 4));
@@ -460,7 +481,7 @@ void main() {
   // ----------------------------------------------------------- ocean drum
   // Hold the wide drum at the edge: the sea comes in slowly, stays a little
   // after you let go, and never gets loud.
-  const ocean = { x: 0.80, y: 0.30, px: 0, py: 0, R: 0, held: 0, level: 0, target: 0, since: 0, roll: 0, buf: null, src: null, g: null };
+  const ocean = { x: 0.74, y: 0.26, px: 0, py: 0, R: 0, held: 0, level: 0, target: 0, since: 0, roll: 0, buf: null, src: null, g: null };
   const OCEAN_MAX = 0.42;
   const oceanAt = (x, y) => Math.hypot(x - ocean.px, y - ocean.py) <= ocean.R;
   function loadOcean() {
@@ -740,7 +761,7 @@ void main() {
     b.slip = ((b.slip || 0) + lastDt * SPEED / (period / step * WPX)) % 1;     // the waves leave the stone at SPEED
     let pk = 0.02; for (let k = start0(c0, period, b.slip), e = k + 512 * step; k < e; k += 4) pk = Math.max(pk, Math.abs(scope[k]));
     b.since = (b.since || 0) + lastDt;
-    while (b.since >= 1 / 30) { b.since -= 1 / 30; b.hist.copyWithin(1, 0); b.hist[0] = reduced ? 0 : b.energy; }
+    while (b.since >= 1 / 30) { b.since -= 1 / 30; b.hist.copyWithin(1, 0); b.env = (b.env || 0) + ((reduced ? 0 : b.energy) - (b.env || 0)) * 0.12; b.hist[0] = b.env; }
     const start = start0(c0, period, b.slip);
     const o = i * 512 * 4;
     for (let k = 0; k < 512; k++) {
@@ -779,7 +800,7 @@ void main() {
       } else if (b.depth > 0) {
         // after the sound has gone the sand settles, slowly
         if (b.energy < 0.03) b.depth -= dt / 9;
-        if (b.depth <= 0) { b.depth = 0; b.front = 0; b.hist.fill(0); redraw = true; }
+        if (b.depth <= 0) { b.depth = 0; b.front = 0; b.hist.fill(0); b.env = 0; redraw = true; }
       }
       if (b.depth > 0) b.front += dt * SPEED * scale;
       if (b.held || b.depth > 0 || b.energy > 0.01) busy = true;
