@@ -112,12 +112,16 @@
   .latte .br a::after { content: " \2192"; }
   .latte .br { padding-bottom: max(13px, env(safe-area-inset-bottom)); }
   .latte .br a { font-size: clamp(21px, 1.9vw, 26px); line-height: 1.3; letter-spacing: -.01em; }   /* the way in, easy to see and to hit (Francesco, 13.12.2026) */
-  .latte #lbar { position: fixed; left: 36px; right: 36px; bottom: calc(54px + env(safe-area-inset-bottom)); height: 1px; background: var(--line); z-index: 2; pointer-events: none; }
+  .latte #lbar { position: fixed; left: 36px; right: 36px; bottom: calc(54px + env(safe-area-inset-bottom)); height: 1px; background: var(--line); z-index: 2; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+  .latte.guiding #lbar { opacity: 1; }                       /* the line with its tip of gold belongs to the guide: once the guide is over it goes (Francesco, 13.12.2026) */
   .latte #lbar span { position: absolute; top: -1px; left: 0; height: 3px; width: 6%; border-radius: 2px; background: var(--gold); transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
   .latte .hint { bottom: 82px; }
   .latte .hint .line { font-size: clamp(20px, 2.3vw, 28px); font-weight: 500; letter-spacing: -.02em; }
   .latte .hint .sub { margin-top: 6px; }
-  .latte .arec { bottom: 82px !important; }
+  /* share: above the line while the guide is up; when the guide is over it glides down to the line of "enter", slowly */
+  .latte .arec { bottom: 82px !important; --drop: calc(62px - max(0px, env(safe-area-inset-bottom) - 13px)); transform: translate(-50%, var(--drop)); transition: opacity .6s, transform 2.2s cubic-bezier(.45, 0, .15, 1) .35s; }
+  .latte.guiding .arec { transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .latte .arec { transition: opacity .6s; } .latte #lbar { transition: none; } }
   /* the guide: on a first visit the garden takes the visitor by the hand, one thing at a time. A hairline
      circle round the thing to touch, an open hand that shows the gesture, a few words at the foot of the page
      (Francesco, 13.12.2026: first with cards, then without a word, then with something written again);
@@ -182,6 +186,7 @@
     .latte #lbar { left: 16px; right: 16px; }
     .latte .tr { gap: 12px; }
     .latte .hint, .latte .arec { bottom: 120px !important; }
+    .latte .arec { --drop: calc(100px - max(0px, env(safe-area-inset-bottom) - 13px)); }
   }
 </style>
 </head>

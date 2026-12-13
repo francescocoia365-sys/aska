@@ -177,3 +177,7 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   suona in un punto a caso fra sinistra e destra, in binaurale (`chain.ears`: tre panner HRTF a turno, a 1,6 m
   intorno alla catena; meta' delle gocce scivola dall'altra parte in 3,6 s mentre risuona). Prove: /tmp `fork1.js`
   (differenza destra / sinistra da -18 a +21 dB, picco -5,7 dB). Non ascoltato: in cuffia rende di piu'.
+- 13.12.2026, chiesto da Francesco (nella chat del video): finita la guida la linea col tratto d'oro in basso
+  (`#lbar`) sfuma e non c'e' piu' (si vede solo con la guida aperta, `.latte.guiding #lbar`), e "share" scende
+  piano fino alla riga di "enter" (`.latte .arec`: `--drop` 62 px, 100 px sul telefono, 2,2 s). Riaprendo la guida
+  tornano su. Prove: /tmp `end1.js` (posizione di share e opacita' della linea dopo la chiusura).
