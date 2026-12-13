@@ -8,7 +8,7 @@ const CATS=['film','commissioned','projects'];
 const JP={film:'映画',commissioned:'委嘱作品',projects:'プロジェクト',contact:'連絡先',about:'略歴',index:'目次',credits:'作品',close:'閉じる',garden:'庭',
  'directed by':'監督','created by':'企画','written by':'脚本',starring:'出演',released:'公開',country:'製作国','original score':'音楽',music:'音楽',
  trailer:'予告編',watch:'映像',soundtrack:'サウンドトラック',listen:'試聴',info:'詳細',works:'作品',scroll:'スクロール',
- studio:'スタジオ',management:'マネジメント',elsewhere:'リンク'};
+ studio:'スタジオ',management:'マネジメント',elsewhere:'リンク',year:'年',for:'クライアント',production:'制作',award:'受賞','presented by':'提供',length:'上映時間'};
 let jp=false;try{jp=localStorage.getItem('aska-lang')==='jp'}catch(e){}
 const subs=[];
 const t=k=>jp&&JP[k]?JP[k]:k;
@@ -25,28 +25,37 @@ const css=`
 #ix .top,#ix .bot{display:flex;justify-content:space-between;align-items:center;padding:26px 36px;flex:none}
 #ix .top b{font-size:15px;font-weight:500}
 #ix .pill{border:1px solid currentColor;border-radius:20px;padding:3px 12px}
-#ix .cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.15fr) minmax(0,1fr) clamp(140px,14vw,200px);gap:0 34px;padding:8px 36px 0;align-content:center}
+#ix .cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) clamp(140px,14vw,200px);gap:0 48px;padding:8px 36px 0;align-items:center}
+#ix .menu{display:flex;flex-direction:column;align-items:flex-start}
+#ix .menu>*{font-size:clamp(28px,6.4vh,58px);line-height:1.22;letter-spacing:-.03em;opacity:.5;transition:opacity .2s;white-space:nowrap;text-align:left}
+#ix .menu>*:hover,#ix .menu>.on{opacity:1;text-decoration:none}
+#ix .menu sup{font-size:12px;letter-spacing:.01em;color:#85779a;margin-left:10px;vertical-align:top;position:relative;top:.9em}
+#ix .menu>.on::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#b89b4a;margin-left:14px;vertical-align:middle}
+#ix .sub{min-width:0;align-self:center}
+#ix .col{display:none}#ix .col.on{display:block}
 #ix h3{font-weight:500;font-size:12px;letter-spacing:.01em;color:#85779a;display:flex;gap:14px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(109,93,124,.25)}
+#ix h3 button{display:none}
 #ix ol{list-style:none;columns:1;column-gap:34px}
 #ix .c-film ol{columns:2}
 #ix li{break-inside:avoid}
 #ix li a{display:block;font-size:var(--fs);line-height:1.7;letter-spacing:-.01em;white-space:nowrap;opacity:.6;transition:opacity .2s}
 #ix li a>span:last-child{display:block;overflow:hidden;text-overflow:ellipsis}
-#ix li .n,#ix li .th{display:none}
+#ix li .th{display:none}
 #ix ol a:hover,#ix a.cur{opacity:1}
 #ix a.cur>span:last-child::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#b89b4a;margin-left:12px;vertical-align:middle}
+#ix .side{visibility:hidden}#ix.has .side{visibility:visible}
 #ix .side .k{display:block;text-align:right;font-family:M,serif;font-weight:400;font-size:clamp(56px,7vw,100px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(109,93,124,.55);margin-bottom:24px}
 #ixp{width:100%;aspect-ratio:2/3;border-radius:3px;background:#e6dfea center/cover;box-shadow:0 14px 36px rgba(80,60,100,.14);transition:opacity .2s}
 #ixc{font-size:12px;line-height:1.5;margin-top:12px;min-height:3em}#ixc span{color:#85779a}
 #ix .bot{gap:22px;justify-content:flex-start;font-size:12px}#ix .bot .sp{flex:1}
-#ix .tabs{display:none}
 @media (max-width:760px){
  #ix .top,#ix .bot{padding:18px 16px}
- #ix .tabs{display:flex;gap:18px;padding:0 16px 12px;flex:none;font-size:12px}
- #ix .tabs button{opacity:.55;padding:8px 0}#ix .tabs button.on{opacity:1;border-bottom:1px solid}
  #ix .cols{display:block;padding:0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
- #ix .col{display:none}#ix .col.on{display:block}
- #ix h3,#ix .side{display:none}
+ #ix .menu{padding-top:6vh}#ix .menu>*{font-size:11vw;line-height:1.35;opacity:1}
+ #ix.has .menu{display:none}#ix .sub{display:none}#ix.has .sub{display:block}
+ #ix .side{display:none}
+ #ix h3{align-items:center;position:sticky;top:0;background:rgba(243,238,243,.94);padding:10px 0;z-index:1}
+ #ix h3 button{display:block;color:#6d5d7c;margin-right:auto;font-size:12px}
  #ix .c-film ol{columns:1}
  #ix li a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;font-size:21px;line-height:1.15;white-space:normal;padding:7px 0;border-bottom:1px solid rgba(109,93,124,.16);opacity:1}
  #ix li .th{display:block;width:44px;height:66px;border-radius:2px;background:#e6dfea center/cover}
@@ -54,17 +63,20 @@ const css=`
 }
 @media (min-width:761px){#ix li small{display:none}}
 @media (prefers-reduced-motion:reduce){#ix,#ixp{transition:none}}`;
-let el=null,pv=null,tab='film',curSlug='';
+let el=null,pv=null,tab='',curSlug='';
+const pick=c=>{tab=c;if(!el)return;el.classList.toggle('has',!!c);el.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x.dataset.c===c));el.querySelectorAll('.menu [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===c));
+ if(c){const cl=el.querySelector('.col.on');show(cl.querySelector('a.cur')||cl.querySelector('a[data-im]:not([data-im=""])'));fit()}};
+const fit=()=>requestAnimationFrame(()=>{if(innerWidth<=760)return;el.querySelectorAll('.col.on li a').forEach(x=>{const sp=x.lastElementChild;let k=1;x.style.fontSize='';while(sp.scrollWidth>sp.clientWidth+1&&k>.62){k-=.04;x.style.fontSize=`calc(var(--fs)*${k})`}})});
 function build(){
- const col=c=>{const ws=WORKS.filter(w=>w.cat===c);return `<div class="col c-${c}${c===tab?' on':''}" data-c="${c}"><h3><span>${esc(t(c))}</span><span>${String(ws.length).padStart(2,'0')}</span></h3><ol>${ws.map((w,i)=>
-  `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(sub(w))}"${w.slug===curSlug?' class="cur"':''}><span class="n">${String(i+1).padStart(2,'0')}</span><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${(jp&&w.jp)||sub(w)?`<small>${esc(jp&&w.jp?w.jp:sub(w))}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
+ const inCat=c=>WORKS.filter(w=>w.cat===c&&w.slug!=='crystal-bowls');// crystal bowls ha la sua voce nel menu
+ const col=c=>{const ws=inCat(c);return `<div class="col c-${c}" data-c="${c}"><h3><button data-tab="">← ${esc(t('index'))}</button><span>${esc(t(c))}</span><span>${ws.length} ${esc(t('works'))}</span></h3><ol>${ws.map(w=>
+  `<li><a href="${url(w)}" data-s="${w.slug}" data-im="${img(w)}" data-c="${esc(w.title)}|${esc(sub(w))}"${w.slug===curSlug?' class="cur"':''}><span class="th"${w.img<0?'':` style="background-image:url(${img(w,1)})"`}></span><span>${pretty(w.title)}${(jp&&w.jp)||sub(w)?`<small>${esc(jp&&w.jp?w.jp:sub(w))}</small>`:''}</span></a></li>`).join('')}</ol></div>`};
  el.innerHTML=`<div class="top"><b>aska matsumiya</b><button class="pill micro" data-a="close">${esc(t('close'))}</button></div>
- <div class="tabs">${CATS.map(c=>`<button data-tab="${c}"${c===tab?' class="on"':''}>${esc(t(c))}</button>`).join('')}</div>
- <div class="cols">${CATS.map(col).join('')}<div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
- <div class="bot micro"><a href="${BASE}index.html#bowls">crystal bowls</a><a href="${BASE}index.html#wavy">wavy</a><a href="${BASE}index.html#about">about</a><a href="${BASE}index.html#contact">${esc(t('contact'))}</a><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
- // i titoli piu' lunghi della colonna si stringono invece di essere tagliati
- pv=el.querySelector('#ixp');show(el.querySelector('a.cur')||el.querySelector('a[data-im]:not([data-im=""])'));
- requestAnimationFrame(()=>{if(innerWidth<=760)return;el.querySelectorAll('li a').forEach(x=>{const sp=x.lastElementChild;let k=1;while(sp.scrollWidth>sp.clientWidth+1&&k>.62){k-=.04;x.style.fontSize=`calc(var(--fs)*${k})`}})});
+ <div class="cols"><nav class="menu">${CATS.map(c=>`<button data-tab="${c}">${esc(t(c))}<sup>${inCat(c).length}</sup></button>`).join('')}
+ <a href="${BASE}index.html#bowls" data-a="go">crystal bowls</a><a href="${BASE}index.html#wavy" data-a="go">wavy</a><a href="${BASE}index.html#about" data-a="go">${esc(t('about'))}</a><a href="${BASE}index.html#contact" data-a="go">${esc(t('contact'))}</a></nav>
+ <div class="sub">${CATS.map(col).join('')}</div><div class="side"><span class="k" aria-hidden="true">目次</span><div id="ixp"></div><p id="ixc"></p></div></div>
+ <div class="bot micro"><a href="${BASE}../giardino/index.html">${esc(t('garden'))}</a><span class="sp"></span><button class="pill" data-a="lang">en / 日本語</button></div>`;
+ pv=el.querySelector('#ixp');pick(tab);
 }
 const show=a=>{if(!a||!pv)return;const c=(a.dataset.c||'').split('|');pv.style.backgroundImage=a.dataset.im?`url(${a.dataset.im})`:'none';el.querySelector('#ixc').innerHTML=esc(c[0])+'<br><span>'+esc(c[1]||'')+'</span>'};
 function open(slug){
@@ -73,18 +85,18 @@ function open(slug){
   document.querySelector('.panel').appendChild(el);
   el.addEventListener('click',e=>{const a=e.target.closest('[data-a],[data-tab],a[data-s]');if(!a)return;
    if(a.dataset.a==='close')close();else if(a.dataset.a==='lang')setLang(!jp);
-   else if(a.dataset.tab){tab=a.dataset.tab;el.querySelectorAll('.col').forEach(c=>c.classList.toggle('on',c.dataset.c===tab));el.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));el.querySelector('.cols').scrollTop=0}
+   else if(a.dataset.a==='go')close();else if(a.dataset.tab!==undefined){pick(a.dataset.tab);el.querySelector('.cols').scrollTop=0}
    else if(a.dataset.s){close()}});
   // la locandina a destra mostra il lavoro sotto il mouse
-  el.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')show(e.target.closest('a[data-s]'))});
+  el.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const m=e.target.closest('.menu [data-tab]');if(m&&m.dataset.tab!==tab)pick(m.dataset.tab);show(e.target.closest('a[data-s]'))});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){e.stopImmediatePropagation();close()}},true);
  }
- curSlug=slug||'';const w=WORKS.find(x=>x.slug===curSlug);if(w)tab=w.cat;
+ curSlug=slug||'';const w=WORKS.find(x=>x.slug===curSlug);tab=w?w.cat:'';
  build();el.classList.add('open');
 }
 const close=()=>{if(el)el.classList.remove('open')};
 const isOpen=()=>!!el&&el.classList.contains('open');
 document.documentElement.lang=jp?'ja':'en';
-const sub=w=>w.cat==='film'?[w.type,w.year].filter(Boolean).join(' · '):'';
+const sub=w=>[w.type,w.year].filter(Boolean).join(' · ');
 return {sub,esc,pretty,t,onLang,setLang,isJp:()=>jp,url,img,open,close,isOpen,CATS};
 })();

@@ -130,9 +130,10 @@ function render(i){
  }
  if(!film&&m.director&&m.director.length)rows.push(['directed by',list(m.director)]);
  (m.facts||[]).forEach(r=>rows.push([r[0],esc(r[1])]));
+ if(!film&&m.year)rows.push(['year',esc(m.year)]);
  rows.push([m.role,'aska matsumiya']);
  const v=m.videos.length,s=m.spotify;
- const ext=[film?`<a href="https://www.imdb.com/title/${m.imdb}/" target="_blank" rel="noopener">imdb ↗</a>`:'',m.link?`<a href="${esc(m.link[1])}" target="_blank" rel="noopener">${esc(m.link[0])} ↗</a>`:''].filter(Boolean).join('');
+ const ext=[m.imdb?`<a href="https://www.imdb.com/title/${m.imdb}/" target="_blank" rel="noopener">imdb ↗</a>`:'',m.link?`<a href="${esc(m.link[1])}" target="_blank" rel="noopener">${esc(m.link[0])} ↗</a>`:''].filter(Boolean).join('');
  const facts=cl=>`<dl class="micro${cl}">${rows.map(r=>{const x=r[0]==='country'||r[0]==='written by'?' data-x':'';return `<dt${x}>${esc(t(r[0]))}</dt><dd${x}>${r[1]}</dd>`}).join('')}</dl>${ext?`<div class="ext micro mute${cl}">${ext}</div>`:''}`;
  const media=`<div class="me">
   ${v?`<div id="vw">${video(m)}</div>`:''}

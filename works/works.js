@@ -1272,33 +1272,30 @@ const WORKS=[
 },
 {
 "cat": "commissioned",
-"slug": "roku-plant-waves",
-"title": "roku · plant waves",
-"jp": "",
-"meta": "",
-"img": 43,
-"role": "music",
-"plot": "",
-"videos": [],
-"thumbs": []
-},
-{
-"cat": "commissioned",
 "slug": "soulmates-monster-children",
-"title": "soulmates × monster children",
+"title": "solemates × monster children",
 "jp": "",
 "meta": "",
-"director": ["Ben Briand"],
+"director": [
+"Ben Briand"
+],
 "img": 14,
 "role": "music",
-"plot": "",
+"plot": "A two-minute short film by Ben Briand for Vans and Monster Children: the love story of Dylan and Jules, told from the perspective of their feet.",
 "videos": [
 "yt:iRO2VAhWw00"
 ],
 "thumbs": [
 "soulmates-monster-children"
 ],
-"locked": false
+"locked": false,
+"year": "2024",
+"facts": [
+[
+"for",
+"vans × monster children"
+]
+]
 },
 {
 "cat": "commissioned",
@@ -1306,17 +1303,30 @@ const WORKS=[
 "title": "zeiss",
 "jp": "",
 "meta": "",
-"director": ["Miles Jay"],
+"director": [
+"Miles Jay"
+],
 "img": 15,
 "role": "music",
-"plot": "",
+"plot": "“Mona”, a film by Miles Jay for Zeiss: a whole lifetime seen through one woman’s eyes, shot in Iceland on a hand-cranked camera.",
 "videos": [
 "vm:943341232"
 ],
 "thumbs": [
 "zeiss"
 ],
-"locked": false
+"locked": false,
+"year": "2024",
+"facts": [
+[
+"film",
+"mona"
+],
+[
+"production",
+"anorak film"
+]
+]
 },
 {
 "cat": "commissioned",
@@ -1326,14 +1336,15 @@ const WORKS=[
 "meta": "",
 "img": 16,
 "role": "music",
-"plot": "",
+"plot": "Music for Chloé, spring summer 2023.",
 "videos": [
 "vm:790520332"
 ],
 "thumbs": [
 "chloe-ss23"
 ],
-"locked": false
+"locked": false,
+"year": "2023"
 },
 {
 "cat": "commissioned",
@@ -1343,14 +1354,28 @@ const WORKS=[
 "meta": "",
 "img": 17,
 "role": "music",
-"plot": "",
+"plot": "“Electric Wave”, a film by Daniel Askill for Audi. The score won gold for best original music at Ciclope Festival 2020.",
 "videos": [
 "vm:398037049"
 ],
 "thumbs": [
 "audi"
 ],
-"locked": true
+"locked": true,
+"year": "2020",
+"director": [
+"Daniel Askill"
+],
+"facts": [
+[
+"film",
+"electric wave"
+],
+[
+"award",
+"gold, original music · ciclope 2020"
+]
+]
 },
 {
 "cat": "commissioned",
@@ -1367,7 +1392,9 @@ const WORKS=[
 "thumbs": [
 "porsche"
 ],
-"locked": true
+"locked": true,
+"year": "2019",
+"yearNote": "anno stimato, da confermare con Aska"
 },
 {
 "cat": "commissioned",
@@ -1384,7 +1411,9 @@ const WORKS=[
 "thumbs": [
 "chanel-napoli"
 ],
-"locked": true
+"locked": true,
+"year": "2017",
+"yearNote": "anno stimato, da confermare con Aska"
 },
 {
 "cat": "commissioned",
@@ -1407,7 +1436,9 @@ const WORKS=[
 "",
 ""
 ],
-"locked": true
+"locked": true,
+"year": "2017",
+"yearNote": "anno stimato, da confermare con Aska"
 },
 {
 "cat": "commissioned",
@@ -1428,7 +1459,9 @@ const WORKS=[
 "fade-to-blue",
 "fade-to-blue"
 ],
-"locked": true
+"locked": true,
+"year": "2017",
+"yearNote": "anno stimato, da confermare con Aska"
 },
 {
 "cat": "commissioned",
@@ -1438,14 +1471,15 @@ const WORKS=[
 "meta": "",
 "img": 22,
 "role": "music",
-"plot": "",
+"plot": "Music for Max Mara, spring summer 2017.",
 "videos": [
 "vm:253898301"
 ],
 "thumbs": [
 "max-mara-ss17"
 ],
-"locked": true
+"locked": true,
+"year": "2017"
 },
 {
 "cat": "commissioned",
@@ -1455,14 +1489,15 @@ const WORKS=[
 "meta": "",
 "img": 23,
 "role": "music",
-"plot": "",
+"plot": "Music for Max Mara, fall winter 2017.",
 "videos": [
 "vm:253897235"
 ],
 "thumbs": [
 "max-mara-fw17"
 ],
-"locked": true
+"locked": true,
+"year": "2017"
 },
 {
 "cat": "projects",
@@ -1473,7 +1508,24 @@ const WORKS=[
 "img": 24,
 "role": "music",
 "plot": "Crystal Bowls is a virtual instrument by Aska, made with Spitfire Audio. She recorded her seven quartz crystal singing bowls in a London chapel, so that composers and producers can play them from a keyboard.",
-"facts": [["what", "virtual instrument, a plugin"], ["the bowls", "seven, in quartz crystal"], ["recorded at", "round chapel, london"], ["made with", "spitfire audio"]],
+"facts": [
+[
+"what",
+"virtual instrument, a plugin"
+],
+[
+"the bowls",
+"seven, in quartz crystal"
+],
+[
+"recorded at",
+"round chapel, london"
+],
+[
+"made with",
+"spitfire audio"
+]
+],
 "quote": "The essence and magic of crystal bowls lies in their unique vibrations — intrinsically linked to nature, their frequencies resonate at a cellular level, producing intense physical reactions.",
 "videos": [
 "yt:T82swgKynfQ"
@@ -1485,7 +1537,9 @@ const WORKS=[
 "spitfire audio",
 "https://www.spitfireaudio.com/aska-matsumiya-crystal-bowls"
 ],
-"locked": false
+"locked": false,
+"type": "virtual instrument",
+"year": "2024"
 },
 {
 "cat": "projects",
@@ -1504,7 +1558,9 @@ const WORKS=[
 "",
 ""
 ],
-"locked": true
+"locked": true,
+"type": "choir",
+"year": "2009"
 },
 {
 "cat": "projects",
@@ -1516,7 +1572,9 @@ const WORKS=[
 "role": "music",
 "plot": "A band that was more of an art project than anything, The Sads were a musical group founded by Aska Matsumiya, Aaron Rose, David Scott Stone, and Dan Monick in 2007. Though they were only active for two years, The Sads left their mark on the art community not only in Los Angeles, but worldwide.",
 "videos": [],
-"thumbs": []
+"thumbs": [],
+"type": "band",
+"year": "2007–2009"
 },
 {
 "cat": "projects",
@@ -1532,7 +1590,9 @@ const WORKS=[
 "link": [
 "read the article",
 "https://thestandard.tumblr.com/post/9000104909/the-rainbow-project"
-]
+],
+"year": "2009",
+"yearNote": "il testo di Aska dice 2009, ma terremoto e articolo sono del 2011: da chiedere"
 },
 {
 "cat": "projects",
@@ -1544,7 +1604,8 @@ const WORKS=[
 "role": "music",
 "plot": "‘Music as a furniture’ was an ambient music project inspired by Matsumiya’s constant travels playing music – and her ongoing attempts to find small pieces of home everywhere she went. With Music as a furniture , she created music meant to set the atmosphere for the rooms she visits. In a way, the music serves as the furniture, the final element to complete or elevate an otherwise barren room. Music as a furniture was made for hotel rooms and other spaces that seem pre-fabricated, or lacking in dimension, as a means to provide that extra dimension, the sonic equivalent of a warm bed or a comfortable couch.",
 "videos": [],
-"thumbs": []
+"thumbs": [],
+"type": "ambient music"
 },
 {
 "cat": "projects",
@@ -1561,7 +1622,9 @@ const WORKS=[
 "thumbs": [
 "claire-tabouret"
 ],
-"locked": false
+"locked": false,
+"type": "exhibition",
+"year": "2021"
 },
 {
 "cat": "projects",
@@ -1571,14 +1634,35 @@ const WORKS=[
 "meta": "",
 "img": 44,
 "role": "music",
-"plot": "",
+"plot": "A short film about a Mexican girl born into a family of famous Acapulco cliff divers, and the inner strength she gains when she decides to pursue her passion.",
 "videos": [
 "vm:281356668"
 ],
 "thumbs": [
-""
+"clavadista"
 ],
-"locked": true
+"locked": true,
+"type": "short film",
+"year": "2018",
+"director": [
+"Meredith Danluck"
+],
+"imdb": "tt8710766",
+"facts": [
+[
+"presented by",
+"refinery29 · shatterbox"
+],
+[
+"length",
+"27 min"
+]
+],
+"spotify": {
+"kind": "album",
+"id": "1DQw6nJheNaZm7nX73jxvU",
+"title": "Clavadista (Original Soundtrack)"
+}
 },
 {
 "cat": "projects",
@@ -1588,13 +1672,24 @@ const WORKS=[
 "meta": "",
 "img": 31,
 "role": "music",
-"plot": "",
+"plot": "Miu Miu Women’s Tales #12: a short film by Crystal Moselle starring the Skate Kitchen crew, the seed of her feature Skate Kitchen.",
 "videos": [
 "vm:336936980"
 ],
 "thumbs": [
 "that-one-day"
 ],
-"locked": true
+"locked": true,
+"type": "short film",
+"year": "2016",
+"director": [
+"Crystal Moselle"
+],
+"facts": [
+[
+"for",
+"miu miu women’s tales #12"
+]
+]
 }
 ];

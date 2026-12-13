@@ -16,13 +16,11 @@ ITEMS=[
  (21,'fade-to-blue',.5,.5,None,'fade to blue','','original music',None),
  (22,'max-mara-ss17',.9,.5,'maxmara',None,'spring summer 2017','original music',None),
  (23,'max-mara-fw17',.47,.5,'maxmara',None,'fall winter 2017','original music',None),
- (43,None,0,0,None,'roku','plant waves','original music',None),
  (25,'ladies-choir',.42,.5,None,'los angeles\nladies choir','','since 2009',None),
  (26,'the-sads',.5,.5,None,'the sads','','2007 – 2009',None),
  (27,'rainbow-project',.5,.5,None,'rainbow\nproject','','2009',(.3,0,.51,.47)),
  (28,'music-as-furniture',.5,.5,None,'music as\nfurniture','','ambient',(.115,.1,.6,.87)),
  (29,'claire-tabouret',.33,.5,None,'claire\ntabouret','light past blue','with alex somers',None),
- (44,None,0,0,None,'clavadista','','',None),
  (31,'that-one-day',.8,.5,None,'that one day','','',(0,.13,1,.87)),
 ]
 LOGO={'zeiss':(.26,.2),'chloe':(.46,.14),'audi':(.42,.14),'porsche':(.6,.1),'chanel':(.56,.1),'hermes':(.4,.24),'maxmara':(.6,.1)}
