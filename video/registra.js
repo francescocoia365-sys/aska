@@ -33,7 +33,7 @@
   .arec-sheet .fm{display:flex;align-items:flex-end;gap:28px}
   .arec-sheet .fm figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;opacity:.42;transition:opacity .3s}
   .arec-sheet .fm figure.on{opacity:1}
-  .arec-sheet .fm canvas{display:block;box-shadow:0 18px 50px rgba(42,40,38,.16);touch-action:none}
+  .arec-sheet .fm canvas{position:static;inset:auto;display:block;box-shadow:0 18px 50px rgba(42,40,38,.16);touch-action:none}
   .arec-sheet .fm figure.on canvas.drag{cursor:ns-resize}
   .arec-sheet .fm figcaption{color:var(--mute,#87837c)} .arec-sheet .fm figure.on figcaption{color:var(--ink,#2a2826)}
   .arec-sheet .tl{position:relative;width:min(560px,84vw);height:26px;touch-action:none;cursor:pointer}
@@ -212,7 +212,7 @@
       const A = st8.a / dur * 100, B = st8.b / dur * 100, us = tl.querySelectorAll('u');
       us[0].style.left = A + '%'; us[1].style.left = B + '%';
       Object.assign(tl.querySelector('b').style, { left: A + '%', width: (B - A) + '%' });
-      const t = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+      const t = x => { x = Math.round(x); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; };
       sheet.querySelector('.t').textContent = `${t(st8.a)} – ${t(st8.b)} · ${Math.round(st8.b - st8.a)} s`;
       sheet.querySelector('[data-a=name]').classList.toggle('on', st8.name);     // acceso = inchiostro, spento = grigio
       sheet.querySelector('[data-a=sound]').classList.toggle('on', !vid.muted);
