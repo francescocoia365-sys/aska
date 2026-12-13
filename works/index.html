@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>aska matsumiya</title>
-<meta name="claude:search" content="Preview of a composer's portfolio site. Works are laid out on a horizontal strip, like a scroll, that you move sideways with the wheel, drag or arrow keys; clicking a work opens its sheet. Warm light grey paper, thin type, placeholder images.">
+<meta name="claude:search" content="Preview of a composer's portfolio site. Works are laid out on a horizontal strip, like a scroll, that you move sideways with the wheel, drag or arrow keys; clicking a work opens its sheet. Warm light grey paper, thin type, film stills.">
 <style>
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Light.ttf);font-weight:300}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Regular.ttf);font-weight:400}
@@ -62,7 +62,7 @@ nav .lang{margin-left:18px}
 <div id="strip"><div id="row"></div></div>
 <div id="bar"><i></i></div>
 <footer><span id="now">now: beyond goodbye, streaming on netflix</span><span id="hint">scroll →</span></footer>
-<section id="sheet"><div class="img"><span>film still / video</span></div><div class="txt">
+<section id="sheet"><div class="img"><span></span></div><div class="txt">
 <button class="close" id="close">close ×</button>
 <h1 id="sT"></h1><div class="jp" id="sJ"></div><div class="cr" id="sC"></div>
 <div class="links">listen · watch</div>
@@ -104,17 +104,19 @@ const W=[
  ['projects','that one day','','watch'],
 ];
 const SEC={film:['film','映画'],commissioned:['commissioned','委嘱'],projects:['projects','プロジェクト']};
-// tinte calde e tranquille, una per lavoro (segnaposto delle immagini)
+// copertine prese dal sito attuale (works/img/<n>.jpg); rapporto larghezza / altezza
+const AR={"0": 1.007, "1": 1.639, "2": 1.609, "3": 2.17, "4": 2.367, "5": 1.779, "6": 2.861, "8": 1.778, "9": 1.932, "10": 1.889, "11": 1.843, "12": 1.778, "14": 1.778, "15": 1.975, "16": 1.778, "17": 1.777, "18": 2.113, "19": 1.778, "20": 1.777, "21": 1.778, "22": 1.778, "23": 1.778, "24": 2.26, "25": 1.0, "26": 1.468, "27": 1.499, "28": 1.0, "29": 1.778, "31": 2.23};
 const tones=[[196,182,166],[168,162,151],[92,96,90],[201,190,174],[140,128,116],[181,174,160],[110,104,98],[208,200,188]];
-const shapes=[[250,340],[420,280],[220,220],[300,380],[360,240],[240,320],[380,300],[260,260]];
+const heights=[300,250,340,270,230,320,260];
+const bg=i=>AR[i]?`url(img/${i}.jpg) center/cover`:`linear-gradient(${120+i*17}deg,rgb(${tones[(i*3)%8]}),rgb(${tones[(i*3+2)%8]}))`;
 const row=document.getElementById('row');let last='';
 W.forEach((w,i)=>{
  if(w[0]!==last){last=w[0];const s=document.createElement('div');s.className='sec';s.id='s-'+w[0];
   s.innerHTML=`<b>${SEC[w[0]][0]}</b><span class="jp">${SEC[w[0]][1]}</span>`;row.appendChild(s);}
- const [a,b]=shapes[(i*5)%shapes.length],c=tones[(i*3)%tones.length],d=tones[(i*3+2)%tones.length];
+ const b=heights[i%heights.length],a=Math.round(Math.min(560,b*(AR[i]||0.75)));
  const el=document.createElement('a');el.className='w';el.href='#'+i;el.dataset.i=i;
  el.style.setProperty('--dy',((i*37)%5-2)*14+'px');
- el.innerHTML=`<div class="ph" style="width:${a}px;height:${b}px;background:linear-gradient(${120+i*17}deg,rgb(${c}),rgb(${d}))"></div>
+ el.innerHTML=`<div class="ph" style="width:${a}px;height:${b}px;background:${bg(i)};background-color:#d6d2ca"></div>
  <div class="t">${w[1]}${w[2]?' <span class="m" style="margin-left:6px">'+w[2]+'</span>':''}</div><div class="m">${w[3]||'&nbsp;'}</div>`;
  row.appendChild(el);
 });
@@ -149,8 +151,7 @@ row.addEventListener('pointermove',e=>{const p=e.target.closest('.ph');if(!p)ret
 const sheet=document.getElementById('sheet');let idx=0;
 function openS(i){idx=(i+W.length)%W.length;const w=W[idx];
  sT.textContent=w[1];sJ.textContent=w[2];sC.innerHTML=(w[3]||'')+'<br>'+(w[0]==='film'?'original score':'music')+' by aska matsumiya';
- const c=tones[(idx*3)%tones.length],d=tones[(idx*3+2)%tones.length];
- sheet.querySelector('.img').style.background=`linear-gradient(${120+idx*17}deg,rgb(${c}),rgb(${d}))`;
+ sheet.querySelector('.img').style.background=bg(idx);
  prev.textContent='← '+W[(idx-1+W.length)%W.length][1];next.textContent=W[(idx+1)%W.length][1]+' →';
  sheet.classList.add('open');history.replaceState(null,'','#'+idx);}
 function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ');}
