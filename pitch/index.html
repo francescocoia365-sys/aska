@@ -171,7 +171,7 @@
       <dt>water</dt><dd>A rain chain over a stone basin, and a small pond with a few pebbles in it.</dd>
       <dt>sound</dt><dd>Speakers buried under the sand and in the edge, so the music rises from the ground.</dd>
       <dt>sensing</dt><dd>Cameras overhead see where each stone is and when a hand touches it. Nothing visible in the garden.</dd>
-      <dt>light</dt><dd>The rings drawn on the sand from above, thin and flat. Colour gathers as more stones play.</dd>
+      <dt>light</dt><dd>The cymatics of each sound drawn on the sand from above, thin and flat. Colour gathers as more stones play.</dd>
       <dt>people</dt><dd>About thirty inside at once, many more watching from the edge. One host keeps the sand raked.</dd>
       <p class="note">a first sketch, to be sized with the festival.</p>
     </dl>
@@ -212,7 +212,7 @@
       s: 'Pale sand, eight stones, no stage. The music is made by whoever is standing in it.',
       do: 'touch a stone', at: () => spot(A || (A = stone(on => on.find(b => b.i === 1)))), done: () => playing().length > 0 },
     { t: 'every stone is an instrument',
-      s: "Each one plays Aska's crystal bowls, the seven quartz bowls she recorded with Spitfire Audio, tuned to 432 Hz. Its loop is slow, sparse, and never the same twice.",
+      s: "Each one plays Aska's crystal bowls, the seven quartz bowls she recorded with Spitfire Audio, tuned to 432 Hz. Its loop is slow, sparse, and never the same twice. Here you are seeing the cymatics of the sound frequencies.",
       do: 'touch another', at: () => spot(B || (B = stone(on => on.find(b => !b.held && b.i === 3) || on.find(b => !b.held)))), done: () => playing().length > 1 },
     { t: 'move a stone, move the music',
       s: 'Carry a stone toward the top of the garden and its voice rises; bring it down and it sinks. Its pattern changes on the way.',
