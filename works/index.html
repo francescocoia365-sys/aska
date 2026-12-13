@@ -70,7 +70,7 @@ nav .pill{opacity:1}
 .bio p:last-child{margin-bottom:0}.bio.flow p{break-inside:auto}
 .bio p{margin-bottom:1em;break-inside:avoid}.bio a{border-bottom:1px solid var(--gold)}.bio a:hover{color:var(--gold)}
 .end{flex:none;padding-left:20px;padding-right:8vw}
-.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(3,max-content);gap:32px;line-height:1.7}
+.end .micro{margin-top:28px;display:grid;grid-template-columns:repeat(4,max-content);gap:32px;line-height:1.7}
 .end .micro b{font-weight:500;color:var(--mute);display:block}
 .end a:hover,nav button:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 footer{position:absolute;left:36px;right:36px;bottom:16px;height:22px;z-index:5}
@@ -146,8 +146,9 @@ function draw(){
   <figure><div class="pho"><img src="aska.jpg" alt="aska matsumiya" loading="lazy" decoding="async" width="1200" height="1200"></div><figcaption class="micro">aska matsumiya &nbsp;<span class="m">photo by cara stricker</span></figcaption></figure></div>
  <div class="bio" id="bio">${BIO.map(p=>'<p>'+p+'</p>').join('')}</div></div>`;
  html+=`<div class="end" id="s-contact"><span class="k" aria-hidden="true" style="display:block">連絡先</span><h2>contact</h2><div class="micro">
+ <span><b>${esc(t('studio'))}</b>aska matsumiya<br><a href="mailto:askamatsumiya@gmail.com">askamatsumiya@gmail.com</a></span>
  <span><b>${esc(t('film'))}</b>wme entertainment<br>bradley rainey<br><a href="mailto:Brainey@wmeagency.com">brainey@wmeagency.com</a><br>+1 310 285 9000</span>
- <span><b>${esc(t('management'))}</b>atc management<br>toby donnelly<br><a href="mailto:Toby@ATCManagement.com">toby@atcmanagement.com</a></span>
+ <span><b>${esc(t('management'))}</b>t. donnelly</span>
  <span><b>${esc(t('elsewhere'))}</b><a href="https://www.instagram.com/askamatsumiya/" target="_blank" rel="noopener">instagram ↗</a><br><a href="https://open.spotify.com/artist/4Xe7FFX2aXXi3Q5lnfzhUU" target="_blank" rel="noopener">spotify ↗</a><br><a href="https://www.imdb.com/name/nm3780848/" target="_blank" rel="noopener">imdb ↗</a></span></div></div>`;
  row.innerHTML=html;
  document.querySelectorAll('[data-go]').forEach(b=>b.textContent=b.dataset.go==='bowls'?'crystal bowls':t(b.dataset.go));
