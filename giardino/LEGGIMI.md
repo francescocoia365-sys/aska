@@ -149,3 +149,24 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
   in `GUIDE`, `t2` / `s2` se non c'e' ancora niente da condividere). Il passo dello spostamento dice, con le parole
   di Francesco, "move the stones / to rearrange the sounds." Restano mano, cerchio, pallini, freccia e croce.
   Tuning fork: volume a 0,7 (`FORK_VOL`, circa 3 dB in meno) e gocce piu' rade (una ogni 1,9-4,6 s, prima 1,4-3,3).
+- 13.12.2026, sera. Guida: restano titolo e riga sotto (Francesco ha provato "solo la scritta principale", poi
+  "mantieni il sub text"); il secondo passo dice che la sabbia mostra la cimatica delle frequenze del suono
+  ("the sand shows the cymatics of the sound frequencies."); ultimo passo "share your garden".
+  Suono, chiesto da Francesco: (1) le note si evolvono da sole anche a pietre ferme: dopo `WANDER_AFTER` 25 s una
+  pietra accesa cambia piu' spesso e ogni tanto una sua nota sale o scende di un gradino della pentatonica, al
+  massimo due (`wander`, `drift`, campo `d` di ogni nota del loop); la pietra grande bassa tiene la sua nota.
+  (2) Dopo `HARM_AFTER` 70 s di musica il giardino comincia, pianissimo, a seguire il giro di otto accordi che
+  Francesco usa in residuo e sul suo sito ("Inverno a Giava": Fmaj7 G6 Em7 Am9 Dm9 G7sus4 Cmaj7/E A7sus4, `CHORDS`,
+  un accordo ogni `CHORD_SEC` 22 s): ogni nota che parte puo' posarsi sulla nota dell'accordo piu' vicina (`lean`),
+  con probabilita' che sale da 0 a 0,9 in `HARM_RAMP` 240 s; la pietra bassa prende il basso dell'accordo solo
+  da 0,45 in su (`BASS_FROM`); anche i tuning fork scelgono fra le note dell'accordo. Se tutto tace il giro si
+  dimentica tre volte piu' in fretta di come e' arrivato. I nomi degli accordi non stanno scritti sulla pagina.
+  Prove: /tmp `notes1.js` (100 s, le note si spostano), `harm1.js` (eta' forzata: 90 note su 90 sull'accordo).
+- 13.12.2026, suono (Francesco: "a volte un po' harsh, un po' boomy, tutto un po' piu' clear, piu' suoni naturali dei
+  sample"). Misura prima, tutto acceso: sotto 250 Hz c'era la stessa energia che fra 250 e 1000 Hz. Fatto:
+  pietra bassa da 2,1 a 1,7 (`LEVEL`), passa alto a 45 Hz e shelf -2,5 dB sotto 170 Hz sull'uscita, stanza piu'
+  corta e leggera (`impulse(6, 4.6)`, ritorno 0,5, mandate 0,4 e 0,2 per la bassa, taglio a 340 Hz), echi piu' bassi
+  e tagliati a 420 Hz: i bassi scendono di circa 4 dB, il resto resta. Campioni piu' naturali: nessuna nota oltre
+  circa un'ottava sopra la registrazione (`TOP` 2,1), meno ondeggiamento d'intonazione (da 8-12 a 4-6 cent), le note
+  suonate piu' in alto sono piu' piano. Niente note a un semitono da una che sta ancora suonando (`ringing`,
+  `clash`: fa su mi, si su do battevano). Prove: /tmp `harsh1.js` (spettro e picco all'uscita). Non ascoltato.
