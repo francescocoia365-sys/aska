@@ -193,10 +193,13 @@
     }
 
     // la scritta: piccola, in basso, dentro il formato scelto
+    // in basso a sinistra: nella veduta verticale il lago entra da destra e il centro e' delle pietre;
+    // nella storia resta sopra la fascia che Instagram copre in fondo
     function mark(ctx, w, h, k, al = 1) {
-      ctx.save(); ctx.fillStyle = ink; ctx.textAlign = 'center';
-      ctx.globalAlpha = .78 * al; ctx.font = `300 ${34 * k}px ${fam}`; ctx.fillText(o.mark, w / 2, h - (h > w * 1.5 ? 330 : 120) * k);
-      ctx.globalAlpha = .45 * al; ctx.font = `300 ${26 * k}px ${fam}`; ctx.fillText(o.url, w / 2, h - (h > w * 1.5 ? 290 : 80) * k);
+      const x = 84 * k, y = h - (h > w * 1.5 ? 268 : 96) * k;
+      ctx.save(); ctx.fillStyle = ink; ctx.textAlign = 'left';
+      ctx.globalAlpha = .8 * al; ctx.font = `300 ${34 * k}px ${fam}`; ctx.fillText(o.mark, x, y);
+      ctx.globalAlpha = .5 * al; ctx.font = `300 ${26 * k}px ${fam}`; ctx.fillText(o.url, x, y + 40 * k);
       ctx.restore();
     }
     const ease = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
