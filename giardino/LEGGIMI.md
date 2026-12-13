@@ -38,3 +38,6 @@ Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta d
 - 13.12.2026 (lago): l'ocean drum e' un piccolo lago con tre pietre dentro (onde che ci girano attorno, piu' calmo
   dietro); la catena e' una linea sottile; dove le onde di due pietre si incrociano la sabbia fa un reticolo
   (`cross_` = parte della somma che non e' di nessuna delle due).
+- 13.12.2026 (generativo): a ogni visita la disposizione cambia (`seed` a caso, `?seed=N` per riavere lo stesso
+  giardino): pietre, punto della catena e altezza del lago. Le pietre grandi per prime dove c'e' posto, le piccole
+  spesso accanto a una grande; non finiscono mai su catena, lago o scritte (`free` in `layout`).
