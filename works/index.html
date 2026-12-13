@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>aska matsumiya · credits</title>
-<meta name="claude:search" content="Credits page of a composer's website: films, commissioned work and projects on a horizontal strip of identical black and white cinemascope frames, scrolled sideways. Huge grotesk titles mixed with a calligraphic italic letter, tiny uppercase captions, a light panel inside a black frame.">
+<meta name="claude:search" content="Credits page of a composer's website: films, commissioned work and projects on a horizontal strip of identical colour posters, scrolled sideways; each film opens its own page. Huge grotesk titles mixed with a calligraphic italic letter, tiny uppercase captions, a light panel inside a black frame.">
 <style>
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Regular.ttf);font-weight:400}
 @font-face{font-family:H;src:url(../fonts/HankenGrotesk-Medium.ttf);font-weight:500}
@@ -161,7 +161,10 @@ function openS(i){idx=(i+W.length)%W.length;const w=W[idx];
  const si=document.getElementById('sI');si.style.visibility=IM(w)?'visible':'hidden';if(IM(w))si.src=`img/${w[4]}.jpg`;
  sheet.classList.add('open');history.replaceState(null,'','#'+idx)}
 function closeS(){sheet.classList.remove('open');history.replaceState(null,'',' ')}
-row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();if(moved>4)return;openS(+a.dataset.i)});
+const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f']/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// i film hanno la loro pagina (film/index.html#<titolo>); gli altri lavori aprono la scheda
+row.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();if(moved>4)return;const w=W[+a.dataset.i];
+ if(w[0]==='film'){history.replaceState(null,'','#'+slug(w[1]));location.href='film/index.html#'+slug(w[1])}else openS(+a.dataset.i)});
 document.getElementById('close').onclick=closeS;
 document.getElementById('prev').onclick=()=>openS(idx-1);document.getElementById('next').onclick=()=>openS(idx+1);
 addEventListener('keydown',e=>{if(sheet.classList.contains('open')){if(e.key==='Escape')closeS();if(e.key==='ArrowRight')openS(idx+1);if(e.key==='ArrowLeft')openS(idx-1);return}
@@ -170,5 +173,7 @@ let jp=false;document.getElementById('lang').onclick=()=>{jp=!jp;
  document.getElementById('now').textContent=jp?'now — 『さよならのつづき』Netflixで配信中':'now — beyond goodbye, streaming on netflix'};
 addEventListener('resize',measure);measure();document.fonts&&document.fonts.ready.then(measure);
 if(/^#\d+$/.test(location.hash))openS(+location.hash.slice(1));
+else if(location.hash.length>1){const k=W.findIndex(w=>slug(w[1])===location.hash.slice(1));const el=document.querySelector(`.w[data-i="${k}"]`);
+ if(el){const x=()=>{strip.scrollLeft=Math.max(0,el.offsetLeft-innerWidth/2+el.offsetWidth/2);cur=target=strip.scrollLeft;bar()};x();document.fonts&&document.fonts.ready.then(x)}}
 }
 </script></body></html>
