@@ -110,6 +110,8 @@ uniform vec4 uL[N];       // shape seed, tone, -, -
 uniform vec4 uG[G];       // width of the raked rings
 uniform vec4 uV;          // look: straight lines, rings at rest, grain, flat (paper)
 uniform vec3 uSand, uStone;
+uniform vec4 uE;          // garden elements: moss, stepping stones, shade of a tree, -
+uniform vec4 uP[5];       // stepping stones: x, y, size, turn
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -123,12 +125,16 @@ float smin(float a, float b, float k) {
 
 // Height of the sand. Flat, or raked, depending on the look; a sound draws
 // rings around its stone and sends ripples out through the sand.
-float field(vec2 p, out float shake) {
+float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
+
+float field(vec2 p, out float moss, out float shake) {
   float bestK = 1e5, bestD = 1e5;
+  moss = 1e5;
   for (int g = 0; g < G; g++) {
     float dg = 1e5;
     for (int i = 0; i < N; i++)
-      if (abs(uS[i].w - float(g)) < .5) dg = smin(dg, length(p - uS[i].xy) - uS[i].z * 1.12, 30. * uScale);
+      if (abs(uS[i].w - float(g)) < .5) dg = smin(dg, length(p - uS[i].xy) - uS[i].z * (1.12 + .55 * uG[g].z * uE.x), 30. * uScale);
+    if (uG[g].z * uE.x > .5) moss = min(moss, dg);
     float k = dg - uG[g].x;
     if (k < bestK) { bestK = k; bestD = dg; }
   }
@@ -165,10 +171,10 @@ void main() {
   vec3 L = normalize(vec3(-.5, -.6, .62));
   vec3 Hh = normalize(L + vec3(0., 0., 1.));
 
-  float sh, s1;
-  float h0 = field(p, sh);
-  float hx = field(p + vec2(1., 0.), s1) - h0;
-  float hy = field(p + vec2(0., 1.), s1) - h0;
+  float sh, s1, mz, m1;
+  float h0 = field(p, mz, sh);
+  float hx = field(p + vec2(1., 0.), m1, s1) - h0;
+  float hy = field(p + vec2(0., 1.), m1, s1) - h0;
   sh = clamp(sh, 0., 1.);
 
   vec2 cell = floor(fc);
@@ -182,6 +188,29 @@ void main() {
   vec3 col = uSand * (.64 + .36 * lit);
   col *= mix(1., g > .987 ? .86 : 1., uV.z);
   col *= .985 + .03 * noise(p * .004);
+
+  // stepping stones: flat, pale, set into the sand
+  if (uE.y > .5) for (int i = 0; i < 5; i++) {
+    float c = cos(uP[i].w), s = sin(uP[i].w), R = uP[i].z;
+    vec2 v = p - uP[i].xy, vsh = v - vec2(.1, .13) * R;
+    vec2 q = abs(vec2(c * v.x + s * v.y, -s * v.x + c * v.y)) - vec2(R * .62, R * .44);
+    vec2 qs = abs(vec2(c * vsh.x + s * vsh.y, -s * vsh.x + c * vsh.y)) - vec2(R * .62, R * .44);
+    float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - R * .36 + (noise(p * .05 + float(i) * 9.) - .5) * R * .12;
+    float dsd = length(max(qs, 0.)) + min(max(qs.x, qs.y), 0.) - R * .36;
+    col *= 1. - .13 * (1. - smoothstep(-R * .15, R * .3, dsd));
+    vec3 pc = uSand * vec3(.86, .865, .87) * (.97 + .05 * noise(p * .02 + float(i) * 3.));
+    col = mix(col, pc, smoothstep(1., -1., d));
+  }
+
+  // moss: soft low islands under some of the stones
+  if (uE.x > .5) {
+    float edge = mz + (fbm(p * .03) - .5) * 26. * uScale;
+    col *= 1. - .12 * (1. - smoothstep(0., 14. * uScale, edge)) * step(0., edge);
+    vec3 mc = mix(vec3(.50, .55, .42), vec3(.60, .63, .48), fbm(p * .012));
+    mc *= .94 + .08 * smoothstep(0., -22. * uScale, edge);
+    mc = mix(mc, mc * (.9 + .25 * noise(p * 1.3)), uV.z);
+    col = mix(mc, col, smoothstep(-1.2, 1.2, edge));
+  }
 
   for (int i = 0; i < N; i++) {
     float seed = uL[i].x, R = uS[i].z * (1. - .025 * uD[i].w);
@@ -206,6 +235,12 @@ void main() {
     }
   }
   vec2 uv = p / uRes;
+  // the shade of a tree outside the garden, falling in from the top right
+  if (uE.z > .5) {
+    float far = length((p - vec2(uRes.x, 0.)) / min(uRes.x, uRes.y));
+    float leaf = smoothstep(.46, .6, fbm(p * .011 / uScale + 4.)) * (.55 + .45 * smoothstep(.4, .62, fbm(p * .035 / uScale)));
+    col *= 1. - .13 * leaf * (1. - smoothstep(.35, .95, far));
+  }
   col *= 1.02 - .05 * (uv.x * .45 + uv.y * .55);
   gl_FragColor = vec4(col, 1.);
 }
@@ -220,9 +255,9 @@ void main() {
   // the short side of the screen. Each stone plays one of Aska's crystal
   // bowls, rubbed (two takes each).
   const GROUPS = [
-    { rings: 5 },
+    { rings: 4, moss: 1 },
     { rings: 4 },
-    { rings: 4 },
+    { rings: 3, moss: 1 },
     { rings: 3 },
   ];
   const STONES = [
@@ -237,14 +272,19 @@ void main() {
                      bufs: [], take: 0, live: [], held: 0, timer: 0,
                      energy: 0, depth: 0, front: 0 }));
 
-  // Five looks of the same garden, to choose from (keys q w e r t, or ?v=1..5).
+  // Five looks of the same garden, to choose from (keys q w e r t y, or ?v=1..6).
   const LOOKS = [
     { name: 'Still',  v: [0, 0,   1, 0], sand: [.885, .87, .84],  stone: [.15, .15, .15] },
     { name: 'Rings',  v: [0, .45, 1, 0], sand: [.885, .87, .84],  stone: [.15, .15, .15] },
     { name: 'Raked',  v: [.55, .7, 1, 0], sand: [.875, .86, .825], stone: [.2, .2, .195] },
     { name: 'Night',  v: [0, .3,  1, 0], sand: [.16, .175, .2],   stone: [.78, .76, .72], dark: 1 },
     { name: 'Paper',  v: [0, .3,  0, 1], sand: [.9, .885, .86],   stone: [.17, .17, .17] },
+    { name: 'Garden', v: [.16, .42, 0, 1], sand: [.9, .885, .86], stone: [.17, .17, .17], e: [1, 1, 1, 0] },
   ];
+  const NONE = [0, 0, 0, 0];
+  // a short path of stepping stones across the top left corner (x, y in -1..1, size, turn)
+  const STEPS = [[-1.02, -0.30, .075, .5], [-0.90, -0.50, .07, .9], [-0.80, -0.70, .08, .6], [-0.66, -0.86, .07, 1.0], [-0.56, -1.04, .075, .7]];
+  const Pu = new Float32Array(20);
   let look = LOOKS[0];
   function setLook(i) {
     look = LOOKS[i] || LOOKS[0];
@@ -277,6 +317,7 @@ void main() {
       b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
     }
+    STEPS.forEach((t, i) => Pu.set([W / 2 + t[0] * W / 2, H / 2 + t[1] * H / 2, t[2] * unit * 2 * 0.55, t[3]], i * 4));
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     redraw = true;
   }
@@ -466,7 +507,7 @@ void main() {
     const a = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone']) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP']) U[n] = gl.getUniformLocation(prog, n);
   }
 
   const S = new Float32Array(28), D = new Float32Array(28), Lu = new Float32Array(28), Gu = new Float32Array(16);
@@ -504,13 +545,13 @@ void main() {
       D.set([b.front, reduced ? 0 : b.energy, b.depth, b.held ? 1 : 0], i * 4);
       Lu.set([b.seed, b.tone, 0, 0], i * 4);
     });
-    GROUPS.forEach((g, i) => Gu.set([g.rings * lam, 0, 0, 0], i * 4));
+    GROUPS.forEach((g, i) => Gu.set([g.rings * lam, 0, g.moss || 0, 0], i * 4));
 
     if (U && busy) {
       gl.uniform2f(U.uRes, W, H);
       gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uT, now / 1000 % 1000); gl.uniform1f(U.uScale, scale);
       gl.uniform1f(U.uLam, lam);
-      gl.uniform4fv(U.uV, look.v); gl.uniform3fv(U.uSand, look.sand); gl.uniform3fv(U.uStone, look.stone);
+      gl.uniform4fv(U.uV, look.v); gl.uniform4fv(U.uE, look.e || NONE); gl.uniform4fv(U.uP, Pu); gl.uniform3fv(U.uSand, look.sand); gl.uniform3fv(U.uStone, look.stone);
       gl.uniform4fv(U.uS, S); gl.uniform4fv(U.uD, D); gl.uniform4fv(U.uL, Lu); gl.uniform4fv(U.uG, Gu);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -527,11 +568,11 @@ void main() {
   const nav = document.getElementById('looks');
   LOOKS.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = (i + 1) + ' ' + l.name;
     b.addEventListener('click', () => setLook(i)); nav.appendChild(b); });
-  addEventListener('keydown', e => { const i = 'qwert'.indexOf(e.key); if (i >= 0) setLook(i); });
+  addEventListener('keydown', e => { const i = 'qwerty'.indexOf(e.key); if (i >= 0) setLook(i); });
 
   setup();
   layout();
-  setLook((+new URLSearchParams(location.search).get('v') || 1) - 1);
+  setLook((+new URLSearchParams(location.search).get('v') || 6) - 1);
   me.tx = me.x = W / 2; me.ty = me.y = H / 2;
   requestAnimationFrame(frame);
 })();
