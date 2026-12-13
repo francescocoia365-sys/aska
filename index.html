@@ -31,7 +31,9 @@
     width: 100%; height: 100%;
     display: block;
     touch-action: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   }
+  body { -webkit-user-select: none; user-select: none; }
   .corner {
     position: fixed;
     padding: max(40px, env(safe-area-inset-top)) 44px max(40px, env(safe-area-inset-bottom));
@@ -73,6 +75,7 @@
   /* the record word of video/registra.js: bottom centre, where the hint was */
   .arec { right: auto !important; left: 50%; transform: translateX(-50%); bottom: 46px !important; color: var(--haze) !important; }
   @media (max-width: 600px) {
+    .arec { bottom: 104px !important; }
     #looks { gap: 12px; padding: 64px 12px 0; font-size: 13px; }
     .corner { padding-left: 30px; padding-right: 30px; padding-top: max(30px, env(safe-area-inset-top)); padding-bottom: max(30px, env(safe-area-inset-bottom)); }
     .name { font-size: 19px; }
@@ -82,7 +85,7 @@
 </style>
 </head>
 <body>
-<canvas id="room" role="img" aria-label="A dry garden seen from above: pale sand and seven stones. Hold a stone to hear one of Aska's crystal bowls and watch the sand move, or hold keys 1 to 7."></canvas>
+<canvas id="room" role="img" aria-label="A dry garden seen from above: pale sand and seven stones. Hold a stone to hear one of Aska's crystal bowls and watch the sand move, or hold keys 1 to 7. Tap the basin under the rain chain, or press 8, to let it rain on the tuning forks."></canvas>
 
 <nav id="looks" aria-label="Looks to compare"></nav>
 <div class="corner tl"><span class="mark" aria-hidden="true">+++</span></div>
@@ -112,7 +115,9 @@ uniform vec4 uG[G];       // width of the raked rings
 uniform vec4 uV;          // look: straight lines, rings at rest, grain, flat (paper)
 uniform vec3 uSand, uStone;
 uniform vec4 uE;          // garden elements: moss, stepping stones, shade of a tree, -
-uniform vec4 uP[5];       // stepping stones: x, y, size, turn
+uniform vec4 uP[5];
+uniform vec4 uC;          // rain chain: x, y of the basin, its radius, raining
+uniform vec4 uR;          // ages of the last three ripples in the basin (s), where the drop is on the chain (0..1)       // stepping stones: x, y, size, turn
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -174,8 +179,12 @@ void main() {
 
   float sh, s1, mz, m1;
   float h0 = field(p, mz, sh);
+#ifdef DERIV
+  float hx = dFdx(h0) * uDpr, hy = -dFdy(h0) * uDpr;
+#else
   float hx = field(p + vec2(1., 0.), m1, s1) - h0;
   float hy = field(p + vec2(0., 1.), m1, s1) - h0;
+#endif
   sh = clamp(sh, 0., 1.);
 
   vec2 cell = floor(fc);
@@ -235,6 +244,54 @@ void main() {
       col = mix(col, st, smoothstep(1., -1., ds));
     }
   }
+  // the rain chain and the basin it drips into
+  if (uC.z > 0.) {
+    float R = uC.z;
+    vec2 v = p - uC.xy;
+    float d = length(v);
+    col *= 1. - .14 * (1. - smoothstep(R * .9, R * 1.55, length(v - vec2(.12, .16) * R)));
+    if (d < R + 1.5) {
+      vec3 rim = uSand * vec3(.84, .845, .85) * (.96 + .08 * clamp(dot(normalize(v + 1e-4), -L.xy), -1., 1.));
+      vec3 water = mix(vec3(.34, .37, .39), vec3(.27, .30, .32), smoothstep(0., R * .72, d));
+      float rp = 0.;
+      for (int k = 0; k < 3; k++) {
+        float age = k == 0 ? uR.x : (k == 1 ? uR.y : uR.z);
+        if (age >= 0. && age < 4.) {
+          float x = d - age * R * .34;
+          rp += exp(-x * x / (2. * R * R * .0035)) * exp(-age * .9);
+        }
+      }
+      water += vec3(.3) * rp;
+      vec3 bc = mix(water, rim, smoothstep(R * .72 - 1., R * .72 + 1., d));
+      bc *= 1. - .1 * smoothstep(R * .72 - R * .14, R * .72, d) * step(d, R * .72);
+      col = mix(col, bc, smoothstep(1.5, -.5, d - R));
+    }
+    // the chain: links coming down to the basin, one seen flat, the next on edge
+    float s = 15. * uScale, x0 = p.x - uC.x;
+    if (abs(x0) < s && p.y < uC.y + R * .15) {
+      float yy = p.y / s, a = 0., sha = 0.;
+      for (int j = -1; j <= 1; j++) {
+        float id = floor(yy) + float(j);
+        float flat_ = mod(id, 2.);
+        vec2 q = vec2(x0, (yy - id - .5) * s);
+        vec2 r = mix(vec2(1., 6.2), vec2(3.6, 6.2), flat_) * uScale;
+        float e = length(q / r) - 1.;
+        float w = mix(.9, .28, flat_);
+        a = max(a, 1. - smoothstep(w * .6, w, abs(e + (1. - flat_) * .5)));
+        vec2 qs = q - vec2(2.2, 2.8) * uScale;
+        float es = length(qs / r) - 1.;
+        sha = max(sha, 1. - smoothstep(w * .6, w * 1.5, abs(es + (1. - flat_) * .5)));
+      }
+      col *= 1. - .13 * sha;
+      col = mix(col, uStone * 2.2, a * .7);
+      // a drop running down the chain
+      if (uR.w >= 0.) {
+        vec2 dp = vec2(x0, p.y - uR.w * uC.y);
+        col = mix(col, vec3(.97, .98, 1.), (1. - smoothstep(2.2 * uScale, 3.6 * uScale, length(dp * vec2(1., .6)))) * .95);
+      }
+    }
+  }
+
   vec2 uv = p / uRes;
   // the shade of a tree outside the garden, falling in from the top right
   if (uE.z > .5) {
@@ -303,7 +360,7 @@ void main() {
   let W = 0, H = 0, unit = 1, dpr = 1, scale = 1, lam = 10, redraw = true;
 
   function layout() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     unit = Math.min(W, H) / 2;
@@ -318,13 +375,54 @@ void main() {
       b.wz = (b.py - H / 2) / unit * METERS;
       if (b.panner) place(b.panner, b.wx, b.wz);
     }
+    chain.px = W / 2 + chain.x * W / 2 * 0.9; chain.py = H / 2 + chain.y * H / 2; chain.R = Math.max(0.085 * unit, 22);
+    if (chain.panner) place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
     STEPS.forEach((t, i) => Pu.set([W / 2 + t[0] * W / 2, H / 2 + t[1] * H / 2, t[2] * unit * 2 * 0.55, t[3]], i * 4));
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     redraw = true;
   }
   addEventListener('resize', layout);
 
-  const stoneAt = (x, y) => STONES.find(b => Math.hypot(x - b.px, y - b.py) <= b.rock * 1.25) || null;
+  // ---------------------------------------------------------- rain chain
+  // A chain comes down to a small stone basin. Tap the basin and it starts
+  // to rain: each drop runs down the chain and rings one of Aska's tuning
+  // forks when it lands. Tap again and it stops.
+  const FORKS = ['C', 'D', 'E', 'G', 'A', 'C8', 'B', 'F'];     // the first six come up most often
+  const chain = { x: -0.62, y: -0.42, px: 0, py: 0, R: 0, on: false, drop: -1, t: 0, next: 0, hits: [-9, -9, -9], bufs: {}, last: '' };
+  const age = k => { const a = clock - chain.hits[k]; return a < 4 ? a : -1; };
+  let clock = 0;
+  const basinAt = (x, y) => Math.hypot(x - chain.px, y - chain.py) <= Math.max(chain.R * 1.25, 26);
+
+  function loadForks() {
+    for (const n of FORKS) for (const take of [1, 2])
+      fetch('giardino/audio/forks/' + n + '_' + take + '.mp3').then(r => r.arrayBuffer())
+        .then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)))
+        .then(buf => { (chain.bufs[n] = chain.bufs[n] || []).push(buf); }).catch(() => {});
+  }
+  function ring() {
+    chain.hits.unshift(clock); chain.hits.length = 3;
+    if (!ctx || !chain.bus) return;
+    let n; do { n = FORKS[Math.floor(Math.pow(Math.random(), 1.5) * FORKS.length)]; } while (n === chain.last);
+    chain.last = n;
+    const takes = chain.bufs[n]; if (!takes || !takes.length) return;
+    const src = ctx.createBufferSource(); src.buffer = takes[Math.floor(Math.random() * takes.length)];
+    const g = ctx.createGain(); g.gain.value = 0.35 + Math.random() * 0.4;
+    src.connect(g); g.connect(chain.bus); src.start();
+    src.onended = () => g.disconnect();
+  }
+  function rain(dt) {
+    clock += dt;
+    if (chain.drop >= 0) {
+      chain.drop += dt / 0.9;
+      if (chain.drop >= 1) { chain.drop = -1; ring(); }
+    } else if (chain.on && clock >= chain.next) {
+      chain.drop = 0; chain.next = clock + 0.9 + 0.5 + Math.random() * 1.9;
+    }
+    return chain.on || chain.drop >= 0 || clock - chain.hits[0] < 4;
+  }
+  function toggleRain() { chain.on = !chain.on; if (chain.on) chain.next = clock; redraw = true; }
+
+  const stoneAt = (x, y) => STONES.find(b => Math.hypot(x - b.px, y - b.py) <= Math.max(b.rock * 1.3, 26)) || null;
 
   // the listener: where your hand is in the garden
   const me = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -353,8 +451,22 @@ void main() {
     return buf;
   }
 
+  // The sound is built and the samples decoded as soon as the page opens,
+  // so the first touch already plays. The first touch only wakes it.
+  let awake = false;
   function startAudio() {
-    if (ctx) { if (ctx.state === 'suspended' && !muted) ctx.resume(); return; }
+    prepare();
+    if (!ctx) return;
+    if (ctx.state === 'suspended' && !muted) ctx.resume();
+    if (awake) return;
+    awake = true;
+    document.body.classList.add('started');
+    document.getElementById('sound').hidden = false;
+    garden.ctx = ctx; garden.out = out;
+    audioWaiters.splice(0).forEach(cb => { try { cb(ctx, out); } catch (e) { console.error(e); } });
+  }
+  function prepare() {
+    if (ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
@@ -367,7 +479,7 @@ void main() {
     wet.connect(verb); verb.connect(master);
     for (const b of STONES) {
       const p = ctx.createPanner();
-      p.panningModel = 'HRTF';
+      p.panningModel = 'equalpower';                   // HRTF on eight sources is too heavy for a phone
       p.distanceModel = 'inverse';
       p.refDistance = 1.2; p.rolloffFactor = 0.7; p.maxDistance = 30;
       place(p, b.wx, b.wz);
@@ -376,11 +488,13 @@ void main() {
       b.bus = ctx.createGain(); b.bus.gain.value = 1.6; b.bus.connect(p);
       b.an = ctx.createAnalyser(); b.an.fftSize = 512; b.bus.connect(b.an);
     }
-    document.body.classList.add('started');
-    document.getElementById('sound').hidden = false;
+    chain.panner = ctx.createPanner(); chain.panner.panningModel = 'equalpower'; chain.panner.distanceModel = 'inverse';
+    chain.panner.refDistance = 1.2; chain.panner.rolloffFactor = 0.7; chain.panner.maxDistance = 30;
+    place(chain.panner, (chain.px - W / 2) / unit * METERS, (chain.py - H / 2) / unit * METERS);
+    chain.panner.connect(master); chain.panner.connect(wet);
+    chain.bus = ctx.createGain(); chain.bus.gain.value = 1; chain.bus.connect(chain.panner);
+    loadForks();
     loadSamples();
-    garden.ctx = ctx; garden.out = out;
-    audioWaiters.splice(0).forEach(cb => { try { cb(ctx, out); } catch (e) { console.error(e); } });
   }
 
   // The bowls: embedded in this page when it is a single-file demo
@@ -431,7 +545,7 @@ void main() {
   function hold(b) {
     if (b.held++) return;
     if (b.depth < 0.05) b.front = 0;
-    sing(b, 0.8);
+    sing(b, 0.35);
   }
 
   // Letting go: it fades away slowly, and the sand keeps moving while it does.
@@ -451,9 +565,12 @@ void main() {
 
   // ------------------------------------------------------------- playing
   const fingers = new Map();                             // pointer -> the stone it holds
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
     startAudio();
     me.tx = e.clientX; me.ty = e.clientY;
+    if (basinAt(e.clientX, e.clientY)) { toggleRain(); return; }
     const b = stoneAt(e.clientX, e.clientY);
     if (b) { fingers.set(e.pointerId, b); hold(b); }
   });
@@ -464,11 +581,12 @@ void main() {
 
   canvas.addEventListener('pointermove', e => {
     me.tx = e.clientX; me.ty = e.clientY;
-    canvas.style.cursor = stoneAt(e.clientX, e.clientY) ? 'pointer' : 'default';
+    canvas.style.cursor = stoneAt(e.clientX, e.clientY) || basinAt(e.clientX, e.clientY) ? 'pointer' : 'default';
   });
 
   const keys = new Set();
   addEventListener('keydown', e => {
+    if (e.key === '8' && !e.repeat) { startAudio(); toggleRain(); return; }
     const i = '1234567'.indexOf(e.key);
     if (i < 0 || e.repeat || e.metaKey || e.ctrlKey || e.altKey || keys.has(i)) return;
     startAudio(); keys.add(i); hold(STONES[i]);
@@ -499,7 +617,8 @@ void main() {
       if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
     const prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, document.getElementById('frag').textContent));
+    const deriv = gl.getExtension('OES_standard_derivatives');   // one look at the sand per pixel instead of three
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, (deriv ? '#extension GL_OES_standard_derivatives : enable\n#define DERIV\n' : '') + document.getElementById('frag').textContent.trim()));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return; }
     gl.useProgram(prog);
@@ -508,7 +627,7 @@ void main() {
     const a = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     U = {};
-    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP']) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uRes', 'uDpr', 'uT', 'uScale', 'uLam', 'uS', 'uD', 'uL', 'uG', 'uV', 'uSand', 'uStone', 'uE', 'uP', 'uC', 'uR']) U[n] = gl.getUniformLocation(prog, n);
   }
 
   const S = new Float32Array(28), D = new Float32Array(28), Lu = new Float32Array(28), Gu = new Float32Array(16);
@@ -518,6 +637,7 @@ void main() {
   function frame(now) {
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     let busy = redraw || garden.alwaysDraw; redraw = false;
+    if (rain(dt)) busy = true;
 
     me.x += (me.tx - me.x) * Math.min(1, dt * 10);
     me.y += (me.ty - me.y) * Math.min(1, dt * 10);
@@ -552,7 +672,9 @@ void main() {
       gl.uniform2f(U.uRes, W, H);
       gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uT, now / 1000 % 1000); gl.uniform1f(U.uScale, scale);
       gl.uniform1f(U.uLam, lam);
-      gl.uniform4fv(U.uV, look.v); gl.uniform4fv(U.uE, look.e || NONE); gl.uniform4fv(U.uP, Pu); gl.uniform3fv(U.uSand, look.sand); gl.uniform3fv(U.uStone, look.stone);
+      gl.uniform4fv(U.uV, look.v); gl.uniform4fv(U.uE, look.e || NONE); gl.uniform4fv(U.uP, Pu);
+      gl.uniform4f(U.uC, chain.px, chain.py, chain.R, chain.on ? 1 : 0);
+      gl.uniform4f(U.uR, age(0), age(1), age(2), chain.drop); gl.uniform3fv(U.uSand, look.sand); gl.uniform3fv(U.uStone, look.stone);
       gl.uniform4fv(U.uS, S); gl.uniform4fv(U.uD, D); gl.uniform4fv(U.uL, Lu); gl.uniform4fv(U.uG, Gu);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -562,8 +684,8 @@ void main() {
   // for whoever wants to record the garden (canvas + the last audio node)
   const garden = window.askaGarden = {
     canvas, ctx: null, out: null, alwaysDraw: false,
-    onAudio(cb) { if (ctx) cb(ctx, out); else audioWaiters.push(cb); },
-    pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
+    onAudio(cb) { if (awake) cb(ctx, out); else audioWaiters.push(cb); },
+    pos: i => [STONES[i].px, STONES[i].py], dbg: () => STONES.map(b => [b.bufs.length, b.energy.toFixed(2), b.depth.toFixed(2), b.front|0].join('/')).join(' '), rain: () => { startAudio(); toggleRain(); }, chain, hold: i => { startAudio(); hold(STONES[i]); }, letGo: i => letGo(STONES[i]),
   };
 
   // Francesco chose look 5, Paper (13.12.2026). The others stay in the code:
@@ -576,6 +698,7 @@ void main() {
 
   setup();
   layout();
+  prepare();
   setLook((+new URLSearchParams(location.search).get('v') || 5) - 1);
   me.tx = me.x = W / 2; me.ty = me.y = H / 2;
   requestAnimationFrame(frame);

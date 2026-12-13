@@ -18,3 +18,12 @@ Aggiornamento 13.12.2026 (chiesto da Francesco: piu' minimale, e deve essere LA 
 la pagina e' ora `../index.html` (radice); `giardino/index.html` rimanda li', qui restano i campioni.
 Via muschio, bordo e granito: sabbia e sette ciottoli lisci. Cinque proposte da scegliere, parole in alto
 (o `?v=1..5`, tasti q w e r t): still, rings, raked, night, paper (`LOOKS` nel codice). Scelta una, le parole in alto spariscono.
+
+Aggiornamento 13.12.2026, secondo: la landing e' la proposta 5 "paper" (scelta da Francesco; le altre con `?looks`).
+- Catena della pioggia: catena dall'alto e vaschetta in alto a sinistra. Un tocco sulla vaschetta (o tasto 8) fa
+  piovere, un altro ferma: ogni goccia scende lungo la catena e suona un tuning fork a caso
+  (`audio/forks/<nota>_<take>.mp3`, 16 campioni ShortTremoloHits C..B + C alto = `C8`, primi 7 s, mono 64 kbps, picco pareggiato).
+- Piu' leggera: una sola lettura della sabbia per pixel (`OES_standard_derivatives`, misurato 3x i fotogrammi nel
+  browser senza scheda video), risoluzione al massimo 1,5x, panner `equalpower` al posto di HRTF.
+- Tocco: suono e campioni pronti all'apertura della pagina (il primo tocco li sveglia soltanto), attacco 0,35 s,
+  zona di tocco di almeno 26 px, niente menu / selezione col dito tenuto.
