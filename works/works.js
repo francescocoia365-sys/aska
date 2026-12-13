@@ -1077,6 +1077,61 @@ const WORKS=[
 },
 {
 "cat": "film",
+"slug": "the-wolfpack",
+"title": "the wolfpack",
+"jp": "",
+"meta": "crystal moselle · 2015",
+"img": 42,
+"imdb": "tt2415458",
+"type": "documentary",
+"year": "2015",
+"released": "July 10, 2015 (United States)",
+"runtime": "1h 30m",
+"country": "United States",
+"language": "English",
+"director": [
+"Crystal Moselle"
+],
+"creators": [],
+"writers": [],
+"cast": [
+{
+"name": "Mukunda Angulo",
+"role": ""
+},
+{
+"name": "Narayana Angulo",
+"role": ""
+},
+{
+"name": "Susanne Angulo",
+"role": ""
+},
+{
+"name": "Bhagavan Angulo",
+"role": ""
+},
+{
+"name": "Jagadisa Angulo",
+"role": ""
+},
+{
+"name": "Krsna Angulo",
+"role": ""
+}
+],
+"plot": "Confined in an apartment from a New York housing project, the six Angulo brothers learned everything they know about the world through watching films and spend their time reenacting their favorite movies with intricate homemade costumes.",
+"spotify": null,
+"role": "music",
+"videos": [
+"yt:KjAwR-BezWA"
+],
+"thumbs": [
+"the-wolfpack"
+]
+},
+{
+"cat": "film",
 "slug": "im-here",
 "title": "i'm here",
 "jp": "",
