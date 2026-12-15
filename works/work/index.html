@@ -85,11 +85,11 @@ dd .r{color:var(--mute)}
  .act .go::before{content:"";border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
  #shade{display:block;position:absolute;inset:0;z-index:19;background:rgba(80,60,100,.3);opacity:0;pointer-events:none;transition:opacity .3s}
  #shade.on{opacity:1;pointer-events:auto}
- .det{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--milk);border-radius:16px 16px 0 0;padding:18px 20px 26px;max-height:76%;overflow-y:auto;gap:16px;align-items:stretch;text-align:left;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 -10px 40px rgba(80,60,100,.18)}
+ .det{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--milk);border-radius:16px 16px 0 0;padding:18px 20px 26px;max-height:88%;overflow-y:auto;overscroll-behavior:contain;gap:16px;align-items:stretch;text-align:left;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 -10px 40px rgba(80,60,100,.18)}
  .det.on{transform:none}
  .det .x{display:flex;justify-content:space-between;align-items:center}
  .det .mo{display:grid}.det .ext.mo{display:flex}
- .plot{-webkit-line-clamp:unset;display:block;max-width:none}
+ .plot{-webkit-line-clamp:unset;display:block;max-width:none;flex:none;overflow:visible}
 }
 @media (prefers-reduced-motion:reduce){#f,.det,#shade,#ths a{transition:none}}
 </style></head><body>
