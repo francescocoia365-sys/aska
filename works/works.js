@@ -409,6 +409,61 @@ const WORKS=[
 },
 {
 "cat": "film",
+"slug": "manuela",
+"title": "manuela",
+"jp": "",
+"meta": "clara cullen · 2022",
+"img": 45,
+"imdb": "tt11817392",
+"type": "film",
+"year": "2022",
+"released": null,
+"runtime": null,
+"country": "Argentina, United States",
+"language": "Spanish, English",
+"director": [
+"Clara Cullen"
+],
+"creators": [],
+"writers": [
+"Clara Cullen"
+],
+"cast": [
+{
+"name": "Bárbara Lombardo",
+"role": "Manuela"
+},
+{
+"name": "Alma Farago",
+"role": ""
+},
+{
+"name": "Sophie Buhai",
+"role": ""
+}
+],
+"plot": "Manuela, a Latina nanny with a dubious history, finds an unlikely connection with the defiant two-year-old she's hired to look after. When the child's mother goes missing, Manuela is faced with an impossible decision.",
+"spotify": null,
+"role": "original score",
+"videos": [
+"vm:375750985"
+],
+"thumbs": [
+"manuela"
+],
+"facts": [
+[
+"premiere",
+"mar del plata film festival, 2022"
+],
+[
+"award",
+"nueva vision award · santa barbara 2023"
+]
+]
+},
+{
+"cat": "film",
 "slug": "fastest-woman-on-earth",
 "title": "fastest woman on earth",
 "jp": "",

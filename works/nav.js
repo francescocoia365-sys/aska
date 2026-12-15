@@ -10,8 +10,8 @@ const JP={film:'映画',commissioned:'委嘱作品',projects:'プロジェクト
  trailer:'予告編',watch:'映像',soundtrack:'サウンドトラック',listen:'試聴',info:'詳細',works:'作品',scroll:'スクロール',
  studio:'スタジオ',management:'マネジメント',elsewhere:'リンク',year:'年',for:'クライアント',production:'制作',award:'受賞','presented by':'提供',length:'上映時間',email:'メール','crystal bowls':'クリスタルボウル',
  documentary:'ドキュメンタリー',series:'シリーズ','doc series':'ドキュメンタリーシリーズ',miniseries:'ミニシリーズ',short:'短編','virtual instrument':'バーチャル・インストゥルメント',choir:'合唱団',band:'バンド','ambient music':'アンビエント',exhibition:'展覧会',
- what:'種類','the bowls':'ボウル','recorded at':'録音場所','made with':'共同制作','virtual instrument, a plugin':'バーチャル・インストゥルメント（プラグイン）','seven, in quartz crystal':'七つ、クォーツ・クリスタル','round chapel, london':'Round Chapel（ロンドン）','gold, original music · ciclope 2020':'金賞（オリジナル音楽）· Ciclope 2020',
- 'United States':'アメリカ','South Korea':'韓国','United Kingdom':'イギリス',Japan:'日本',Canada:'カナダ',Italy:'イタリア',Brazil:'ブラジル',Sweden:'スウェーデン',
+ what:'種類','the bowls':'ボウル','recorded at':'録音場所','made with':'共同制作','virtual instrument, a plugin':'バーチャル・インストゥルメント（プラグイン）','seven, in quartz crystal':'七つ、クォーツ・クリスタル','round chapel, london':'Round Chapel（ロンドン）','gold, original music · ciclope 2020':'金賞（オリジナル音楽）· Ciclope 2020',premiere:'プレミア上映','mar del plata film festival, 2022':'マル・デル・プラタ国際映画祭 2022','nueva vision award · santa barbara 2023':'Nueva Vision 賞 · サンタバーバラ国際映画祭 2023',
+ 'United States':'アメリカ','South Korea':'韓国','United Kingdom':'イギリス',Japan:'日本',Canada:'カナダ',Italy:'イタリア',Brazil:'ブラジル',Sweden:'スウェーデン',Argentina:'アルゼンチン',
  English:'英語',Thai:'タイ語',Korean:'韓国語',Japanese:'日本語',Mandarin:'中国語',French:'フランス語',Dutch:'オランダ語',Spanish:'スペイン語',Italian:'イタリア語'};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let jp=false;try{jp=localStorage.getItem('aska-lang')==='jp'}catch(e){}
